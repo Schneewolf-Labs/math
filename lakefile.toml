@@ -1,0 +1,12 @@
+name = "SchneewolfMath"
+version = "0.1.0"
+defaultTargets = ["SchneewolfMath"]
+
+[[lean_lib]]
+name = "SchneewolfMath"
+
+# Uncomment when ready to pull in Mathlib (match the tag to lean-toolchain):
+# [[require]]
+# name = "mathlib"
+# scope = "leanprover-community"
+# rev = "v4.19.0"
