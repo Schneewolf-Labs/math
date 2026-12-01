@@ -110,6 +110,7 @@ $S/batch.sh 3 3 3 23 0 48 300 4 OUTDIR                   # seed survey (run deta
 ```
 
 - **Search.** `flipgraph.py` works over F₂ with bitmask factors. It uses [KM] flips and reductions with Alg. 1/Alg. 2, and `--plus-after L` turns on [AIH] plus transitions. A tensor invariant (the Brent equations mod 2) is checked every `--check-every` flips, at each new level and at the end. An independent list-based checker then re-checks the final scheme.
+- **Native engine.** `engine/` holds `fg`, a C flip-graph search (about 15M flips/s, same JSON output); see `engine/README.md`.
 - **Lifting.** `lift.py` does Hensel lifting ([KM] Sec. 5) restricted to the support, to mod 2^32, followed by symmetric-residue or rational reconstruction. If that does not give an exact scheme, it falls back to a ±1 sign search over the solution space of the Z₄ step. Failure is reported (exit 2, with a `*.failed.json` receipt).
 - **Export.** `to_lean.py` writes the format below, re-checks the scheme in Python first, and adds the import to `SchneewolfMath.lean`.
 
