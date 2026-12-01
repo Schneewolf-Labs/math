@@ -1,910 +1,741 @@
-/*
- * fg: native flip-graph search for matrix multiplication schemes over F2.
- *
- * C11, libc only.  See README.md in this directory for the design, the move
- * set with citations, the CLI contract and measured performance.
- *
- *   [KM]  M. Kauers, J. Moosbauer, "Flip graphs for matrix multiplication",
- *         arXiv:2212.01175 (2022).  Flips (Def. 4), reductions (Def. 2 and
- *         Prop. 3), random walk (Alg. 1).
- *   [AIH] Y. Arai, Y. Ichikawa, K. Hukushima, "Adaptive flip graph algorithm
- *         for matrix multiplication", arXiv:2312.16960 (2024).  Plus
- *         transition (Def. 4.1).
- *
- * Representation.  A scheme is a list of rank-one tensors u (x) v (x) w over
- * F2.  Each factor is one uint64 bitmask with the same packing as
- * scripts/scheme_io.py and SchneewolfMath/MatMul.lean:
- *     U bit i*m+k (n x m),  V bit k*p+j (m x p),  W bit i*p+j (n x p).
- * W is indexed like C (NOT transposed).  The scheme is correct iff for all
- * i,i' < n; k,k' < m; j,j' < p
- *     sum_t U_t[i][k] V_t[k'][j] W_t[i'][j'] = [k=k' and i=i' and j=j']  (mod 2).
- *
- * For every position (0 = U, 1 = V, 2 = W) a hash map sends a factor value
- * to a bucket holding the indices of the terms carrying that factor.  Buckets
- * with >= 2 members are kept in an "active" list, so a random flip is drawn
- * in O(1) without rejection: pick an active bucket uniformly, then an ordered
- * pair of distinct members uniformly.
- */
+/* F2 flip graph: Kauers--Moosbauer, arXiv:2212.01175, Def. 2/4,
+ * Prop. 3; plus transitions: Arai--Ichikawa--Hukushima,
+ * arXiv:2312.16960, Def. 4.1. See README.md for identities and policy. */
 #define _POSIX_C_SOURCE 200809L
+#include <assert.h>
+#include <errno.h>
+#include <inttypes.h>
+#include <math.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
-#define FG_VERSION "fg 1.0 (engine/fg.c)"
+#define CAP 514                 /* 8^3 standard terms, plus one, plus spare */
+#define HASH 1024
+#define GROUPS (3 * CAP)
+#define CHECK_EVERY UINT64_C(10000)
+#define PATH_LIMIT UINT64_C(1000000)
 
-/* ------------------------------------------------------------------ PRNG */
-/* xoshiro256** (Blackman & Vigna), seeded with splitmix64. */
-typedef struct { uint64_t s[4]; } rng_t;
+typedef struct { uint64_t f[3]; } Term;
+typedef struct {
+    uint64_t value;
+    int head, count, hash_next, candidate;
+    bool dirty;
+} Group;
+typedef struct {
+    Term term[CAP];
+    int live[CAP], live_pos[CAP], free_term[CAP], nfree, rank;
+    int group[CAP][3], next[CAP][3], prev[CAP][3];
+    Group g[GROUPS];
+    int hash[3][HASH], free_group[3][CAP], nfree_group[3];
+    int candidates[GROUPS], ncandidates, dirty[GROUPS], ndirty;
+    uint64_t rng, flips, reductions, plus, zero_drops;
+} Walker;
+typedef struct { int n, m, p, bits[3]; } Format;
+typedef struct {
+    Format fmt;
+    int target, plus_max, argc;
+    char **argv;
+    uint64_t seed, max_flips, plus_after, restart_after, path_limit, check_every;
+    double time_limit;
+    const char *out, *init;
+    bool quiet;
+} Options;
+typedef struct { int rank; uint64_t flips; double seconds; } History;
+typedef struct {
+    Term terms[CAP];
+    int rank;
+    uint64_t flips, reductions, plus, zero_drops, checks, resets;
+    uint64_t restarts, isolated;
+    bool dead_end;
+    History history[CAP];
+    int nhistory;
+    double seconds;
+} Result;
 
-static uint64_t splitmix64(uint64_t *x) {
-    uint64_t z = (*x += 0x9E3779B97F4A7C15ULL);
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+static void die(const char *message) {
+    fprintf(stderr, "fg: %s\n", message);
+    exit(4);
+}
+
+static void usage_error(const char *message) {
+    fprintf(stderr, "fg: %s\n", message);
+    exit(2);
+}
+
+static double now(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts)) die("clock_gettime failed");
+    return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
+}
+
+/* SplitMix64, including the seed 0. No libc RNG or randomized hash order. */
+static uint64_t random64(Walker *w) {
+    uint64_t z = (w->rng += UINT64_C(0x9e3779b97f4a7c15));
+    z = (z ^ (z >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+    z = (z ^ (z >> 27)) * UINT64_C(0x94d049bb133111eb);
     return z ^ (z >> 31);
 }
-static void rng_seed(rng_t *r, uint64_t seed) {
-    uint64_t x = seed;
-    for (int i = 0; i < 4; i++) r->s[i] = splitmix64(&x);
-}
-static inline uint64_t rotl(uint64_t x, int k) { return (x << k) | (x >> (64 - k)); }
-static inline uint64_t rng_next(rng_t *r) {
-    uint64_t *s = r->s;
-    uint64_t res = rotl(s[1] * 5, 7) * 9, t = s[1] << 17;
-    s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3];
-    s[2] ^= t; s[3] = rotl(s[3], 45);
-    return res;
-}
-/* uniform in [0, n), n >= 1 (Lemire's multiply-shift; bias < n/2^64, negligible) */
-static inline uint32_t rng_below(rng_t *r, uint32_t n) {
-    return (uint32_t)(((rng_next(r) >> 32) * (uint64_t)n) >> 32);
+
+static unsigned bounded(Walker *w, unsigned n) {
+    assert(n);
+    /* Unbiased rejection, including on platforms without __int128. */
+    uint64_t threshold = -((uint64_t)n) % n, r;
+    do { r = random64(w); } while (r < threshold);
+    return (unsigned)(r % n);
 }
 
-static double now_sec(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec + ts.tv_nsec * 1e-9;
+static unsigned hash_value(uint64_t v) {
+    v ^= v >> 33;
+    v *= UINT64_C(0xff51afd7ed558ccd);
+    v ^= v >> 33;
+    return (unsigned)v & (HASH - 1);
 }
 
-/* ---------------------------------------------------------------- format */
-typedef struct {
-    int n, m, p;
-    int NM, MP, NP;              /* bit widths of U, V, W */
-    uint64_t mask[3];            /* valid bits per position */
-    uint64_t *target;            /* NM*MP words, word a*MP+b = W-bits of the mm tensor */
-} format_t;
-
-static uint64_t lowmask(int bits) { return bits >= 64 ? ~0ULL : ((1ULL << bits) - 1); }
-
-static void format_init(format_t *F, int n, int m, int p) {
-    F->n = n; F->m = m; F->p = p;
-    F->NM = n * m; F->MP = m * p; F->NP = n * p;
-    F->mask[0] = lowmask(F->NM); F->mask[1] = lowmask(F->MP); F->mask[2] = lowmask(F->NP);
-    F->target = calloc((size_t)F->NM * F->MP, sizeof(uint64_t));
-    /* Built from the Brent right-hand side [k=k' & i=i' & j=j'], not from the
-       standard scheme. */
-    for (int i = 0; i < n; i++) for (int k = 0; k < m; k++)
-    for (int k2 = 0; k2 < m; k2++) for (int j = 0; j < p; j++)
-    for (int i2 = 0; i2 < n; i2++) for (int j2 = 0; j2 < p; j2++)
-        if (k == k2 && i == i2 && j == j2)
-            F->target[(i * m + k) * F->MP + (k2 * p + j)] |= 1ULL << (i2 * p + j2);
-}
-
-/* ---------------------------------------------------------------- scheme */
-typedef struct {
-    uint64_t key;
-    int cnt, act, pos, live;
-    int *mem;                    /* member term indices, capacity = cap */
-} bucket_t;
-
-typedef struct {
-    const format_t *F;
-    int cap;                     /* max number of terms */
-    int R;                       /* current rank */
-    uint64_t *f[3];              /* factors */
-    int *bid[3];                 /* bucket id of term t at position pos */
-    int *slot[3];                /* index of t in that bucket's member list */
-    /* buckets */
-    int nbk;
-    bucket_t *bk;
-    int *bfree, nfree;
-    int *memblock;
-    /* hash tables (linear probing, backward-shift deletion), entries are bucket ids */
-    int hbits;
-    uint32_t hmask;
-    int *ht[3];
-    /* active buckets (cnt >= 2) */
-    int *act, nact;
-    /* dirty bucket ids awaiting a reduction check */
-    int *dirty, ndirty, dcap;
-    /* statistics */
-    uint64_t flips, reductions, plus, zero_drops;
-} scheme_t;
-
-static void *xmalloc(size_t n) {
-    void *p = malloc(n ? n : 1);
-    if (!p) { fprintf(stderr, "out of memory\n"); exit(3); }
-    return p;
-}
-
-static void scheme_alloc(scheme_t *S, const format_t *F, int cap) {
-    memset(S, 0, sizeof *S);
-    S->F = F; S->cap = cap;
-    for (int q = 0; q < 3; q++) {
-        S->f[q] = xmalloc(sizeof(uint64_t) * cap);
-        S->bid[q] = xmalloc(sizeof(int) * cap);
-        S->slot[q] = xmalloc(sizeof(int) * cap);
-    }
-    S->nbk = 3 * cap + 8;
-    S->bk = xmalloc(sizeof(bucket_t) * S->nbk);
-    S->bfree = xmalloc(sizeof(int) * S->nbk);
-    S->memblock = xmalloc(sizeof(int) * (size_t)S->nbk * cap);
-    for (int b = 0; b < S->nbk; b++) S->bk[b].mem = S->memblock + (size_t)b * cap;
-    int hb = 4;
-    while ((1 << hb) < 4 * cap) hb++;
-    S->hbits = hb; S->hmask = (1u << hb) - 1;
-    for (int q = 0; q < 3; q++) S->ht[q] = xmalloc(sizeof(int) << hb);
-    S->act = xmalloc(sizeof(int) * S->nbk);
-    S->dcap = 64 * cap + 64;
-    S->dirty = xmalloc(sizeof(int) * S->dcap);
-}
-
-static void scheme_free(scheme_t *S) {
-    for (int q = 0; q < 3; q++) { free(S->f[q]); free(S->bid[q]); free(S->slot[q]); free(S->ht[q]); }
-    free(S->bk); free(S->bfree); free(S->memblock); free(S->act); free(S->dirty);
-}
-
-static void scheme_clear(scheme_t *S) {
-    S->R = 0;
-    S->nfree = 0;
-    for (int b = S->nbk - 1; b >= 0; b--) { S->bk[b].live = 0; S->bfree[S->nfree++] = b; }
-    for (int q = 0; q < 3; q++) memset(S->ht[q], -1, sizeof(int) << S->hbits);
-    S->nact = 0; S->ndirty = 0;
-}
-
-static inline uint32_t hslot(const scheme_t *S, uint64_t key) {
-    return (uint32_t)((key * 0x9E3779B97F4A7C15ULL) >> (64 - S->hbits));
-}
-
-static int bucket_find(const scheme_t *S, int pos, uint64_t key) {
-    const int *ht = S->ht[pos];
-    for (uint32_t h = hslot(S, key);; h = (h + 1) & S->hmask) {
-        int b = ht[h];
-        if (b < 0) return -1;
-        if (S->bk[b].key == key) return b;
+static void mark(Walker *w, int g) {
+    if (!w->g[g].dirty) {
+        assert(w->ndirty < GROUPS);
+        w->dirty[w->ndirty++] = g;
+        w->g[g].dirty = true;
     }
 }
 
-static int bucket_get(scheme_t *S, int pos, uint64_t key) {
-    int *ht = S->ht[pos];
-    uint32_t h = hslot(S, key);
-    for (;; h = (h + 1) & S->hmask) {
-        int b = ht[h];
-        if (b < 0) break;
-        if (S->bk[b].key == key) return b;
+static void clear_dirty(Walker *w) {
+    while (w->ndirty) w->g[w->dirty[--w->ndirty]].dirty = false;
+}
+
+static void candidate_add(Walker *w, int g) {
+    w->g[g].candidate = w->ncandidates;
+    w->candidates[w->ncandidates++] = g;
+}
+
+static void candidate_remove(Walker *w, int g) {
+    int idx = w->g[g].candidate;
+    int last = w->candidates[--w->ncandidates];
+    w->candidates[idx] = last;
+    w->g[last].candidate = idx;
+    w->g[g].candidate = -1;
+}
+
+static void link_factor(Walker *w, int t, int pos) {
+    uint64_t value = w->term[t].f[pos];
+    unsigned h = hash_value(value);
+    int g = w->hash[pos][h];
+    while (g >= 0 && w->g[g].value != value) g = w->g[g].hash_next;
+    if (g < 0) {
+        assert(w->nfree_group[pos]);
+        g = w->free_group[pos][--w->nfree_group[pos]];
+        /* A recycled slot may still have a queued dirty entry. Keep its flag. */
+        w->g[g].value = value;
+        w->g[g].head = -1;
+        w->g[g].count = 0;
+        w->g[g].candidate = -1;
+        w->g[g].hash_next = w->hash[pos][h];
+        w->hash[pos][h] = g;
     }
-    int b = S->bfree[--S->nfree];
-    bucket_t *B = &S->bk[b];
-    B->key = key; B->cnt = 0; B->act = -1; B->pos = pos; B->live = 1;
-    ht[h] = b;
-    return b;
+    int head = w->g[g].head;
+    w->group[t][pos] = g;
+    w->next[t][pos] = head;
+    w->prev[t][pos] = -1;
+    if (head >= 0) w->prev[head][pos] = t;
+    w->g[g].head = t;
+    if (++w->g[g].count == 2) candidate_add(w, g);
+    mark(w, g);
 }
 
-static void bucket_delete(scheme_t *S, int b) {
-    bucket_t *B = &S->bk[b];
-    int *ht = S->ht[B->pos];
-    uint32_t h = hslot(S, B->key);
-    while (ht[h] != b) h = (h + 1) & S->hmask;
-    /* backward-shift deletion */
-    uint32_t i = h;
-    for (;;) {
-        ht[i] = -1;
-        uint32_t j = i;
-        for (;;) {
-            j = (j + 1) & S->hmask;
-            if (ht[j] < 0) goto done;
-            uint32_t home = hslot(S, S->bk[ht[j]].key);
-            /* can ht[j] move to i?  yes iff home is not in (i, j] cyclically */
-            if (((j - home) & S->hmask) >= ((j - i) & S->hmask)) break;
-        }
-        ht[i] = ht[j];
-        i = j;
-    }
-done:
-    B->live = 0;
-    S->bfree[S->nfree++] = b;
-}
-
-static inline void mark_dirty(scheme_t *S, int b) {
-    if (S->ndirty < S->dcap) S->dirty[S->ndirty++] = b;
-}
-
-static void attach(scheme_t *S, int t, int pos) {
-    int b = bucket_get(S, pos, S->f[pos][t]);
-    bucket_t *B = &S->bk[b];
-    S->bid[pos][t] = b;
-    S->slot[pos][t] = B->cnt;
-    B->mem[B->cnt++] = t;
-    if (B->cnt == 2) { B->act = S->nact; S->act[S->nact++] = b; }
-}
-
-static void detach(scheme_t *S, int t, int pos) {
-    int b = S->bid[pos][t];
-    bucket_t *B = &S->bk[b];
-    int k = S->slot[pos][t];
-    int last = B->mem[--B->cnt];
-    B->mem[k] = last;
-    S->slot[pos][last] = k;
-    if (B->cnt == 1) {
-        int a = B->act, ob = S->act[--S->nact];
-        S->act[a] = ob; S->bk[ob].act = a; B->act = -1;
-    } else if (B->cnt == 0) {
-        bucket_delete(S, b);
+static void unlink_factor(Walker *w, int t, int pos) {
+    int g = w->group[t][pos], prev = w->prev[t][pos], next = w->next[t][pos];
+    if (prev >= 0) w->next[prev][pos] = next;
+    else w->g[g].head = next;
+    if (next >= 0) w->prev[next][pos] = prev;
+    if (w->g[g].count-- == 2) candidate_remove(w, g);
+    mark(w, g);
+    if (!w->g[g].count) {
+        unsigned h = hash_value(w->g[g].value);
+        int *link = &w->hash[pos][h];
+        while (*link != g) link = &w->g[*link].hash_next;
+        *link = w->g[g].hash_next;
+        w->free_group[pos][w->nfree_group[pos]++] = g;
     }
 }
 
-static inline void set_factor(scheme_t *S, int t, int pos, uint64_t val) {
-    detach(S, t, pos);
-    S->f[pos][t] = val;
-    attach(S, t, pos);
+static void set_factor(Walker *w, int t, int pos, uint64_t value) {
+    unlink_factor(w, t, pos);
+    w->term[t].f[pos] = value;
+    link_factor(w, t, pos);
+    for (int q = 0; q < 3; ++q) mark(w, w->group[t][q]);
 }
 
-static int add_term(scheme_t *S, uint64_t u, uint64_t v, uint64_t w) {
-    if (S->R >= S->cap) { fprintf(stderr, "internal error: term capacity exceeded\n"); exit(3); }
-    int t = S->R++;
-    S->f[0][t] = u; S->f[1][t] = v; S->f[2][t] = w;
-    for (int q = 0; q < 3; q++) attach(S, t, q);
+static void add_term(Walker *w, Term term) {
+    assert(w->nfree);
+    int t = w->free_term[--w->nfree];
+    w->term[t] = term;
+    w->live_pos[t] = w->rank;
+    w->live[w->rank++] = t;
+    for (int q = 0; q < 3; ++q) link_factor(w, t, q);
+}
+
+static void remove_term(Walker *w, int t) {
+    for (int q = 0; q < 3; ++q) unlink_factor(w, t, q);
+    int idx = w->live_pos[t], last = w->live[--w->rank];
+    w->live[idx] = last;
+    w->live_pos[last] = idx;
+    w->live_pos[t] = -1;
+    w->free_term[w->nfree++] = t;
+}
+
+static void load_terms(Walker *w, const Term *terms, int rank) {
+    /* Preserve RNG and statistics across path resets. */
+    w->rank = w->ncandidates = w->ndirty = 0;
+    w->nfree = CAP;
+    for (int t = 0; t < CAP; ++t) {
+        w->free_term[t] = CAP - 1 - t;
+        w->live_pos[t] = -1;
+    }
+    memset(w->g, 0, sizeof(w->g));
+    for (int q = 0; q < 3; ++q) {
+        for (int h = 0; h < HASH; ++h) w->hash[q][h] = -1;
+        w->nfree_group[q] = CAP;
+        for (int g = 0; g < CAP; ++g) w->free_group[q][g] = q * CAP + CAP - 1 - g;
+    }
+    for (int t = 0; t < rank; ++t) add_term(w, terms[t]);
+    clear_dirty(w);
+}
+
+static int standard(Format f, Term *terms) {
+    int r = 0;
+    for (int i = 0; i < f.n; ++i)
+        for (int k = 0; k < f.m; ++k)
+            for (int j = 0; j < f.p; ++j)
+                terms[r++] = (Term){{UINT64_C(1) << (i*f.m+k),
+                    UINT64_C(1) << (k*f.p+j), UINT64_C(1) << (i*f.p+j)}};
+    return r;
+}
+
+static int group_member(Walker *w, int g, int index) {
+    int t = w->g[g].head, pos = g / CAP;
+    while (index--) t = w->next[t][pos];
     return t;
 }
 
-/* remove term i; the last term moves into slot i */
-static void remove_term(scheme_t *S, int i) {
-    int last = S->R - 1;
-    for (int q = 0; q < 3; q++) detach(S, i, q);
-    if (i != last) {
-        for (int q = 0; q < 3; q++) {
-            S->f[q][i] = S->f[q][last];
-            int b = S->bid[q][last], k = S->slot[q][last];
-            S->bid[q][i] = b; S->slot[q][i] = k;
-            S->bk[b].mem[k] = i;
+static bool random_flip(Walker *w) {
+    if (!w->ncandidates) return false;
+    /* Uniform eligible factor group, then uniform ordered pair within it. */
+    int g = w->candidates[bounded(w, (unsigned)w->ncandidates)];
+    int pos = g / CAP, count = w->g[g].count;
+    int a = (int)bounded(w, (unsigned)count);
+    int b = (int)bounded(w, (unsigned)(count - 1));
+    if (b >= a) ++b;
+    int t = group_member(w, g, a), s = group_member(w, g, b);
+    int y = (pos + 1) % 3, z = (pos + 2) % 3;
+    uint64_t ty = w->term[t].f[y] ^ w->term[s].f[y];
+    uint64_t sz = w->term[s].f[z] ^ w->term[t].f[z];
+    set_factor(w, t, y, ty);
+    set_factor(w, s, z, sz);
+    if (!ty) { remove_term(w, t); ++w->zero_drops; }
+    if (!sz) { remove_term(w, s); ++w->zero_drops; }
+    ++w->flips;
+    return true;
+}
+
+/* Find a dependency among at most 65 vectors: vector[dep] = XOR combo.
+ * Only earlier independent vectors enter combo, so 64 bits suffice even
+ * when the dependent vector is number 65. */
+static int dependency(Walker *w, const int *ids, int count, int q, uint64_t *combo) {
+    if (count == 2) {
+        *combo = 1;
+        return w->term[ids[0]].f[q] == w->term[ids[1]].f[q] ? 1 : -1;
+    }
+    uint64_t basis[64] = {0}, combinations[64] = {0};
+    for (int i = 0; i < count; ++i) {
+        uint64_t v = w->term[ids[i]].f[q], c = 0;
+        while (v) {
+            int bit = 63 - __builtin_clzll(v);
+            if (!basis[bit]) {
+                assert(i < 64);
+                basis[bit] = v;
+                combinations[bit] = c ^ (UINT64_C(1) << i);
+                break;
+            }
+            v ^= basis[bit];
+            c ^= combinations[bit];
         }
-    }
-    S->R--;
-}
-
-/* remove a set of distinct term indices (sorted descending so swaps are safe) */
-static void remove_terms(scheme_t *S, int *idx, int k) {
-    for (int a = 1; a < k; a++) {          /* insertion sort, descending */
-        int x = idx[a], b = a - 1;
-        while (b >= 0 && idx[b] < x) { idx[b + 1] = idx[b]; b--; }
-        idx[b + 1] = x;
-    }
-    for (int a = 0; a < k; a++)
-        if (a == 0 || idx[a] != idx[a - 1]) remove_term(S, idx[a]);
-}
-
-static void scheme_load(scheme_t *S, const uint64_t *u, const uint64_t *v, const uint64_t *w, int R) {
-    scheme_clear(S);
-    for (int t = 0; t < R; t++) add_term(S, u[t], v[t], w[t]);
-    S->ndirty = 0;
-}
-
-static void standard_scheme(const format_t *F, uint64_t *u, uint64_t *v, uint64_t *w) {
-    int t = 0;
-    for (int i = 0; i < F->n; i++) for (int k = 0; k < F->m; k++) for (int j = 0; j < F->p; j++) {
-        u[t] = 1ULL << (i * F->m + k);
-        v[t] = 1ULL << (k * F->p + j);
-        w[t] = 1ULL << (i * F->p + j);
-        t++;
-    }
-}
-
-/* ------------------------------------------------------------- checkers */
-/* Checker 1 (the invariant): the full tensor sum_t u(x)v(x)w, packed as
-   NM*MP words of W-bits, compared with the target built from the Brent RHS.
-   Also rejects zero factors and bits outside the format. Returns 1 if OK. */
-static int tensor_ok(const format_t *F, const uint64_t *u, const uint64_t *v, const uint64_t *w, int R) {
-    size_t nw = (size_t)F->NM * F->MP;
-    uint64_t *T = calloc(nw, sizeof(uint64_t));
-    int ok = 1;
-    for (int t = 0; t < R && ok; t++) {
-        if (!u[t] || !v[t] || !w[t]) ok = 0;
-        if ((u[t] & ~F->mask[0]) || (v[t] & ~F->mask[1]) || (w[t] & ~F->mask[2])) ok = 0;
-        for (uint64_t a = u[t]; a; a &= a - 1) {
-            uint64_t *row = T + (size_t)__builtin_ctzll(a) * F->MP;
-            for (uint64_t b = v[t]; b; b &= b - 1) row[__builtin_ctzll(b)] ^= w[t];
-        }
-    }
-    if (ok) ok = memcmp(T, F->target, nw * sizeof(uint64_t)) == 0;
-    free(T);
-    return ok;
-}
-
-/* Checker 2 (independent, naive): unpack to 0/1 matrices exactly as the JSON
-   writer does and evaluate every Brent equation by a sum over terms.  Returns
-   the number of failing equations. */
-static long brent_failures_naive(const format_t *F, const uint64_t *u, const uint64_t *v, const uint64_t *w, int R) {
-    int n = F->n, m = F->m, p = F->p;
-    unsigned char *U = calloc((size_t)R * n * m + 1, 1), *V = calloc((size_t)R * m * p + 1, 1),
-                  *W = calloc((size_t)R * n * p + 1, 1);
-    for (int t = 0; t < R; t++) {
-        for (int i = 0; i < n; i++) for (int k = 0; k < m; k++) U[(t * n + i) * m + k] = (u[t] >> (i * m + k)) & 1;
-        for (int k = 0; k < m; k++) for (int j = 0; j < p; j++) V[(t * m + k) * p + j] = (v[t] >> (k * p + j)) & 1;
-        for (int i = 0; i < n; i++) for (int j = 0; j < p; j++) W[(t * n + i) * p + j] = (w[t] >> (i * p + j)) & 1;
-    }
-    long bad = 0;
-    for (int i = 0; i < n; i++) for (int k = 0; k < m; k++) for (int k2 = 0; k2 < m; k2++)
-    for (int j = 0; j < p; j++) for (int i2 = 0; i2 < n; i2++) for (int j2 = 0; j2 < p; j2++) {
-        int lhs = 0;
-        for (int t = 0; t < R; t++)
-            lhs += U[(t * n + i) * m + k] * V[(t * m + k2) * p + j] * W[(t * n + i2) * p + j2];
-        int rhs = (k == k2 && i == i2 && j == j2);
-        if ((lhs - rhs) % 2 != 0) bad++;
-    }
-    free(U); free(V); free(W);
-    return bad;
-}
-
-static int scheme_tensor_ok(const scheme_t *S) {
-    return tensor_ok(S->F, S->f[0], S->f[1], S->f[2], S->R);
-}
-
-/* Consistency of the hash maps / buckets / active list with the term list. */
-static int structure_ok(const scheme_t *S) {
-    int live = 0, members = 0, active = 0;
-    for (int q = 0; q < 3; q++)
-        for (int t = 0; t < S->R; t++) {
-            int b = S->bid[q][t];
-            if (b < 0 || b >= S->nbk || !S->bk[b].live) return 0;
-            const bucket_t *B = &S->bk[b];
-            if (B->pos != q || B->key != S->f[q][t]) return 0;
-            if (S->slot[q][t] >= B->cnt || B->mem[S->slot[q][t]] != t) return 0;
-            if (bucket_find(S, q, S->f[q][t]) != b) return 0;
-        }
-    for (int b = 0; b < S->nbk; b++) {
-        const bucket_t *B = &S->bk[b];
-        if (!B->live) continue;
-        live++; members += B->cnt;
-        if (B->cnt < 1) return 0;
-        if ((B->cnt >= 2) != (B->act >= 0)) return 0;
-        if (B->act >= 0) { active++; if (B->act >= S->nact || S->act[B->act] != b) return 0; }
-    }
-    if (members != 3 * S->R || active != S->nact || live + S->nfree != S->nbk) return 0;
-    return 1;
-}
-
-/* ---------------------------------------------------------------- moves */
-static void dirty_term(scheme_t *S, int t) {
-    for (int q = 0; q < 3; q++) mark_dirty(S, S->bid[q][t]);
-}
-
-/* [KM, Def. 4] flip on an ordered pair (t, s) sharing the factor at `pos`:
-       t: x(x)y(x)z, s: x(x)y'(x)z'  ->  t: x(x)(y+y')(x)z, s: x(x)y'(x)(z+z').
-   Returns 0 if there is no flip (no shared factor anywhere). */
-static int random_flip(scheme_t *S, rng_t *rng) {
-    if (S->nact == 0) return 0;
-    const bucket_t *B = &S->bk[S->act[rng_below(rng, S->nact)]];
-    int c = B->cnt, pos = B->pos;
-    int a = rng_below(rng, c), b = rng_below(rng, c - 1);
-    if (b >= a) b++;
-    int t = B->mem[a], s = B->mem[b];
-    int y = pos == 2 ? 0 : pos + 1, z = pos == 0 ? 2 : pos - 1;
-    uint64_t ny = S->f[y][t] ^ S->f[y][s];
-    uint64_t nz = S->f[z][s] ^ S->f[z][t];
-    set_factor(S, t, y, ny);
-    set_factor(S, s, z, nz);
-    S->flips++;
-    if (!ny || !nz) {   /* only if t, s shared two factors (a missed reduction) */
-        int dead[2], k = 0;
-        if (!ny) dead[k++] = t;
-        if (!nz) dead[k++] = s;
-        S->zero_drops += k;
-        remove_terms(S, dead, k);
-        S->ndirty = 0;  /* indices moved; just re-check everything touched next time */
-        for (int q = 0; q < S->R; q++) dirty_term(S, q);
-        return 1;
-    }
-    /* every group containing t or s may now admit a reduction (t and s share
-       the bucket at `pos`, so it is pushed twice; harmless) */
-    dirty_term(S, t);
-    mark_dirty(S, S->bid[y][s]);
-    mark_dirty(S, S->bid[z][s]);
-    return 1;
-}
-
-/* Over F2: among vecs[0..c-1] (c <= 64, nonzero) find t and J (bitmask of
-   indices, t not in J) with vecs[t] = XOR of vecs[J].  Returns t or -1. */
-static int find_dependency(const uint64_t *vecs, int c, uint64_t *J) {
-    uint64_t bv[64], bc[64];
-    int piv[64], nb = 0;
-    for (int idx = 0; idx < c; idx++) {
-        uint64_t v = vecs[idx], combo = 1ULL << idx;
-        for (int r = 0; r < nb; r++)
-            if ((v >> piv[r]) & 1) { v ^= bv[r]; combo ^= bc[r]; }
-        if (!v) { *J = combo & ~(1ULL << idx); return idx; }
-        piv[nb] = 63 - __builtin_clzll(v); bv[nb] = v; bc[nb] = combo; nb++;
+        if (!v) { *combo = c; return i; }
     }
     return -1;
 }
 
-/* [KM, Def. 2 / Prop. 3] reduction inside bucket b: the members share the
-   factor x at position pos; if their factors at a second position q are
-   linearly dependent, y_t = sum_{i in J} y_i, then drop t and add z_t to z_i
-   for i in J (r = third position).  Terms whose factor becomes 0 are dropped.
-   Returns 1 if a reduction was applied. */
-static int try_reduce_bucket(scheme_t *S, int b) {
-    bucket_t *B = &S->bk[b];
-    if (!B->live || B->cnt < 2) return 0;
-    int c = B->cnt, pos = B->pos;
-    if (c > 64) c = 64;            /* only the first 64 members are examined */
-    int mem[64];
-    memcpy(mem, B->mem, sizeof(int) * c);
-    for (int qi = 1; qi <= 2; qi++) {
-        int q = (pos + qi) % 3, r = 3 - pos - q;
-        int t = -1;
-        uint64_t J = 0;
-        if (c == 2) {
-            if (S->f[q][mem[0]] == S->f[q][mem[1]]) { t = 1; J = 1; }
-        } else {
-            uint64_t vecs[64];
-            for (int a = 0; a < c; a++) vecs[a] = S->f[q][mem[a]];
-            t = find_dependency(vecs, c, &J);
+static void reduce_dirty(Walker *w) {
+    while (w->ndirty) {
+        int g = w->dirty[--w->ndirty];
+        w->g[g].dirty = false;
+        if (w->g[g].count < 2) continue;
+        int pos = g / CAP, ids[65], count = 0;
+        for (int t = w->g[g].head; t >= 0 && count < 65; t = w->next[t][pos])
+            ids[count++] = t;
+        for (int offset = 1; offset <= 2; ++offset) {
+            int q = (pos + offset) % 3, r = 3 - pos - q;
+            uint64_t combo;
+            int dep = dependency(w, ids, count, q, &combo);
+            if (dep < 0) continue;
+            int t = ids[dep];
+            uint64_t z = w->term[t].f[r];
+            while (combo) {
+                int i = __builtin_ctzll(combo);
+                combo &= combo - 1;
+                int s = ids[i];
+                uint64_t nz = w->term[s].f[r] ^ z;
+                set_factor(w, s, r, nz);
+                if (!nz) { remove_term(w, s); ++w->zero_drops; }
+            }
+            remove_term(w, t);
+            ++w->reductions;
+            break;
         }
-        if (t < 0) continue;
-        int tt = mem[t];
-        uint64_t zt = S->f[r][tt];
-        int dead[65], nd = 0;
-        dead[nd++] = tt;
-        for (uint64_t jj = J; jj; jj &= jj - 1) {
-            int i = mem[__builtin_ctzll(jj)];
-            uint64_t nz = S->f[r][i] ^ zt;
-            set_factor(S, i, r, nz);
-            if (!nz) { dead[nd++] = i; S->zero_drops++; }
-        }
-        S->reductions++;
-        remove_terms(S, dead, nd);
-        /* indices may have moved: re-examine everything (rare event) */
-        S->ndirty = 0;
-        for (int i = 0; i < S->R; i++) dirty_term(S, i);
-        return 1;
     }
+}
+
+static bool plus_transition(Walker *w) {
+    if (w->rank < 2 || w->rank >= CAP - 1) return false;
+    for (int attempt = 0; attempt < 100; ++attempt) {
+        int a = (int)bounded(w, (unsigned)w->rank);
+        int b = (int)bounded(w, (unsigned)(w->rank - 1));
+        if (b >= a) ++b;
+        int i = w->live[a], j = w->live[b];
+        Term t = w->term[i], s = w->term[j];
+        if (t.f[0] == s.f[0] || t.f[1] == s.f[1] || t.f[2] == s.f[2]) continue;
+        int x = (int)bounded(w, 3), y = (x + 1) % 3, z = (x + 2) % 3;
+        Term extra = t;
+        extra.f[y] = s.f[y];
+        extra.f[z] ^= s.f[z];
+        set_factor(w, i, y, t.f[y] ^ s.f[y]);
+        set_factor(w, j, x, t.f[x] ^ s.f[x]);
+        add_term(w, extra);
+        /* As in the reference: do not immediately reduce away the plus. */
+        clear_dirty(w);
+        ++w->plus;
+        return true;
+    }
+    return false;
+}
+
+/* Full Brent tensor, one W mask per (U,V) entry. RHS built independently
+ * from k=k', i=i', j=j'; this does NOT compare with a saved initial tensor. */
+static bool check_terms(Format f, const Term *terms, int rank) {
+    uint64_t tensor[64 * 64] = {0};
+    for (int t = 0; t < rank; ++t) {
+        for (int q = 0; q < 3; ++q)
+            if (!terms[t].f[q] || (f.bits[q] < 64 && (terms[t].f[q] >> f.bits[q])))
+                return false;
+        uint64_t u = terms[t].f[0];
+        while (u) {
+            int a = __builtin_ctzll(u); u &= u - 1;
+            uint64_t v = terms[t].f[1];
+            while (v) {
+                int b = __builtin_ctzll(v); v &= v - 1;
+                tensor[a * f.bits[1] + b] ^= terms[t].f[2];
+            }
+        }
+    }
+    for (int a = 0; a < f.bits[0]; ++a)
+        for (int b = 0; b < f.bits[1]; ++b) {
+            uint64_t expected = a % f.m == b / f.p ?
+                UINT64_C(1) << ((a / f.m) * f.p + b % f.p) : 0;
+            if (tensor[a * f.bits[1] + b] != expected) return false;
+        }
+    return true;
+}
+
+static void snapshot(Walker *w, Term *terms) {
+    for (int t = 0; t < w->rank; ++t) terms[t] = w->term[w->live[t]];
+}
+
+static bool check_walker(Format f, Walker *w) {
+    Term terms[CAP];
+    snapshot(w, terms);
+    return check_terms(f, terms, w->rank);
+}
+
+static void check_buckets(Walker *w) {
+    int seen[CAP][3] = {{0}}, candidate_count = 0;
+    for (int q = 0; q < 3; ++q) {
+        int groups = 0, total = 0;
+        for (int h = 0; h < HASH; ++h) {
+            int chain = 0;
+            for (int g = w->hash[q][h]; g >= 0; g = w->g[g].hash_next) {
+                assert(++chain <= CAP && g / CAP == q);
+                assert(hash_value(w->g[g].value) == (unsigned)h);
+                int count = 0, prev = -1;
+                for (int t = w->g[g].head; t >= 0; t = w->next[t][q]) {
+                    assert(t < CAP && ++count <= CAP && w->live_pos[t] >= 0);
+                    assert(w->group[t][q] == g && w->prev[t][q] == prev);
+                    assert(w->term[t].f[q] == w->g[g].value && !seen[t][q]++);
+                    prev = t;
+                }
+                assert(count && count == w->g[g].count);
+                if (count >= 2) {
+                    assert(w->g[g].candidate >= 0 && w->g[g].candidate < w->ncandidates);
+                    assert(w->candidates[w->g[g].candidate] == g);
+                    ++candidate_count;
+                } else assert(w->g[g].candidate == -1);
+                total += count;
+                ++groups;
+            }
+        }
+        assert(total == w->rank && groups + w->nfree_group[q] == CAP);
+    }
+    assert(candidate_count == w->ncandidates && w->rank + w->nfree == CAP);
+    for (int i = 0; i < w->rank; ++i) {
+        int t = w->live[i];
+        assert(w->live_pos[t] == i && seen[t][0] && seen[t][1] && seen[t][2]);
+    }
+}
+
+#include "init_json.h"
+
+static Result search(Options o) {
+    Walker *w = calloc(1, sizeof(*w));
+    if (!w) die("out of memory");
+    Result result = {0};
+    Term initial[CAP], level_terms[CAP];
+    int initial_rank;
+    if (o.init) {
+        FILE *file = fopen(o.init, "r");
+        if (!file) usage_error("cannot open --init file");
+        bool valid = read_init(file, o.fmt, initial, &initial_rank);
+        fclose(file);
+        if (!valid) usage_error("invalid --init: expected matching F2 scheme with full Brent invariant");
+    } else initial_rank = standard(o.fmt, initial);
+    int level = initial_rank;
+    result.rank = initial_rank;
+    memcpy(result.terms, initial, sizeof(Term) * initial_rank);
+    memcpy(level_terms, initial, sizeof(Term) * initial_rank);
+    w->rng = o.seed;
+    load_terms(w, initial, initial_rank);
+    double start = now();
+    if (!check_walker(o.fmt, w)) die("invalid starting scheme");
+    ++result.checks;
+    uint64_t since = 0, path = 0, since_level = 0;
+    while (result.rank > o.target && (!o.max_flips || w->flips < o.max_flips)) {
+        if (o.time_limit > 0 && now() - start >= o.time_limit) break;
+        bool restart = o.restart_after && since_level >= o.restart_after;
+        if (!restart && !w->ncandidates) {
+            /* Dead ends must not silently terminate a useful search. Prefer a
+             * plus when enabled, otherwise restart. An isolated init cannot
+             * escape by reloading itself, so it needs an emergency plus. */
+            if ((o.plus_after || (!path && level == initial_rank)) &&
+                plus_transition(w)) {
+                ++result.isolated;
+                since = 0;
+                continue;
+            }
+            if (w->rank < 2 && initial_rank < 2) {
+                result.dead_end = true; /* singleton tensor has no possible move */
+                break;
+            }
+            restart = true;
+        }
+        if (restart) {
+            load_terms(w, initial, initial_rank);
+            level = initial_rank;
+            memcpy(level_terms, initial, sizeof(Term) * initial_rank);
+            since = path = since_level = 0;
+            ++result.restarts;
+            if (!check_walker(o.fmt, w)) die("restart invariant failure");
+            ++result.checks;
+            continue;
+        }
+        int before = w->rank;
+        if (!random_flip(w)) die("candidate list lost a legal flip");
+        ++path; ++since; ++since_level;
+        reduce_dirty(w);
+        if (w->rank < before) since = 0;
+        if (w->rank < level) {
+            snapshot(w, level_terms);
+            level = w->rank;
+            if (!check_terms(o.fmt, level_terms, level)) die("invariant failed at new level");
+            ++result.checks;
+            path = since_level = 0;
+            if (level < result.rank) {
+                memcpy(result.terms, level_terms, sizeof(Term) * level);
+                result.rank = level;
+                double elapsed = now() - start;
+                result.history[result.nhistory++] = (History){level, w->flips, elapsed};
+                if (!o.quiet) {
+                    printf("rank %d at flip %" PRIu64 " (%.6fs, restart %" PRIu64 ")\n",
+                           level, w->flips, elapsed, result.restarts);
+                    fflush(stdout);
+                }
+            }
+        }
+        if (o.check_every && w->flips % o.check_every == 0) {
+            if (!check_walker(o.fmt, w)) die("periodic invariant failure");
+            ++result.checks;
+        }
+        if (result.rank <= o.target) break;
+        if (o.plus_after && since >= o.plus_after &&
+            (uint64_t)w->rank < (uint64_t)level + o.plus_max && plus_transition(w))
+            since = 0;
+        if (o.path_limit && path >= o.path_limit) {
+            load_terms(w, level_terms, level);
+            path = since = 0; /* a path reset does NOT reset restart stagnation */
+            ++result.resets;
+        }
+    }
+    if (!check_terms(o.fmt, result.terms, result.rank) || !check_walker(o.fmt, w))
+        die("final invariant failure");
+    result.checks += 2;
+    result.flips = w->flips;
+    result.reductions = w->reductions;
+    result.plus = w->plus;
+    result.zero_drops = w->zero_drops;
+    result.seconds = now() - start;
+    free(w);
+    return result;
+}
+
+static void matrix_json(FILE *file, uint64_t bits, int rows, int cols) {
+    fputc('[', file);
+    for (int r = 0; r < rows; ++r) {
+        fprintf(file, "%s[", r ? "," : "");
+        for (int c = 0; c < cols; ++c)
+            fprintf(file, "%s%d", c ? "," : "", (int)((bits >> (r*cols+c)) & 1));
+        fputc(']', file);
+    }
+    fputc(']', file);
+}
+
+static void json_string(FILE *file, const char *s) {
+    fputc('"', file);
+    for (; *s; ++s) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') fputc('\\', file);
+        if (c < 32) fprintf(file, "\\u%04x", c);
+        else fputc(c, file);
+    }
+    fputc('"', file);
+}
+
+static void write_json(Options o, const Result *r) {
+    FILE *file = fopen(o.out, "w");
+    if (!file) { perror(o.out); exit(3); }
+    fprintf(file, "{\n  \"format\":[%d,%d,%d],\"rank\":%d,\"ring\":\"F2\",\n  \"terms\":[\n",
+            o.fmt.n, o.fmt.m, o.fmt.p, r->rank);
+    for (int t = 0; t < r->rank; ++t) {
+        fputs("    {\"U\":", file); matrix_json(file, r->terms[t].f[0], o.fmt.n, o.fmt.m);
+        fputs(",\"V\":", file); matrix_json(file, r->terms[t].f[1], o.fmt.m, o.fmt.p);
+        fputs(",\"W\":", file); matrix_json(file, r->terms[t].f[2], o.fmt.n, o.fmt.p);
+        fprintf(file, "}%s\n", t + 1 < r->rank ? "," : "");
+    }
+    fprintf(file, "  ],\n  \"meta\":{\"tool\":\"fg-hybrid 1.0\",\"seed\":%" PRIu64
+            ",\"target\":%d,\"reached\":%s,\"success\":%s,\"reached_rank\":%d,"
+            "\"flips\":%" PRIu64 ",\"steps_total\":%" PRIu64 ",\"seconds\":%.9f,"
+            "\"max_flips\":%" PRIu64 ",\"plus_after\":%" PRIu64 ",\"time_limit\":%.9f,"
+            "\"reductions\":%" PRIu64 ",\"plus\":%" PRIu64 ",\"zero_drops\":%" PRIu64
+            ",\"invariant_checks\":%" PRIu64 ",\"path_resets\":%" PRIu64
+            ",\"path_limit\":%" PRIu64 ",\"check_every\":%" PRIu64 ",",
+            o.seed, o.target, r->rank <= o.target ? "true" : "false",
+            r->rank <= o.target ? "true" : "false", r->rank, r->flips, r->flips, r->seconds,
+            o.max_flips, o.plus_after, o.time_limit, r->reductions, r->plus, r->zero_drops,
+            r->checks, r->resets, o.path_limit, o.check_every);
+    fprintf(file, "\"restart_after\":%" PRIu64 ",\"restarts\":%" PRIu64
+            ",\"plus_max\":%d,\"isolated_escapes\":%" PRIu64 ",\"dead_end\":%s,\"history\":[",
+            o.restart_after, r->restarts, o.plus_max, r->isolated, r->dead_end ? "true" : "false");
+    for (int h = 0; h < r->nhistory; ++h)
+        fprintf(file, "%s{\"rank\":%d,\"flips\":%" PRIu64 ",\"seconds\":%.9f}",
+                h ? "," : "", r->history[h].rank, r->history[h].flips, r->history[h].seconds);
+    fputs("],\"argv\":[", file);
+    for (int i = 1; i < o.argc; ++i) {
+        if (i > 1) fputc(',', file);
+        json_string(file, o.argv[i]);
+    }
+    fputs("],\"git_commit\":", file);
+    char commit[64] = "";
+    FILE *git = popen("git rev-parse --short HEAD 2>/dev/null", "r");
+    if (git) {
+        if (fgets(commit, sizeof(commit), git)) commit[strcspn(commit, "\r\n")] = 0;
+        pclose(git);
+    }
+    json_string(file, commit);
+    fputs(",\"init\":", file);
+    if (o.init) json_string(file, o.init); else fputs("null", file);
+    fputs(",\"method\":\"flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)\"}\n}\n", file);
+    bool failed = ferror(file);
+    if (fclose(file)) failed = true;
+    if (failed) { fprintf(stderr, "fg: could not write output JSON\n"); exit(3); }
+}
+
+static Format format(int n, int m, int p) {
+    return (Format){n, m, p, {n*m, m*p, n*p}};
+}
+
+static int selftest(void) {
+    double start = now();
+    Term terms[CAP];
+    Format f = format(2, 2, 2);
+    int rank = standard(f, terms), corruptions = 0;
+    if (!check_terms(f, terms, rank)) die("selftest: standard rejected");
+    for (int t = 0; t < rank; ++t) for (int q = 0; q < 3; ++q)
+        for (int bit = 0; bit < f.bits[q]; ++bit) {
+            terms[t].f[q] ^= UINT64_C(1) << bit;
+            if (check_terms(f, terms, rank)) die("selftest: corruption accepted");
+            terms[t].f[q] ^= UINT64_C(1) << bit;
+            ++corruptions;
+        }
+    printf("[1] standard <2,2,2> accepted; all %d single-bit corruptions rejected\n", corruptions);
+
+    Walker *w = calloc(1, sizeof(*w));
+    if (!w) die("out of memory");
+    f = format(3, 3, 3);
+    rank = standard(f, terms);
+    w->rng = 1;
+    load_terms(w, terms, rank);
+    for (uint64_t i = 1; i <= UINT64_C(1000000); ++i) {
+        if (!random_flip(w)) {
+            if (!plus_transition(w) || !random_flip(w)) die("selftest: no flip");
+        }
+        /* First 3000 moves also check before reductions, exposing cancellations. */
+        if (i <= 3000 && !check_walker(f, w)) die("selftest: flip invariant");
+        reduce_dirty(w);
+        if (i % 500 == 0 && w->rank <= 28) {
+            if (plus_transition(w) && !check_walker(f, w)) die("selftest: plus invariant");
+        }
+        if (i <= 3000 || i % CHECK_EVERY == 0) {
+            if (!check_walker(f, w)) die("selftest: walk invariant");
+            check_buckets(w);
+        }
+    }
+    if (w->flips < UINT64_C(1000000) || !w->plus || !w->reductions)
+        die("selftest: missing move coverage");
+    printf("[2] <3,3,3>: %" PRIu64 " flips, %" PRIu64 " reductions, %" PRIu64
+           " plus; full invariant and buckets every 10000 flips: OK\n",
+           w->flips, w->reductions, w->plus);
+    free(w);
+
+    Options o = {.fmt = format(2,2,2), .target = 7, .seed = 1,
+        .max_flips = 200000, .plus_after = 5000, .time_limit = -1, .quiet = true};
+    Result r = search(o);
+    if (r.rank != 7 || !check_terms(o.fmt, r.terms, r.rank)) die("selftest: rank 7 not found");
+    printf("[3] <2,2,2>: rank 7 after %" PRIu64 " flips; full Brent invariant: OK\n", r.flips);
+    /* Rectangular W layout and the bit-63 boundary. */
+    Format formats[] = {format(1,1,1), format(2,3,4), format(3,3,4), format(8,8,8)};
+    for (unsigned i = 0; i < sizeof(formats)/sizeof(formats[0]); ++i) {
+        f = formats[i]; rank = standard(f, terms);
+        if (!check_terms(f, terms, rank)) die("selftest: boundary format failed");
+        terms[rank-1].f[2] ^= UINT64_C(1) << (f.bits[2]-1);
+        if (check_terms(f, terms, rank)) die("selftest: boundary corruption accepted");
+    }
+    printf("[4] rectangular formats, singleton and 64-bit boundary: OK\n");
+    for (int corrupt = 0; corrupt < 2; ++corrupt) {
+        FILE *file = tmpfile();
+        if (!file) die("selftest: tmpfile failed");
+        fprintf(file, "{\"format\":[2,2,2],\"rank\":7,\"ring\":\"F2\",\"terms\":[");
+        for (int t = 0; t < r.rank; ++t) {
+            fprintf(file, "%s{\"U\":", t ? "," : "");
+            matrix_json(file, r.terms[t].f[0] ^ (uint64_t)(corrupt && !t), 2, 2);
+            fputs(",\"V\":", file); matrix_json(file, r.terms[t].f[1], 2, 2);
+            fputs(",\"W\":", file); matrix_json(file, r.terms[t].f[2], 2, 2);
+            fputc('}', file);
+        }
+        fputs("]}", file);
+        rewind(file);
+        int loaded_rank = 0;
+        bool valid = read_init(file, o.fmt, terms, &loaded_rank);
+        fclose(file);
+        if (valid == (bool)corrupt || (valid && loaded_rank != 7))
+            die("selftest: init validation failed");
+    }
+    printf("[5] --init reader: valid rank-7 JSON accepted; corrupted init rejected: OK\n");
+    o.target = 0; o.max_flips = 1000; o.restart_after = 200;
+    o.path_limit = 0; o.check_every = 100; o.plus_max = 1;
+    r = search(o);
+    if (!r.restarts || r.rank != 7 || r.flips != 1000 || !check_terms(o.fmt, r.terms, r.rank))
+        die("selftest: restart failed to retain best scheme");
+    printf("[6] %" PRIu64 " restarts, %" PRIu64 " path resets; global rank 7 retained after %" PRIu64
+           " flips: OK\n", r.restarts, r.resets, r.flips);
+    printf("selftest PASSED in %.3fs\n", now() - start);
     return 0;
 }
 
-/* Process dirty buckets until no reduction applies.  Returns the number of
-   reductions applied. */
-static int reduce_dirty(scheme_t *S) {
-    int count = 0;
-    while (S->ndirty > 0) {
-        int b = S->dirty[--S->ndirty];
-        count += try_reduce_bucket(S, b);
-    }
-    return count;
+static uint64_t parse_uint(const char *s) {
+    if (!*s) usage_error("empty integer argument");
+    for (const char *p = s; *p; ++p) if (*p < '0' || *p > '9') usage_error("expected unsigned decimal integer");
+    errno = 0;
+    char *end;
+    unsigned long long v = strtoull(s, &end, 10);
+    if (errno || *end || v > UINT64_MAX) usage_error("integer argument out of range");
+    return (uint64_t)v;
 }
 
-/* [AIH, Def. 4.1] plus transition on two terms differing in all three factors:
-     a(x)b(x)c + a'(x)b'(x)c' -> a(x)(b+b')(x)c + a(x)b'(x)(c+c') + (a+a')(x)b'(x)c'
-   (signs vanish over F2), with a random rotation of the positions.  Raises the
-   rank by one.  The new terms are not marked dirty, so the move is not undone
-   by an immediate reduction.  Returns 0 if no suitable pair was found. */
-static int plus_transition(scheme_t *S, rng_t *rng) {
-    int R = S->R, i = -1, j = -1;
-    if (R < 2 || R + 1 > S->cap) return 0;
-    for (int tries = 0; tries < 100; tries++) {
-        int a = rng_below(rng, R), b = rng_below(rng, R - 1);
-        if (b >= a) b++;
-        if (S->f[0][a] != S->f[0][b] && S->f[1][a] != S->f[1][b] && S->f[2][a] != S->f[2][b]) {
-            i = a; j = b; break;
-        }
-    }
-    if (i < 0) return 0;
-    int A = rng_below(rng, 3), Bp = (A + 1) % 3, C = (A + 2) % 3;
-    uint64_t ti[3] = {S->f[0][i], S->f[1][i], S->f[2][i]};
-    uint64_t tj[3] = {S->f[0][j], S->f[1][j], S->f[2][j]};
-    uint64_t nt[3][3];
-    nt[0][A] = ti[A];          nt[0][Bp] = ti[Bp] ^ tj[Bp]; nt[0][C] = ti[C];
-    nt[1][A] = ti[A];          nt[1][Bp] = tj[Bp];          nt[1][C] = ti[C] ^ tj[C];
-    nt[2][A] = ti[A] ^ tj[A];  nt[2][Bp] = tj[Bp];          nt[2][C] = tj[C];
-    int dead[2] = {i, j};
-    remove_terms(S, dead, 2);
-    for (int k = 0; k < 3; k++) add_term(S, nt[k][0], nt[k][1], nt[k][2]);
-    S->ndirty = 0;
-    S->plus++;
-    return 1;
-}
-
-/* ------------------------------------------------------------------ JSON */
-static void json_matrix(FILE *fp, uint64_t x, int rows, int cols) {
-    fputc('[', fp);
-    for (int r = 0; r < rows; r++) {
-        fputs(r ? ", [" : "[", fp);
-        for (int c = 0; c < cols; c++) fprintf(fp, c ? ", %d" : "%d", (int)((x >> (r * cols + c)) & 1));
-        fputc(']', fp);
-    }
-    fputc(']', fp);
-}
-
-static void json_str(FILE *fp, const char *s) {
-    fputc('"', fp);
-    for (; *s; s++) {
-        if (*s == '"' || *s == '\\') { fputc('\\', fp); fputc(*s, fp); }
-        else if ((unsigned char)*s < 0x20) fprintf(fp, "\\u%04x", *s);
-        else fputc(*s, fp);
-    }
-    fputc('"', fp);
-}
-
-typedef struct { int rank; uint64_t flips; double seconds; } hist_t;
-
-typedef struct {
-    int n, m, p, target, quiet, selftest;
-    uint64_t seed, max_flips, plus_after, path_limit, check_every, restart_after;
-    int plus_max;
-    double time_limit;
-    const char *out;
-    int argc; char **argv;
-} opts_t;
-
-static void git_commit(char *buf, size_t n) {
-    buf[0] = 0;
-    FILE *g = popen("git rev-parse --short HEAD 2>/dev/null", "r");
-    if (!g) return;
-    if (fgets(buf, (int)n, g)) buf[strcspn(buf, "\r\n")] = 0;
-    else buf[0] = 0;
-    pclose(g);
-}
-
-static int write_json(const char *path, const format_t *F, const uint64_t *u, const uint64_t *v,
-                      const uint64_t *w, int R, const opts_t *o, int reached, const scheme_t *S,
-                      double secs, const hist_t *hist, int nhist, uint64_t checks,
-                      int dead_end, uint64_t isolated, uint64_t restarts) {
-    FILE *fp = fopen(path, "w");
-    if (!fp) { perror(path); return 0; }
-    char commit[64];
-    git_commit(commit, sizeof commit);
-    /* keys in sorted order, mirroring scheme_io.dump (json.dumps(sort_keys=True)) */
-    fprintf(fp, "{\n  \"format\": [%d, %d, %d],\n  \"rank\": %d,\n  \"ring\": \"F2\",\n", F->n, F->m, F->p, R);
-    fprintf(fp, "  \"meta\": {\"argv\": [");
-    for (int i = 1; i < o->argc; i++) { if (i > 1) fputs(", ", fp); json_str(fp, o->argv[i]); }
-    fprintf(fp, "], \"check_every\": %llu, \"dead_end\": %s, \"flips\": %llu, \"git_commit\": ",
-            (unsigned long long)o->check_every, dead_end ? "true" : "false", (unsigned long long)S->flips);
-    json_str(fp, commit);
-    fprintf(fp, ", \"history\": [");
-    for (int h = 0; h < nhist; h++)
-        fprintf(fp, "%s{\"flips\": %llu, \"rank\": %d, \"seconds\": %.3f}", h ? ", " : "",
-                (unsigned long long)hist[h].flips, hist[h].rank, hist[h].seconds);
-    fprintf(fp, "], \"invariant_checks\": %llu, \"isolated_escapes\": %llu, \"max_flips\": %llu, \"method\": ",
-            (unsigned long long)checks, (unsigned long long)isolated, (unsigned long long)o->max_flips);
-    json_str(fp, o->plus_after
-        ? "flip graph random walk over F2 (Kauers-Moosbauer arXiv:2212.01175 flips/reductions/Alg. 1) "
-          "+ plus transitions (Arai-Ichikawa-Hukushima arXiv:2312.16960 Def. 4.1)"
-        : "flip graph random walk over F2 (Kauers-Moosbauer arXiv:2212.01175 flips/reductions/Alg. 1)");
-    fprintf(fp, ", \"path_limit\": %llu, \"plus\": %llu, \"plus_after\": %llu, \"plus_max\": %d, "
-                "\"reached\": %s, \"reached_rank\": %d, \"reductions\": %llu, \"restart_after\": %llu, "
-                "\"restarts\": %llu, \"seconds\": %.3f, \"seed\": %llu, "
-                "\"steps_total\": %llu, \"success\": %s, \"target\": %d, \"time_limit\": %g, \"tool\": ",
-            (unsigned long long)o->path_limit, (unsigned long long)S->plus, (unsigned long long)o->plus_after,
-            o->plus_max, reached ? "true" : "false", R, (unsigned long long)S->reductions,
-            (unsigned long long)o->restart_after, (unsigned long long)restarts, secs,
-            (unsigned long long)o->seed, (unsigned long long)S->flips, reached ? "true" : "false",
-            o->target, o->time_limit);
-    json_str(fp, FG_VERSION);
-    fprintf(fp, ", \"zero_drops\": %llu},\n  \"terms\": [\n", (unsigned long long)S->zero_drops);
-    for (int t = 0; t < R; t++) {
-        fputs("    {\"U\": ", fp); json_matrix(fp, u[t], F->n, F->m);
-        fputs(", \"V\": ", fp);   json_matrix(fp, v[t], F->m, F->p);
-        fputs(", \"W\": ", fp);   json_matrix(fp, w[t], F->n, F->p);
-        fputs(t + 1 < R ? "},\n" : "}\n", fp);
-    }
-    fputs("  ]\n}\n", fp);
-    int ok = !ferror(fp);
-    if (fclose(fp) != 0) ok = 0;
-    return ok;
-}
-
-/* ---------------------------------------------------------------- search */
-typedef struct {
-    int rank;                    /* best rank found */
-    int reached;
-    int dead_end;                /* stopped because the scheme had no flip and plus was off */
-    uint64_t isolated;           /* times an isolated scheme was escaped by a plus transition */
-    uint64_t restarts;           /* restarts from the standard scheme (restart_after) */
-    double seconds;
-    uint64_t checks;
-    uint64_t *bu, *bv, *bw;      /* best scheme */
-    hist_t hist[600];
-    int nhist;
-} result_t;
-
-static void fatal_invariant(const char *where, uint64_t flips) {
-    fprintf(stderr, "FATAL: invariant (Brent equations mod 2) violated %s at flip %llu\n",
-            where, (unsigned long long)flips);
-    exit(4);
-}
-
-/* Single-chain search.  [KM, Alg. 1] walks (random flips, reductions checked
-   on the touched groups after every flip).  Options:
-     plus_after K  [AIH, Def. 4.1] plus transition after K flips without a
-                   reduction, while the rank is < level + plus_max (level = best
-                   rank of the current restart).
-     path_limit L  after L flips without reaching a new level, go back to the
-                   saved scheme of the current level ([KM, Alg. 2], pool size 1).
-     restart_after N  after N flips without a new level, start over from the
-                   standard scheme (the global best is kept for the output).
-   An isolated scheme (no two terms share a factor, so no flip exists) is left
-   by a plus transition when they are enabled; otherwise the search stops. */
-static void search(const format_t *F, const opts_t *o, result_t *res, scheme_t *S, rng_t *rng) {
-    int R0 = F->n * F->m * F->p;
-    double t0 = now_sec();
-    uint64_t *cu = xmalloc(sizeof(uint64_t) * S->cap), *cv = xmalloc(sizeof(uint64_t) * S->cap),
-             *cw = xmalloc(sizeof(uint64_t) * S->cap);   /* best scheme of the current restart */
-    standard_scheme(F, res->bu, res->bv, res->bw);
-    res->checks = 0;
-    res->rank = R0; res->nhist = 0; res->reached = 0; res->dead_end = 0; res->isolated = 0;
-    res->restarts = 0;
-    uint64_t next_check = o->check_every;
-    int pmax = o->plus_max ? o->plus_max : 1;
-    if (!o->quiet) printf("start rank %d\n", R0);
-    while (res->rank > o->target) {
-        /* (re)start from the standard scheme */
-        standard_scheme(F, cu, cv, cw);
-        scheme_load(S, cu, cv, cw, R0);
-        if (!scheme_tensor_ok(S)) fatal_invariant("on the start scheme", S->flips);
-        res->checks++;
-        int level = R0, stop = 0;
-        uint64_t since_red = 0, walk = 0, since_level = 0;
-        while (level > o->target) {
-            if (o->max_flips && S->flips >= o->max_flips) { stop = 1; break; }
-            if ((S->flips & 4095) == 0 && o->time_limit > 0 && now_sec() - t0 >= o->time_limit) { stop = 1; break; }
-            if (o->restart_after && since_level >= o->restart_after) break;
-            if (!random_flip(S, rng)) {
-                if (!o->plus_after) { res->dead_end = 1; stop = 1; break; }
-                if (S->R >= level + pmax) scheme_load(S, cu, cv, cw, level);
-                if (!plus_transition(S, rng)) { res->dead_end = 1; stop = 1; break; }
-                res->isolated++;
-                since_red = 0;
-                continue;
-            }
-            since_red++; walk++; since_level++;
-            if (S->ndirty && reduce_dirty(S)) since_red = 0;
-            if (S->R < level) {
-                if (!scheme_tensor_ok(S)) fatal_invariant("on reaching a new level", S->flips);
-                res->checks++;
-                level = S->R;
-                memcpy(cu, S->f[0], sizeof(uint64_t) * level);
-                memcpy(cv, S->f[1], sizeof(uint64_t) * level);
-                memcpy(cw, S->f[2], sizeof(uint64_t) * level);
-                walk = 0; since_level = 0;
-                if (level < res->rank) {
-                    memcpy(res->bu, cu, sizeof(uint64_t) * level);
-                    memcpy(res->bv, cv, sizeof(uint64_t) * level);
-                    memcpy(res->bw, cw, sizeof(uint64_t) * level);
-                    res->rank = level;
-                    double el = now_sec() - t0;
-                    if (res->nhist < 600) res->hist[res->nhist++] = (hist_t){level, S->flips, el};
-                    if (!o->quiet) {
-                        printf("rank %d at flip %llu (%.3fs, restart %llu)\n", level,
-                               (unsigned long long)S->flips, el, (unsigned long long)res->restarts);
-                        fflush(stdout);
-                    }
-                }
-                continue;
-            }
-            if (o->plus_after && since_red >= o->plus_after && S->R < level + pmax) {
-                if (plus_transition(S, rng)) since_red = 0;
-            }
-            if (o->path_limit && walk >= o->path_limit) {
-                scheme_load(S, cu, cv, cw, level);
-                walk = 0; since_red = 0;
-            }
-            if (o->check_every && S->flips >= next_check) {
-                if (!scheme_tensor_ok(S)) fatal_invariant("in the periodic check", S->flips);
-                res->checks++;
-                next_check = S->flips + o->check_every;
-            }
-        }
-        if (stop || res->rank <= o->target) break;
-        res->restarts++;
-    }
-    free(cu); free(cv); free(cw);
-    res->seconds = now_sec() - t0;
-    res->reached = res->rank <= o->target;
-}
-
-/* -------------------------------------------------------------- selftest */
-static int selftest(void) {
-    double t0 = now_sec();
-    int ok = 1;
-    rng_t rng;
-
-    /* (a) single-bit corruptions of valid schemes are rejected by both checkers */
-    {
-        int dims[][3] = {{2, 2, 2}, {3, 3, 3}, {2, 3, 4}, {4, 4, 4}};
-        long tried = 0, missed = 0;
-        for (int d = 0; d < 4; d++) {
-            format_t F; format_init(&F, dims[d][0], dims[d][1], dims[d][2]);
-            int R = F.n * F.m * F.p;
-            uint64_t *f[3];
-            for (int q = 0; q < 3; q++) f[q] = xmalloc(sizeof(uint64_t) * R);
-            for (int variant = 0; variant < 2; variant++) {
-                int Rv = R;
-                if (variant == 0) {
-                    standard_scheme(&F, f[0], f[1], f[2]);
-                } else {
-                    /* a non-standard valid scheme: 20000 flips + reductions from the standard one */
-                    scheme_t S; scheme_alloc(&S, &F, R + 8);
-                    standard_scheme(&F, f[0], f[1], f[2]);
-                    scheme_load(&S, f[0], f[1], f[2], R);
-                    rng_seed(&rng, 777 + d);
-                    for (int s = 0; s < 20000; s++) { random_flip(&S, &rng); reduce_dirty(&S); }
-                    Rv = S.R;
-                    for (int q = 0; q < 3; q++) memcpy(f[q], S.f[q], sizeof(uint64_t) * Rv);
-                    scheme_free(&S);
-                }
-                if (!tensor_ok(&F, f[0], f[1], f[2], Rv) || brent_failures_naive(&F, f[0], f[1], f[2], Rv)) {
-                    printf("FAIL (a): valid <%d,%d,%d> scheme rejected\n", F.n, F.m, F.p); ok = 0;
-                }
-                int width[3] = {F.NM, F.MP, F.NP};
-                int naive = d < 3;   /* the naive checker is O(n^2 m^2 p^2 R); skip it on <4,4,4> */
-                for (int t = 0; t < Rv; t++) for (int q = 0; q < 3; q++) for (int bit = 0; bit < width[q]; bit++) {
-                    f[q][t] ^= 1ULL << bit;
-                    tried++;
-                    if (tensor_ok(&F, f[0], f[1], f[2], Rv)) { missed++; }
-                    if (naive && brent_failures_naive(&F, f[0], f[1], f[2], Rv) == 0) { missed++; }
-                    f[q][t] ^= 1ULL << bit;
-                }
-            }
-            for (int q = 0; q < 3; q++) free(f[q]);
-            free(F.target);
-        }
-        printf("[a] %ld single-bit corruptions of valid <2,2,2>, <3,3,3>, <2,3,4>, <4,4,4> schemes "
-               "(standard + flipped/reduced): "
-               "%ld accepted by a checker (must be 0)\n", tried, missed);
-        if (missed) ok = 0;
-    }
-
-    /* (b) >= 10^6 random moves on <3,3,3>, full invariant every 10^4 moves */
-    {
-        format_t F; format_init(&F, 3, 3, 3);
-        scheme_t S; scheme_alloc(&S, &F, 64);
-        uint64_t u[27], v[27], w[27];
-        standard_scheme(&F, u, v, w);
-        scheme_load(&S, u, v, w, 27);
-        rng_seed(&rng, 12345);
-        long moves = 0, checks = 0;
-        int minr = 27, maxr = 27;
-        for (; moves < 1000000; moves++) {
-            if (moves % 1000 == 999 && S.R < 40) plus_transition(&S, &rng);
-            else random_flip(&S, &rng);
-            reduce_dirty(&S);
-            if (S.R < minr) minr = S.R;
-            if (S.R > maxr) maxr = S.R;
-            if ((moves + 1) % 10000 == 0) {
-                checks++;
-                if (!scheme_tensor_ok(&S) || !structure_ok(&S)) {
-                    printf("FAIL (b): invariant broken after %ld moves\n", moves + 1); ok = 0; break;
-                }
-                if ((moves + 1) % 100000 == 0 &&
-                    brent_failures_naive(&F, S.f[0], S.f[1], S.f[2], S.R) != 0) {
-                    printf("FAIL (b): naive checker rejects after %ld moves\n", moves + 1); ok = 0; break;
-                }
-            }
-        }
-        printf("[b] %ld random moves on <3,3,3> (%llu flips, %llu reductions, %llu plus, rank range %d..%d): "
-               "%ld full invariant + structure checks %s\n", moves, (unsigned long long)S.flips,
-               (unsigned long long)S.reductions, (unsigned long long)S.plus, minr, maxr, checks,
-               ok ? "passed" : "FAILED");
-        scheme_free(&S); free(F.target);
-    }
-
-    /* (c) the search finds <2,2,2> rank 7 (and the result passes both checkers) */
-    {
-        format_t F; format_init(&F, 2, 2, 2);
-        scheme_t S; scheme_alloc(&S, &F, 16);
-        opts_t o = {0};
-        o.n = o.m = o.p = 2; o.target = 7; o.quiet = 1; o.seed = 1;
-        o.max_flips = 10000000; o.path_limit = 100000; o.check_every = 1000;
-        result_t res;
-        res.bu = xmalloc(8 * 16); res.bv = xmalloc(8 * 16); res.bw = xmalloc(8 * 16);
-        rng_seed(&rng, o.seed);
-        search(&F, &o, &res, &S, &rng);
-        long nf = brent_failures_naive(&F, res.bu, res.bv, res.bw, res.rank);
-        int tk = tensor_ok(&F, res.bu, res.bv, res.bw, res.rank);
-        printf("[c] <2,2,2>: rank %d after %llu flips (%.3fs); tensor check %s, naive Brent check %ld failures\n",
-               res.rank, (unsigned long long)S.flips, res.seconds, tk ? "OK" : "FAILED", nf);
-        if (res.rank != 7 || nf || !tk) ok = 0;
-        free(res.bu); free(res.bv); free(res.bw);
-        scheme_free(&S); free(F.target);
-    }
-    printf("selftest %s in %.1fs\n", ok ? "PASSED" : "FAILED", now_sec() - t0);
-    return ok ? 0 : 1;
-}
-
-/* ------------------------------------------------------------------ main */
 static void usage(void) {
-    fprintf(stderr,
-        "usage: fg --format N M P --target R --seed S [--time-limit SEC] [--max-flips F]\n"
-        "          [--plus-after K] [--plus-max D] [--restart-after N] [--path-limit L]\n"
-        "          [--check-every C] [--out FILE.json] [--quiet]\n"
-        "       fg --selftest\n"
-        "defaults: --plus-after 1000 --plus-max 1 --restart-after 20000000 --path-limit 0\n"
-        "          --check-every 1000000 (0 disables plus transitions / restarts / path limit / periodic checks)\n");
-    exit(2);
-}
-
-static uint64_t parse_u64(const char *s) {
-    char *e; unsigned long long x = strtoull(s, &e, 10);
-    if (*e) { fprintf(stderr, "bad number: %s\n", s); usage(); }
-    return x;
+    puts("Usage: fg --format N M P --target R --seed S [--time-limit SEC]\n"
+         "          [--max-flips F] [--plus-after K] [--plus-max D] [--restart-after N]\n"
+         "          [--path-limit L] [--check-every C] [--init FILE.json] [--out FILE.json] [--quiet]\n"
+         "       fg --selftest\n"
+         "Factor matrices: at most 64 entries. Defaults: plus-after=5000, plus-max=1,\n"
+         "restart-after=0, path-limit=1000000, check-every=10000; unlimited budgets.\n"
+         "Zero disables the corresponding limit; dead ends escape by plus or restart.\n"
+         "Output always contains the best scheme, with meta.reached.\n"
+         "Exit: 0 normal finish, 2 invalid arguments/init, 3 output error, 4 invariant failure.");
 }
 
 int main(int argc, char **argv) {
-    opts_t o;
-    memset(&o, 0, sizeof o);
-    o.n = o.m = o.p = 0; o.target = -1;
-    /* defaults (tuned on <3,3,4> and <4,4,4>, see README.md); 0 disables each */
-    o.plus_after = 1000; o.plus_max = 1; o.restart_after = 20000000;
-    o.path_limit = 0; o.check_every = 1000000;
-    o.argc = argc; o.argv = argv;
-    int have_seed = 0;
-    for (int i = 1; i < argc; i++) {
-        const char *a = argv[i];
-#define NEED(k) do { if (i + (k) >= argc) usage(); } while (0)
-        if (!strcmp(a, "--selftest")) o.selftest = 1;
-        else if (!strcmp(a, "--format")) { NEED(3); o.n = atoi(argv[++i]); o.m = atoi(argv[++i]); o.p = atoi(argv[++i]); }
-        else if (!strcmp(a, "--target")) { NEED(1); o.target = atoi(argv[++i]); }
-        else if (!strcmp(a, "--seed")) { NEED(1); o.seed = parse_u64(argv[++i]); have_seed = 1; }
-        else if (!strcmp(a, "--time-limit")) { NEED(1); o.time_limit = atof(argv[++i]); }
-        else if (!strcmp(a, "--max-flips")) { NEED(1); o.max_flips = parse_u64(argv[++i]); }
-        else if (!strcmp(a, "--plus-after")) { NEED(1); o.plus_after = parse_u64(argv[++i]); }
-        else if (!strcmp(a, "--plus-max")) { NEED(1); o.plus_max = atoi(argv[++i]); }
-        else if (!strcmp(a, "--restart-after")) { NEED(1); o.restart_after = parse_u64(argv[++i]); }
-        else if (!strcmp(a, "--path-limit")) { NEED(1); o.path_limit = parse_u64(argv[++i]); }
-        else if (!strcmp(a, "--check-every")) { NEED(1); o.check_every = parse_u64(argv[++i]); }
-        else if (!strcmp(a, "--out")) { NEED(1); o.out = argv[++i]; }
-        else if (!strcmp(a, "--quiet")) o.quiet = 1;
-        else { fprintf(stderr, "unknown argument: %s\n", a); usage(); }
-#undef NEED
-    }
-    if (o.selftest) return selftest();
-    if (o.n < 1 || o.m < 1 || o.p < 1 || o.target < 0 || !have_seed) usage();
-    if (o.n * o.m > 64 || o.m * o.p > 64 || o.n * o.p > 64) {
-        fprintf(stderr, "format too large: each factor matrix must have <= 64 entries\n");
-        return 2;
-    }
-    format_t F; format_init(&F, o.n, o.m, o.p);
-    int R0 = o.n * o.m * o.p;
-    if (o.plus_max < 1) o.plus_max = 1;
-    scheme_t S; scheme_alloc(&S, &F, R0 + o.plus_max + 8);
-    result_t res;
-    res.bu = xmalloc(sizeof(uint64_t) * (R0 + 8));
-    res.bv = xmalloc(sizeof(uint64_t) * (R0 + 8));
-    res.bw = xmalloc(sizeof(uint64_t) * (R0 + 8));
-    rng_t rng; rng_seed(&rng, o.seed);
-    search(&F, &o, &res, &S, &rng);
-
-    /* final checks of the best scheme: the invariant and the independent naive checker */
-    if (!tensor_ok(&F, res.bu, res.bv, res.bw, res.rank)) fatal_invariant("on the final scheme", S.flips);
-    res.checks++;
-    long nf = brent_failures_naive(&F, res.bu, res.bv, res.bw, res.rank);
-    if (nf) {
-        fprintf(stderr, "FATAL: naive Brent checker rejects the final scheme (%ld failures)\n", nf);
-        return 4;
-    }
-    if (o.out) {
-        if (!write_json(o.out, &F, res.bu, res.bv, res.bw, res.rank, &o, res.reached, &S, res.seconds,
-                        res.hist, res.nhist, res.checks, res.dead_end, res.isolated, res.restarts)) {
-            fprintf(stderr, "failed to write %s\n", o.out);
-            return 3;
+    Options o = {.plus_after = 5000, .plus_max = 1, .path_limit = PATH_LIMIT,
+        .check_every = CHECK_EVERY, .argc = argc, .argv = argv};
+    bool have_format = false, have_target = false, have_seed = false;
+    if (argc == 2 && !strcmp(argv[1], "--selftest")) return selftest();
+    if (argc == 2 && (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h"))) { usage(); return 0; }
+    for (int i = 1; i < argc; ++i) {
+        const char *arg = argv[i];
+        if (!strcmp(arg, "--quiet")) { o.quiet = true; continue; }
+        if (!strcmp(arg, "--format")) {
+            if (i + 3 >= argc) usage_error("--format requires N M P");
+            uint64_t dims[3];
+            for (int q = 0; q < 3; ++q) {
+                dims[q] = parse_uint(argv[++i]);
+                if (dims[q] < 1 || dims[q] > 64) usage_error("dimensions must be in 1..64");
+            }
+            if (dims[0]*dims[1] > 64 || dims[1]*dims[2] > 64 || dims[0]*dims[2] > 64)
+                usage_error("each factor matrix must have at most 64 entries");
+            o.fmt = format((int)dims[0], (int)dims[1], (int)dims[2]);
+            have_format = true;
+            continue;
         }
-        if (!o.quiet) printf("wrote %s (rank %d, reached=%d)\n", o.out, res.rank, res.reached);
+        if (i + 1 >= argc) usage_error("missing option argument (see --help)");
+        const char *value = argv[++i];
+        if (!strcmp(arg, "--target")) {
+            uint64_t target = parse_uint(value);
+            if (target > 512) usage_error("target must be in 0..512");
+            o.target = (int)target; have_target = true;
+        } else if (!strcmp(arg, "--seed")) {
+            o.seed = parse_uint(value); have_seed = true;
+        } else if (!strcmp(arg, "--max-flips")) o.max_flips = parse_uint(value);
+        else if (!strcmp(arg, "--plus-after")) o.plus_after = parse_uint(value);
+        else if (!strcmp(arg, "--restart-after")) o.restart_after = parse_uint(value);
+        else if (!strcmp(arg, "--path-limit")) o.path_limit = parse_uint(value);
+        else if (!strcmp(arg, "--check-every")) o.check_every = parse_uint(value);
+        else if (!strcmp(arg, "--plus-max")) {
+            uint64_t v = parse_uint(value);
+            if (v > INT32_MAX) usage_error("plus-max too large");
+            o.plus_max = v ? (int)v : 1;
+        }
+        else if (!strcmp(arg, "--init")) o.init = value;
+        else if (!strcmp(arg, "--out")) o.out = value;
+        else if (!strcmp(arg, "--time-limit")) {
+            errno = 0; char *end;
+            o.time_limit = strtod(value, &end);
+            if (errno || end == value || *end || !isfinite(o.time_limit) || o.time_limit < 0)
+                usage_error("time limit must be a finite nonnegative number");
+        } else usage_error("unknown option (see --help)");
     }
-    if (res.dead_end && !o.quiet)
-        printf("stopped: rank-%d scheme has no flips (isolated); use --plus-after K > 0 to escape\n", S.R);
-    printf("RESULT format=%dx%dx%d rank=%d target=%d reached=%d flips=%llu seconds=%.3f\n",
-           o.n, o.m, o.p, res.rank, o.target, res.reached, (unsigned long long)S.flips, res.seconds);
-    scheme_free(&S);
-    free(res.bu); free(res.bv); free(res.bw); free(F.target);
+    if (!have_format || !have_target || !have_seed) { usage(); return 2; }
+    Result result = search(o);
+    if (o.out) write_json(o, &result);
+    printf("RESULT format=%dx%dx%d rank=%d target=%d reached=%d flips=%" PRIu64 " seconds=%.9f\n",
+           o.fmt.n, o.fmt.m, o.fmt.p, result.rank, o.target, result.rank <= o.target,
+           result.flips, result.seconds);
     return 0;
 }
