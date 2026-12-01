@@ -1,0 +1,876 @@
+stepanov_toy.py  primes=[53, 59, 101, 151, 211, 307, 401, 503, 599]  nmax=None
+  ratio = (bound - p/2)/sqrt(p);  true = (|S| - p/2)/sqrt(p)
+
+Parameter table, m = 3. 'unk' = 2JK unknowns, 'eq' = equations. Bound = a-priori floor(deg/l).
+     p |      IK (l,J,K,L)   unk    eq bound  ratio IK(11.26) hyp |  tuned (l,J,K)   unk    eq bound  ratio
+    53 |     (4, 4, 24, 4)   192   120    68  5.700     113.4 ok |     (6, 4, 25)   200   198    43  2.266
+    59 |     (4, 4, 27, 4)   216   132    75  5.924     121.2 ok |     (6, 4, 25)   200   198    48  2.408
+   101 |     (6, 5, 48, 6)   480   342   103  5.224     170.6 ok |     (8, 5, 45)   450   448    74  2.338
+   151 |     (7, 6, 73, 7)   876   588   153  6.307     222.5 ok |     (7, 4, 64)   512   511   105  2.401
+   211 |    (8, 6, 103, 8)  1236   920   187  5.611     279.3 ok |   (12, 7, 103)  1442  1440   140  2.375
+   307 |    (9, 6, 151, 9)  1812  1476   241  4.994     363.3 ok |   (14, 8, 141)  2256  2254   196  2.426
+   401 |  (11, 8, 198, 11)  3168  2365   330  6.467     440.3 ok |   (16, 9, 185)  3330  3328   249  2.422
+   503 |  (12, 8, 249, 12)  3984  3204   379  5.685     520.1 ok |  (18, 10, 235)  4700  4698   306  2.430
+   599 |  (13, 9, 297, 13)  5346  4121   463  6.680     592.7 ok |  (20, 11, 291)  6402  6400   358  2.390
+  where [IK]'s hypotheses first hold for m = 3: 37
+  tuned optimum, parameters only (not solved):
+    p=   1009  (l,J,K)=(26, 14, 495)  unknowns=13860  ratio=2.408  (sqrt 6 = 2.449)
+    p=  10007  (l,J,K)=(80, 41, 4761)  unknowns=390402  ratio=2.464  (sqrt 6 = 2.449)
+    p= 100003  (l,J,K)=(258, 130, 49795)  unknowns=12946700  ratio=2.446  (sqrt 6 = 2.449)
+    p=1000003  (l,J,K)=(816, 409, 498985)  unknowns=408169730  ratio=2.449  (sqrt 6 = 2.449)
+
+  p=53  f=x^3 + x + 1  [IK] a=+1  l=4 J=4 K=24 L=4
+    [PASS] (i) nonzero solution: 192 unknowns, 120 equations, rank 112
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^4 divides R  (deg 116 vs deg R = 249)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 4 at 29/29 points of S  (order exactly 4 at 28)
+    [PASS] (iv) |S| = 29 <= floor(deg R / l) = 62 <= a-priori 68
+    [NOTE] bound 62 >= p = 53: the bound is TRIVIAL at this p (expected for [IK] params at small p)
+    |S|=29  bound=62  a-priori=68  ratio=4.876  true=+0.343  deg R=249  [0.0s, solve 0.0s]
+
+  p=53  f=x^3 + x + 1  [tuned] a=+1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 168 vs deg R = 245)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 28/28 points of S  (order exactly 6 at 27)
+    [PASS] (iv) |S| = 28 <= floor(deg R / l) = 40 <= a-priori 43
+    [PASS] (iv) bound 40 < p = 53 (nontrivial)
+    |S|=28  bound=40  a-priori=43  ratio=1.854  true=+0.206  deg R=245  [0.1s, solve 0.0s]
+
+  p=53  f=x^3 + x + 1  [tuned] a=-1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 144 vs deg R = 245)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 24/24 points of S  (order exactly 6 at 24)
+    [PASS] (iv) |S| = 24 <= floor(deg R / l) = 40 <= a-priori 43
+    [PASS] (iv) bound 40 < p = 53 (nontrivial)
+    |S|=24  bound=40  a-priori=43  ratio=1.854  true=-0.343  deg R=245  [0.0s, solve 0.0s]
+    => Stepanov interval for a_p: [-28, 28] contains the true a_p = -4;  max|endpoint|/(2 sqrt p) = 1.923  (Hasse: 1)
+
+  p=53  f=x^3 - x  [IK] a=+1  l=4 J=4 K=24 L=4
+    [PASS] (i) nonzero solution: 192 unknowns, 120 equations, rank 112
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^4 divides R  (deg 84 vs deg R = 249)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 4 at 21/21 points of S  (order exactly 4 at 18)
+    [PASS] (iv) |S| = 21 <= floor(deg R / l) = 62 <= a-priori 68
+    [NOTE] bound 62 >= p = 53: the bound is TRIVIAL at this p (expected for [IK] params at small p)
+    |S|=21  bound=62  a-priori=68  ratio=4.876  true=-0.755  deg R=249  [0.0s, solve 0.0s]
+
+  p=53  f=x^3 - x  [tuned] a=+1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 108 vs deg R = 245)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 18/18 points of S  (order exactly 6 at 18)
+    [PASS] (iv) |S| = 18 <= floor(deg R / l) = 40 <= a-priori 43
+    [PASS] (iv) bound 40 < p = 53 (nontrivial)
+    |S|=18  bound=40  a-priori=43  ratio=1.854  true=-1.168  deg R=245  [0.0s, solve 0.0s]
+
+  p=53  f=x^3 - x  [tuned] a=-1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 192 vs deg R = 245)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 32/32 points of S  (order exactly 6 at 32)
+    [PASS] (iv) |S| = 32 <= floor(deg R / l) = 40 <= a-priori 43
+    [PASS] (iv) bound 40 < p = 53 (nontrivial)
+    |S|=32  bound=40  a-priori=43  ratio=1.854  true=+0.755  deg R=245  [0.0s, solve 0.0s]
+    => Stepanov interval for a_p: [-30, 30] contains the true a_p = 14;  max|endpoint|/(2 sqrt p) = 2.060  (Hasse: 1)
+
+  p=53  f=x^3 - 16x + 16  [IK] a=+1  l=4 J=4 K=24 L=4
+    [PASS] (i) nonzero solution: 192 unknowns, 120 equations, rank 112
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^4 divides R  (deg 104 vs deg R = 249)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 4 at 26/26 points of S  (order exactly 4 at 26)
+    [PASS] (iv) |S| = 26 <= floor(deg R / l) = 62 <= a-priori 68
+    [NOTE] bound 62 >= p = 53: the bound is TRIVIAL at this p (expected for [IK] params at small p)
+    |S|=26  bound=62  a-priori=68  ratio=4.876  true=-0.069  deg R=249  [0.0s, solve 0.0s]
+
+  p=53  f=x^3 - 16x + 16  [tuned] a=+1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 156 vs deg R = 245)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 26/26 points of S  (order exactly 6 at 25)
+    [PASS] (iv) |S| = 26 <= floor(deg R / l) = 40 <= a-priori 43
+    [PASS] (iv) bound 40 < p = 53 (nontrivial)
+    |S|=26  bound=40  a-priori=43  ratio=1.854  true=-0.069  deg R=245  [0.1s, solve 0.0s]
+
+  p=53  f=x^3 - 16x + 16  [tuned] a=-1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 162 vs deg R = 245)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 27/27 points of S  (order exactly 6 at 26)
+    [PASS] (iv) |S| = 27 <= floor(deg R / l) = 40 <= a-priori 43
+    [PASS] (iv) bound 40 < p = 53 (nontrivial)
+    |S|=27  bound=40  a-priori=43  ratio=1.854  true=+0.069  deg R=245  [0.0s, solve 0.0s]
+    => Stepanov interval for a_p: [-27, 27] contains the true a_p = 1;  max|endpoint|/(2 sqrt p) = 1.854  (Hasse: 1)
+
+  p=59  f=x^3 + x + 1  [IK] a=+1  l=4 J=4 K=27 L=4
+    [PASS] (i) nonzero solution: 216 unknowns, 132 equations, rank 124
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^4 divides R  (deg 124 vs deg R = 276)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 4 at 31/31 points of S  (order exactly 4 at 31)
+    [PASS] (iv) |S| = 31 <= floor(deg R / l) = 69 <= a-priori 75
+    [NOTE] bound 69 >= p = 59: the bound is TRIVIAL at this p (expected for [IK] params at small p)
+    |S|=31  bound=69  a-priori=75  ratio=5.142  true=+0.195  deg R=276  [0.0s, solve 0.0s]
+
+  p=59  f=x^3 + x + 1  [tuned] a=+1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 186 vs deg R = 272)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 31/31 points of S  (order exactly 6 at 30)
+    [PASS] (iv) |S| = 31 <= floor(deg R / l) = 45 <= a-priori 48
+    [PASS] (iv) bound 45 < p = 59 (nontrivial)
+    |S|=31  bound=45  a-priori=48  ratio=2.018  true=+0.195  deg R=272  [0.0s, solve 0.0s]
+
+  p=59  f=x^3 + x + 1  [tuned] a=-1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 168 vs deg R = 272)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 28/28 points of S  (order exactly 6 at 27)
+    [PASS] (iv) |S| = 28 <= floor(deg R / l) = 45 <= a-priori 48
+    [PASS] (iv) bound 45 < p = 59 (nontrivial)
+    |S|=28  bound=45  a-priori=48  ratio=2.018  true=-0.195  deg R=272  [0.1s, solve 0.0s]
+    => Stepanov interval for a_p: [-31, 31] contains the true a_p = -3;  max|endpoint|/(2 sqrt p) = 2.018  (Hasse: 1)
+
+  p=59  f=x^3 - x  [IK] a=+1  l=4 J=4 K=27 L=4
+    [PASS] (i) nonzero solution: 216 unknowns, 132 equations, rank 124
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^4 divides R  (deg 124 vs deg R = 276)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 4 at 31/31 points of S  (order exactly 4 at 27)
+    [PASS] (iv) |S| = 31 <= floor(deg R / l) = 69 <= a-priori 75
+    [NOTE] bound 69 >= p = 59: the bound is TRIVIAL at this p (expected for [IK] params at small p)
+    |S|=31  bound=69  a-priori=75  ratio=5.142  true=+0.195  deg R=276  [0.0s, solve 0.0s]
+
+  p=59  f=x^3 - x  [tuned] a=+1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 168 vs deg R = 272)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 28/28 points of S  (order exactly 6 at 27)
+    [PASS] (iv) |S| = 28 <= floor(deg R / l) = 45 <= a-priori 48
+    [PASS] (iv) bound 45 < p = 59 (nontrivial)
+    |S|=28  bound=45  a-priori=48  ratio=2.018  true=-0.195  deg R=272  [0.0s, solve 0.0s]
+
+  p=59  f=x^3 - x  [tuned] a=-1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 168 vs deg R = 272)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 28/28 points of S  (order exactly 6 at 27)
+    [PASS] (iv) |S| = 28 <= floor(deg R / l) = 45 <= a-priori 48
+    [PASS] (iv) bound 45 < p = 59 (nontrivial)
+    |S|=28  bound=45  a-priori=48  ratio=2.018  true=-0.195  deg R=272  [0.0s, solve 0.0s]
+    => Stepanov interval for a_p: [-34, 34] contains the true a_p = 0;  max|endpoint|/(2 sqrt p) = 2.213  (Hasse: 1)
+
+  p=59  f=x^3 - 16x + 16  [IK] a=+1  l=4 J=4 K=27 L=4
+    [PASS] (i) nonzero solution: 216 unknowns, 132 equations, rank 124
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^4 divides R  (deg 104 vs deg R = 276)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 4 at 26/26 points of S  (order exactly 4 at 25)
+    [PASS] (iv) |S| = 26 <= floor(deg R / l) = 69 <= a-priori 75
+    [NOTE] bound 69 >= p = 59: the bound is TRIVIAL at this p (expected for [IK] params at small p)
+    |S|=26  bound=69  a-priori=75  ratio=5.142  true=-0.456  deg R=276  [0.0s, solve 0.0s]
+
+  p=59  f=x^3 - 16x + 16  [tuned] a=+1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 150 vs deg R = 272)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 25/25 points of S  (order exactly 6 at 25)
+    [PASS] (iv) |S| = 25 <= floor(deg R / l) = 45 <= a-priori 48
+    [PASS] (iv) bound 45 < p = 59 (nontrivial)
+    |S|=25  bound=45  a-priori=48  ratio=2.018  true=-0.586  deg R=272  [0.0s, solve 0.0s]
+
+  p=59  f=x^3 - 16x + 16  [tuned] a=-1  l=6 J=4 K=25 L=0
+    [PASS] (i) nonzero solution: 200 unknowns, 198 equations, rank 174
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 198 vs deg R = 272)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 33/33 points of S  (order exactly 6 at 33)
+    [PASS] (iv) |S| = 33 <= floor(deg R / l) = 45 <= a-priori 48
+    [PASS] (iv) bound 45 < p = 59 (nontrivial)
+    |S|=33  bound=45  a-priori=48  ratio=2.018  true=+0.456  deg R=272  [0.0s, solve 0.0s]
+    => Stepanov interval for a_p: [-32, 32] contains the true a_p = 8;  max|endpoint|/(2 sqrt p) = 2.083  (Hasse: 1)
+
+  p=101  f=x^3 + x + 1  [IK] a=+1  l=6 J=5 K=48 L=6
+    [PASS] (i) nonzero solution: 480 unknowns, 342 equations, rank 318
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 312 vs deg R = 575)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 52/52 points of S  (order exactly 6 at 51)
+    [PASS] (iv) |S| = 52 <= floor(deg R / l) = 95 <= a-priori 103
+    |S|=52  bound=95  a-priori=103  ratio=4.428  true=+0.149  deg R=575  [0.1s, solve 0.1s]
+
+  p=101  f=x^3 + x + 1  [tuned] a=+1  l=8 J=5 K=45 L=0
+    [PASS] (i) nonzero solution: 450 unknowns, 448 equations, rank 400
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 416 vs deg R = 569)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 52/52 points of S  (order exactly 8 at 52)
+    [PASS] (iv) |S| = 52 <= floor(deg R / l) = 71 <= a-priori 74
+    [PASS] (iv) bound 71 < p = 101 (nontrivial)
+    |S|=52  bound=71  a-priori=74  ratio=2.040  true=+0.149  deg R=569  [0.2s, solve 0.2s]
+
+  p=101  f=x^3 + x + 1  [tuned] a=-1  l=8 J=5 K=45 L=0
+    [PASS] (i) nonzero solution: 450 unknowns, 448 equations, rank 400
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 392 vs deg R = 569)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 49/49 points of S  (order exactly 8 at 48)
+    [PASS] (iv) |S| = 49 <= floor(deg R / l) = 71 <= a-priori 74
+    [PASS] (iv) bound 71 < p = 101 (nontrivial)
+    |S|=49  bound=71  a-priori=74  ratio=2.040  true=-0.149  deg R=569  [0.1s, solve 0.1s]
+    => Stepanov interval for a_p: [-41, 41] contains the true a_p = -3;  max|endpoint|/(2 sqrt p) = 2.040  (Hasse: 1)
+
+  p=101  f=x^3 - x  [IK] a=+1  l=6 J=5 K=48 L=6
+    [PASS] (i) nonzero solution: 480 unknowns, 342 equations, rank 318
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 318 vs deg R = 575)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 53/53 points of S  (order exactly 6 at 48)
+    [PASS] (iv) |S| = 53 <= floor(deg R / l) = 95 <= a-priori 103
+    |S|=53  bound=95  a-priori=103  ratio=4.428  true=+0.249  deg R=575  [0.1s, solve 0.1s]
+
+  p=101  f=x^3 - x  [tuned] a=+1  l=8 J=5 K=45 L=0
+    [PASS] (i) nonzero solution: 450 unknowns, 448 equations, rank 400
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 400 vs deg R = 568)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 50/50 points of S  (order exactly 8 at 50)
+    [PASS] (iv) |S| = 50 <= floor(deg R / l) = 71 <= a-priori 74
+    [PASS] (iv) bound 71 < p = 101 (nontrivial)
+    |S|=50  bound=71  a-priori=74  ratio=2.040  true=-0.050  deg R=568  [0.1s, solve 0.1s]
+
+  p=101  f=x^3 - x  [tuned] a=-1  l=8 J=5 K=45 L=0
+    [PASS] (i) nonzero solution: 450 unknowns, 448 equations, rank 400
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 384 vs deg R = 568)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 48/48 points of S  (order exactly 8 at 48)
+    [PASS] (iv) |S| = 48 <= floor(deg R / l) = 71 <= a-priori 74
+    [PASS] (iv) bound 71 < p = 101 (nontrivial)
+    |S|=48  bound=71  a-priori=74  ratio=2.040  true=-0.249  deg R=568  [0.1s, solve 0.1s]
+    => Stepanov interval for a_p: [-44, 44] contains the true a_p = -2;  max|endpoint|/(2 sqrt p) = 2.189  (Hasse: 1)
+
+  p=101  f=x^3 - 16x + 16  [IK] a=+1  l=6 J=5 K=48 L=6
+    [PASS] (i) nonzero solution: 480 unknowns, 342 equations, rank 318
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^6 divides R  (deg 294 vs deg R = 575)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 6 at 49/49 points of S  (order exactly 6 at 48)
+    [PASS] (iv) |S| = 49 <= floor(deg R / l) = 95 <= a-priori 103
+    |S|=49  bound=95  a-priori=103  ratio=4.428  true=-0.149  deg R=575  [0.1s, solve 0.1s]
+
+  p=101  f=x^3 - 16x + 16  [tuned] a=+1  l=8 J=5 K=45 L=0
+    [PASS] (i) nonzero solution: 450 unknowns, 448 equations, rank 400
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 392 vs deg R = 569)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 49/49 points of S  (order exactly 8 at 48)
+    [PASS] (iv) |S| = 49 <= floor(deg R / l) = 71 <= a-priori 74
+    [PASS] (iv) bound 71 < p = 101 (nontrivial)
+    |S|=49  bound=71  a-priori=74  ratio=2.040  true=-0.149  deg R=569  [0.2s, solve 0.2s]
+
+  p=101  f=x^3 - 16x + 16  [tuned] a=-1  l=8 J=5 K=45 L=0
+    [PASS] (i) nonzero solution: 450 unknowns, 448 equations, rank 400
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 416 vs deg R = 569)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 52/52 points of S  (order exactly 8 at 52)
+    [PASS] (iv) |S| = 52 <= floor(deg R / l) = 71 <= a-priori 74
+    [PASS] (iv) bound 71 < p = 101 (nontrivial)
+    |S|=52  bound=71  a-priori=74  ratio=2.040  true=+0.149  deg R=569  [0.2s, solve 0.2s]
+    => Stepanov interval for a_p: [-41, 41] contains the true a_p = 3;  max|endpoint|/(2 sqrt p) = 2.040  (Hasse: 1)
+
+  p=151  f=x^3 + x + 1  [IK] a=+1  l=7 J=6 K=73 L=7
+    [PASS] (i) nonzero solution: 876 unknowns, 588 equations, rank 552
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 539 vs deg R = 1004)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 77/77 points of S  (order exactly 7 at 76)
+    [PASS] (iv) |S| = 77 <= floor(deg R / l) = 143 <= a-priori 153
+    |S|=77  bound=143  a-priori=153  ratio=5.493  true=+0.122  deg R=1004  [0.4s, solve 0.3s]
+
+  p=151  f=x^3 + x + 1  [tuned] a=+1  l=7 J=4 K=64 L=0
+    [PASS] (i) nonzero solution: 512 unknowns, 511 equations, rank 475
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 532 vs deg R = 702)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 76/76 points of S  (order exactly 7 at 75)
+    [PASS] (iv) |S| = 76 <= floor(deg R / l) = 100 <= a-priori 105
+    [PASS] (iv) bound 100 < p = 151 (nontrivial)
+    |S|=76  bound=100  a-priori=105  ratio=1.994  true=+0.041  deg R=702  [0.2s, solve 0.2s]
+
+  p=151  f=x^3 + x + 1  [tuned] a=-1  l=7 J=4 K=64 L=0
+    [PASS] (i) nonzero solution: 512 unknowns, 511 equations, rank 475
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 518 vs deg R = 702)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 74/74 points of S  (order exactly 7 at 72)
+    [PASS] (iv) |S| = 74 <= floor(deg R / l) = 100 <= a-priori 105
+    [PASS] (iv) bound 100 < p = 151 (nontrivial)
+    |S|=74  bound=100  a-priori=105  ratio=1.994  true=-0.122  deg R=702  [0.3s, solve 0.2s]
+    => Stepanov interval for a_p: [-50, 50] contains the true a_p = -2;  max|endpoint|/(2 sqrt p) = 2.034  (Hasse: 1)
+
+  p=151  f=x^3 - x  [IK] a=+1  l=7 J=6 K=73 L=7
+    [PASS] (i) nonzero solution: 876 unknowns, 588 equations, rank 552
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 539 vs deg R = 1004)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 77/77 points of S  (order exactly 7 at 74)
+    [PASS] (iv) |S| = 77 <= floor(deg R / l) = 143 <= a-priori 153
+    |S|=77  bound=143  a-priori=153  ratio=5.493  true=+0.122  deg R=1004  [0.3s, solve 0.2s]
+
+  p=151  f=x^3 - x  [tuned] a=+1  l=7 J=4 K=64 L=0
+    [PASS] (i) nonzero solution: 512 unknowns, 511 equations, rank 475
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 518 vs deg R = 702)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 74/74 points of S  (order exactly 7 at 73)
+    [PASS] (iv) |S| = 74 <= floor(deg R / l) = 100 <= a-priori 105
+    [PASS] (iv) bound 100 < p = 151 (nontrivial)
+    |S|=74  bound=100  a-priori=105  ratio=1.994  true=-0.122  deg R=702  [0.2s, solve 0.1s]
+
+  p=151  f=x^3 - x  [tuned] a=-1  l=7 J=4 K=64 L=0
+    [PASS] (i) nonzero solution: 512 unknowns, 511 equations, rank 475
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 518 vs deg R = 702)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 74/74 points of S  (order exactly 7 at 73)
+    [PASS] (iv) |S| = 74 <= floor(deg R / l) = 100 <= a-priori 105
+    [PASS] (iv) bound 100 < p = 151 (nontrivial)
+    |S|=74  bound=100  a-priori=105  ratio=1.994  true=-0.122  deg R=702  [0.2s, solve 0.1s]
+    => Stepanov interval for a_p: [-52, 52] contains the true a_p = 0;  max|endpoint|/(2 sqrt p) = 2.116  (Hasse: 1)
+
+  p=151  f=x^3 - 16x + 16  [IK] a=+1  l=7 J=6 K=73 L=7
+    [PASS] (i) nonzero solution: 876 unknowns, 588 equations, rank 552
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 483 vs deg R = 1004)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 69/69 points of S  (order exactly 7 at 66)
+    [PASS] (iv) |S| = 69 <= floor(deg R / l) = 143 <= a-priori 153
+    |S|=69  bound=143  a-priori=153  ratio=5.493  true=-0.529  deg R=1004  [0.4s, solve 0.3s]
+
+  p=151  f=x^3 - 16x + 16  [tuned] a=+1  l=7 J=4 K=64 L=0
+    [PASS] (i) nonzero solution: 512 unknowns, 511 equations, rank 475
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 462 vs deg R = 702)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 66/66 points of S  (order exactly 7 at 66)
+    [PASS] (iv) |S| = 66 <= floor(deg R / l) = 100 <= a-priori 105
+    [PASS] (iv) bound 100 < p = 151 (nontrivial)
+    |S|=66  bound=100  a-priori=105  ratio=1.994  true=-0.773  deg R=702  [0.2s, solve 0.2s]
+
+  p=151  f=x^3 - 16x + 16  [tuned] a=-1  l=7 J=4 K=64 L=0
+    [PASS] (i) nonzero solution: 512 unknowns, 511 equations, rank 475
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^7 divides R  (deg 574 vs deg R = 702)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 7 at 82/82 points of S  (order exactly 7 at 82)
+    [PASS] (iv) |S| = 82 <= floor(deg R / l) = 100 <= a-priori 105
+    [PASS] (iv) bound 100 < p = 151 (nontrivial)
+    |S|=82  bound=100  a-priori=105  ratio=1.994  true=+0.529  deg R=702  [0.3s, solve 0.2s]
+    => Stepanov interval for a_p: [-52, 52] contains the true a_p = 16;  max|endpoint|/(2 sqrt p) = 2.116  (Hasse: 1)
+
+  p=211  f=x^3 + x + 1  [IK] a=+1  l=8 J=6 K=103 L=8
+    [PASS] (i) nonzero solution: 1236 unknowns, 920 equations, rank 872
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 888 vs deg R = 1400)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 111/111 points of S  (order exactly 8 at 110)
+    [PASS] (iv) |S| = 111 <= floor(deg R / l) = 175 <= a-priori 187
+    |S|=111  bound=175  a-priori=187  ratio=4.785  true=+0.379  deg R=1400  [1.1s, solve 0.8s]
+
+  p=211  f=x^3 + x + 1  [tuned] a=+1  l=12 J=7 K=103 L=0
+    [PASS] (i) nonzero solution: 1442 unknowns, 1440 equations, rank 1320
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 1332 vs deg R = 1616)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 111/111 points of S  (order exactly 12 at 110)
+    [PASS] (iv) |S| = 111 <= floor(deg R / l) = 134 <= a-priori 140
+    [PASS] (iv) bound 134 < p = 211 (nontrivial)
+    |S|=111  bound=134  a-priori=140  ratio=1.962  true=+0.379  deg R=1616  [2.4s, solve 2.2s]
+
+  p=211  f=x^3 + x + 1  [tuned] a=-1  l=12 J=7 K=103 L=0
+    [PASS] (i) nonzero solution: 1442 unknowns, 1440 equations, rank 1320
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 1200 vs deg R = 1616)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 100/100 points of S  (order exactly 12 at 100)
+    [PASS] (iv) |S| = 100 <= floor(deg R / l) = 134 <= a-priori 140
+    [PASS] (iv) bound 134 < p = 211 (nontrivial)
+    |S|=100  bound=134  a-priori=140  ratio=1.962  true=-0.379  deg R=1616  [1.6s, solve 1.4s]
+    => Stepanov interval for a_p: [-57, 57] contains the true a_p = -11;  max|endpoint|/(2 sqrt p) = 1.962  (Hasse: 1)
+
+  p=211  f=x^3 - x  [IK] a=+1  l=8 J=6 K=103 L=8
+    [PASS] (i) nonzero solution: 1236 unknowns, 920 equations, rank 872
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 856 vs deg R = 1399)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 107/107 points of S  (order exactly 8 at 104)
+    [PASS] (iv) |S| = 107 <= floor(deg R / l) = 174 <= a-priori 187
+    |S|=107  bound=174  a-priori=187  ratio=4.716  true=+0.103  deg R=1399  [0.5s, solve 0.3s]
+
+  p=211  f=x^3 - x  [tuned] a=+1  l=12 J=7 K=103 L=0
+    [PASS] (i) nonzero solution: 1442 unknowns, 1440 equations, rank 1320
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 1248 vs deg R = 1615)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 104/104 points of S  (order exactly 12 at 104)
+    [PASS] (iv) |S| = 104 <= floor(deg R / l) = 134 <= a-priori 140
+    [PASS] (iv) bound 134 < p = 211 (nontrivial)
+    |S|=104  bound=134  a-priori=140  ratio=1.962  true=-0.103  deg R=1615  [0.9s, solve 0.7s]
+
+  p=211  f=x^3 - x  [tuned] a=-1  l=12 J=7 K=103 L=0
+    [PASS] (i) nonzero solution: 1442 unknowns, 1440 equations, rank 1320
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 1248 vs deg R = 1615)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 104/104 points of S  (order exactly 12 at 104)
+    [PASS] (iv) |S| = 104 <= floor(deg R / l) = 134 <= a-priori 140
+    [PASS] (iv) bound 134 < p = 211 (nontrivial)
+    |S|=104  bound=134  a-priori=140  ratio=1.962  true=-0.103  deg R=1615  [0.9s, solve 0.6s]
+    => Stepanov interval for a_p: [-60, 60] contains the true a_p = 0;  max|endpoint|/(2 sqrt p) = 2.065  (Hasse: 1)
+
+  p=211  f=x^3 - 16x + 16  [IK] a=+1  l=8 J=6 K=103 L=8
+    [PASS] (i) nonzero solution: 1236 unknowns, 920 equations, rank 872
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^8 divides R  (deg 896 vs deg R = 1400)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 8 at 112/112 points of S  (order exactly 8 at 112)
+    [PASS] (iv) |S| = 112 <= floor(deg R / l) = 175 <= a-priori 187
+    |S|=112  bound=175  a-priori=187  ratio=4.785  true=+0.447  deg R=1400  [0.7s, solve 0.5s]
+
+  p=211  f=x^3 - 16x + 16  [tuned] a=+1  l=12 J=7 K=103 L=0
+    [PASS] (i) nonzero solution: 1442 unknowns, 1440 equations, rank 1320
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 1344 vs deg R = 1616)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 112/112 points of S  (order exactly 12 at 112)
+    [PASS] (iv) |S| = 112 <= floor(deg R / l) = 134 <= a-priori 140
+    [PASS] (iv) bound 134 < p = 211 (nontrivial)
+    |S|=112  bound=134  a-priori=140  ratio=1.962  true=+0.447  deg R=1616  [1.7s, solve 1.4s]
+
+  p=211  f=x^3 - 16x + 16  [tuned] a=-1  l=12 J=7 K=103 L=0
+    [PASS] (i) nonzero solution: 1442 unknowns, 1440 equations, rank 1320
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 1188 vs deg R = 1616)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 99/99 points of S  (order exactly 12 at 98)
+    [PASS] (iv) |S| = 99 <= floor(deg R / l) = 134 <= a-priori 140
+    [PASS] (iv) bound 134 < p = 211 (nontrivial)
+    |S|=99  bound=134  a-priori=140  ratio=1.962  true=-0.447  deg R=1616  [1.4s, solve 1.2s]
+    => Stepanov interval for a_p: [-57, 57] contains the true a_p = -13;  max|endpoint|/(2 sqrt p) = 1.962  (Hasse: 1)
+
+  p=307  f=x^3 + x + 1  [IK] a=+1  l=9 J=6 K=151 L=9
+    [PASS] (i) nonzero solution: 1812 unknowns, 1476 equations, rank 1412
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^9 divides R  (deg 1350 vs deg R = 2033)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 9 at 50/150 points of S  (order exactly 9 at 50)
+    [PASS] (iv) |S| = 150 <= floor(deg R / l) = 225 <= a-priori 241
+    |S|=150  bound=225  a-priori=241  ratio=4.081  true=-0.200  deg R=2033  [1.4s, solve 1.3s]
+
+  p=307  f=x^3 + x + 1  [tuned] a=+1  l=14 J=8 K=141 L=0
+    [PASS] (i) nonzero solution: 2256 unknowns, 2254 equations, rank 2086
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^14 divides R  (deg 2100 vs deg R = 2656)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 14 at 50/150 points of S  (order exactly 14 at 50)
+    [PASS] (iv) |S| = 150 <= floor(deg R / l) = 189 <= a-priori 196
+    [PASS] (iv) bound 189 < p = 307 (nontrivial)
+    |S|=150  bound=189  a-priori=196  ratio=2.026  true=-0.200  deg R=2656  [6.1s, solve 5.5s]
+
+  p=307  f=x^3 + x + 1  [tuned] a=-1  l=14 J=8 K=141 L=0
+    [PASS] (i) nonzero solution: 2256 unknowns, 2254 equations, rank 2086
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^14 divides R  (deg 2198 vs deg R = 2656)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 14 at 53/157 points of S  (order exactly 14 at 53)
+    [PASS] (iv) |S| = 157 <= floor(deg R / l) = 189 <= a-priori 196
+    [PASS] (iv) bound 189 < p = 307 (nontrivial)
+    |S|=157  bound=189  a-priori=196  ratio=2.026  true=+0.200  deg R=2656  [6.4s, solve 5.9s]
+    => Stepanov interval for a_p: [-71, 71] contains the true a_p = 7;  max|endpoint|/(2 sqrt p) = 2.026  (Hasse: 1)
+
+  p=307  f=x^3 - x  [IK] a=+1  l=9 J=6 K=151 L=9
+    [PASS] (i) nonzero solution: 1812 unknowns, 1476 equations, rank 1412
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^9 divides R  (deg 1395 vs deg R = 2033)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 9 at 52/155 points of S  (order exactly 9 at 51)
+    [PASS] (iv) |S| = 155 <= floor(deg R / l) = 225 <= a-priori 241
+    |S|=155  bound=225  a-priori=241  ratio=4.081  true=+0.086  deg R=2033  [1.6s, solve 1.3s]
+
+  p=307  f=x^3 - x  [tuned] a=+1  l=14 J=8 K=141 L=0
+    [PASS] (i) nonzero solution: 2256 unknowns, 2254 equations, rank 2086
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^14 divides R  (deg 2128 vs deg R = 2656)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 14 at 51/152 points of S  (order exactly 14 at 51)
+    [PASS] (iv) |S| = 152 <= floor(deg R / l) = 189 <= a-priori 196
+    [PASS] (iv) bound 189 < p = 307 (nontrivial)
+    |S|=152  bound=189  a-priori=196  ratio=2.026  true=-0.086  deg R=2656  [2.4s, solve 2.0s]
+
+  p=307  f=x^3 - x  [tuned] a=-1  l=14 J=8 K=141 L=0
+    [PASS] (i) nonzero solution: 2256 unknowns, 2254 equations, rank 2086
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^14 divides R  (deg 2128 vs deg R = 2656)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 14 at 51/152 points of S  (order exactly 14 at 51)
+    [PASS] (iv) |S| = 152 <= floor(deg R / l) = 189 <= a-priori 196
+    [PASS] (iv) bound 189 < p = 307 (nontrivial)
+    |S|=152  bound=189  a-priori=196  ratio=2.026  true=-0.086  deg R=2656  [2.2s, solve 1.8s]
+    => Stepanov interval for a_p: [-74, 74] contains the true a_p = 0;  max|endpoint|/(2 sqrt p) = 2.112  (Hasse: 1)
+
+  p=307  f=x^3 - 16x + 16  [IK] a=+1  l=9 J=6 K=151 L=9
+    [PASS] (i) nonzero solution: 1812 unknowns, 1476 equations, rank 1412
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^9 divides R  (deg 1458 vs deg R = 2033)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 9 at 41/162 points of S  (order exactly 9 at 41)
+    [PASS] (iv) |S| = 162 <= floor(deg R / l) = 225 <= a-priori 241
+    |S|=162  bound=225  a-priori=241  ratio=4.081  true=+0.485  deg R=2033  [1.6s, solve 1.4s]
+
+  p=307  f=x^3 - 16x + 16  [tuned] a=+1  l=14 J=8 K=141 L=0
+    [PASS] (i) nonzero solution: 2256 unknowns, 2254 equations, rank 2086
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^14 divides R  (deg 2268 vs deg R = 2656)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 14 at 41/162 points of S  (order exactly 14 at 41)
+    [PASS] (iv) |S| = 162 <= floor(deg R / l) = 189 <= a-priori 196
+    [PASS] (iv) bound 189 < p = 307 (nontrivial)
+    |S|=162  bound=189  a-priori=196  ratio=2.026  true=+0.485  deg R=2656  [4.5s, solve 4.1s]
+
+  p=307  f=x^3 - 16x + 16  [tuned] a=-1  l=14 J=8 K=141 L=0
+    [PASS] (i) nonzero solution: 2256 unknowns, 2254 equations, rank 2086
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^14 divides R  (deg 2030 vs deg R = 2656)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 14 at 49/145 points of S  (order exactly 14 at 49)
+    [PASS] (iv) |S| = 145 <= floor(deg R / l) = 189 <= a-priori 196
+    [PASS] (iv) bound 189 < p = 307 (nontrivial)
+    |S|=145  bound=189  a-priori=196  ratio=2.026  true=-0.485  deg R=2656  [6.6s, solve 6.0s]
+    => Stepanov interval for a_p: [-71, 71] contains the true a_p = -17;  max|endpoint|/(2 sqrt p) = 2.026  (Hasse: 1)
+
+  p=401  f=x^3 + x + 1  [IK] a=+1  l=11 J=8 K=198 L=11
+    [PASS] (i) nonzero solution: 3168 unknowns, 2365 equations, rank 2265
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^11 divides R  (deg 2376 vs deg R = 3450)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 11 at 44/216 points of S  (order exactly 11 at 43)
+    [PASS] (iv) |S| = 216 <= floor(deg R / l) = 313 <= a-priori 330
+    |S|=216  bound=313  a-priori=330  ratio=5.618  true=+0.774  deg R=3450  [7.7s, solve 6.8s]
+
+  p=401  f=x^3 + x + 1  [tuned] a=+1  l=16 J=9 K=185 L=0
+    [PASS] (i) nonzero solution: 3330 unknowns, 3328 equations, rank 3104
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^16 divides R  (deg 3440 vs deg R = 3871)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 16 at 43/215 points of S  (order exactly 16 at 43)
+    [PASS] (iv) |S| = 215 <= floor(deg R / l) = 241 <= a-priori 249
+    [PASS] (iv) bound 241 < p = 401 (nontrivial)
+    |S|=215  bound=241  a-priori=249  ratio=2.022  true=+0.724  deg R=3871  [11.0s, solve 10.4s]
+
+  p=401  f=x^3 + x + 1  [tuned] a=-1  l=16 J=9 K=185 L=0
+    [PASS] (i) nonzero solution: 3330 unknowns, 3328 equations, rank 3104
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^16 divides R  (deg 2960 vs deg R = 3871)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 16 at 47/185 points of S  (order exactly 16 at 47)
+    [PASS] (iv) |S| = 185 <= floor(deg R / l) = 241 <= a-priori 249
+    [PASS] (iv) bound 241 < p = 401 (nontrivial)
+    |S|=185  bound=241  a-priori=249  ratio=2.022  true=-0.774  deg R=3871  [10.6s, solve 9.8s]
+    => Stepanov interval for a_p: [-82, 82] contains the true a_p = -30;  max|endpoint|/(2 sqrt p) = 2.047  (Hasse: 1)
+
+  p=401  f=x^3 - x  [IK] a=+1  l=11 J=8 K=198 L=11
+    [PASS] (i) nonzero solution: 3168 unknowns, 2365 equations, rank 2265
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^11 divides R  (deg 2211 vs deg R = 3450)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 11 at 41/201 points of S  (order exactly 11 at 39)
+    [PASS] (iv) |S| = 201 <= floor(deg R / l) = 313 <= a-priori 330
+    |S|=201  bound=313  a-priori=330  ratio=5.618  true=+0.025  deg R=3450  [2.8s, solve 2.4s]
+
+  p=401  f=x^3 - x  [tuned] a=+1  l=16 J=9 K=185 L=0
+    [PASS] (i) nonzero solution: 3330 unknowns, 3328 equations, rank 3104
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^16 divides R  (deg 3168 vs deg R = 3870)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 16 at 50/198 points of S  (order exactly 16 at 49)
+    [PASS] (iv) |S| = 198 <= floor(deg R / l) = 241 <= a-priori 249
+    [PASS] (iv) bound 241 < p = 401 (nontrivial)
+    |S|=198  bound=241  a-priori=249  ratio=2.022  true=-0.125  deg R=3870  [4.6s, solve 4.0s]
+
+  p=401  f=x^3 - x  [tuned] a=-1  l=16 J=9 K=185 L=0
+    [PASS] (i) nonzero solution: 3330 unknowns, 3328 equations, rank 3104
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^16 divides R  (deg 3200 vs deg R = 3870)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 16 at 40/200 points of S  (order exactly 16 at 39)
+    [PASS] (iv) |S| = 200 <= floor(deg R / l) = 241 <= a-priori 249
+    [PASS] (iv) bound 241 < p = 401 (nontrivial)
+    |S|=200  bound=241  a-priori=249  ratio=2.022  true=-0.025  deg R=3870  [4.4s, solve 3.9s]
+    => Stepanov interval for a_p: [-84, 84] contains the true a_p = 2;  max|endpoint|/(2 sqrt p) = 2.097  (Hasse: 1)
+
+  p=401  f=x^3 - 16x + 16  [IK] a=+1  l=11 J=8 K=198 L=11
+    [PASS] (i) nonzero solution: 3168 unknowns, 2365 equations, rank 2265
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^11 divides R  (deg 2112 vs deg R = 3450)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 11 at 48/192 points of S  (order exactly 11 at 48)
+    [PASS] (iv) |S| = 192 <= floor(deg R / l) = 313 <= a-priori 330
+    |S|=192  bound=313  a-priori=330  ratio=5.618  true=-0.424  deg R=3450  [5.2s, solve 4.6s]
+
+  p=401  f=x^3 - 16x + 16  [tuned] a=+1  l=16 J=9 K=185 L=0
+    [PASS] (i) nonzero solution: 3330 unknowns, 3328 equations, rank 3104
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^16 divides R  (deg 3056 vs deg R = 3871)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 16 at 48/191 points of S  (order exactly 16 at 48)
+    [PASS] (iv) |S| = 191 <= floor(deg R / l) = 241 <= a-priori 249
+    [PASS] (iv) bound 241 < p = 401 (nontrivial)
+    |S|=191  bound=241  a-priori=249  ratio=2.022  true=-0.474  deg R=3871  [11.3s, solve 10.1s]
+
+  p=401  f=x^3 - 16x + 16  [tuned] a=-1  l=16 J=9 K=185 L=0
+    [PASS] (i) nonzero solution: 3330 unknowns, 3328 equations, rank 3104
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^16 divides R  (deg 3344 vs deg R = 3871)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 16 at 42/209 points of S  (order exactly 16 at 41)
+    [PASS] (iv) |S| = 209 <= floor(deg R / l) = 241 <= a-priori 249
+    [PASS] (iv) bound 241 < p = 401 (nontrivial)
+    |S|=209  bound=241  a-priori=249  ratio=2.022  true=+0.424  deg R=3871  [12.8s, solve 12.1s]
+    => Stepanov interval for a_p: [-82, 82] contains the true a_p = 18;  max|endpoint|/(2 sqrt p) = 2.047  (Hasse: 1)
+
+  p=503  f=x^3 + x + 1  [IK] a=+1  l=12 J=8 K=249 L=12
+    [PASS] (i) nonzero solution: 3984 unknowns, 3204 equations, rank 3084
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 2964 vs deg R = 4326)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 42/247 points of S  (order exactly 12 at 42)
+    [PASS] (iv) |S| = 247 <= floor(deg R / l) = 360 <= a-priori 379
+    |S|=247  bound=360  a-priori=379  ratio=4.838  true=-0.201  deg R=4326  [9.8s, solve 8.9s]
+
+  p=503  f=x^3 + x + 1  [tuned] a=+1  l=18 J=10 K=235 L=0
+    [PASS] (i) nonzero solution: 4700 unknowns, 4698 equations, rank 4410
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^18 divides R  (deg 4446 vs deg R = 5360)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 18 at 42/247 points of S  (order exactly 18 at 42)
+    [PASS] (iv) |S| = 247 <= floor(deg R / l) = 297 <= a-priori 306
+    [PASS] (iv) bound 297 < p = 503 (nontrivial)
+    |S|=247  bound=297  a-priori=306  ratio=2.029  true=-0.201  deg R=5360  [27.5s, solve 26.2s]
+
+  p=503  f=x^3 + x + 1  [tuned] a=-1  l=18 J=10 K=235 L=0
+    [PASS] (i) nonzero solution: 4700 unknowns, 4698 equations, rank 4410
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^18 divides R  (deg 4608 vs deg R = 5360)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 18 at 43/256 points of S  (order exactly 18 at 43)
+    [PASS] (iv) |S| = 256 <= floor(deg R / l) = 297 <= a-priori 306
+    [PASS] (iv) bound 297 < p = 503 (nontrivial)
+    |S|=256  bound=297  a-priori=306  ratio=2.029  true=+0.201  deg R=5360  [23.2s, solve 21.9s]
+    => Stepanov interval for a_p: [-91, 91] contains the true a_p = 9;  max|endpoint|/(2 sqrt p) = 2.029  (Hasse: 1)
+
+  p=503  f=x^3 - x  [IK] a=+1  l=12 J=8 K=249 L=12
+    [PASS] (i) nonzero solution: 3984 unknowns, 3204 equations, rank 3084
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 3036 vs deg R = 4325)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 43/253 points of S  (order exactly 12 at 41)
+    [PASS] (iv) |S| = 253 <= floor(deg R / l) = 360 <= a-priori 379
+    |S|=253  bound=360  a-priori=379  ratio=4.838  true=+0.067  deg R=4325  [5.3s, solve 4.5s]
+
+  p=503  f=x^3 - x  [tuned] a=+1  l=18 J=10 K=235 L=0
+    [PASS] (i) nonzero solution: 4700 unknowns, 4698 equations, rank 4410
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^18 divides R  (deg 4500 vs deg R = 5360)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 18 at 42/250 points of S  (order exactly 18 at 42)
+    [PASS] (iv) |S| = 250 <= floor(deg R / l) = 297 <= a-priori 306
+    [PASS] (iv) bound 297 < p = 503 (nontrivial)
+    |S|=250  bound=297  a-priori=306  ratio=2.029  true=-0.067  deg R=5360  [11.4s, solve 10.2s]
+
+  p=503  f=x^3 - x  [tuned] a=-1  l=18 J=10 K=235 L=0
+    [PASS] (i) nonzero solution: 4700 unknowns, 4698 equations, rank 4410
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^18 divides R  (deg 4500 vs deg R = 5360)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 18 at 42/250 points of S  (order exactly 18 at 42)
+    [PASS] (iv) |S| = 250 <= floor(deg R / l) = 297 <= a-priori 306
+    [PASS] (iv) bound 297 < p = 503 (nontrivial)
+    |S|=250  bound=297  a-priori=306  ratio=2.029  true=-0.067  deg R=5360  [9.7s, solve 8.4s]
+    => Stepanov interval for a_p: [-94, 94] contains the true a_p = 0;  max|endpoint|/(2 sqrt p) = 2.096  (Hasse: 1)
+
+  p=503  f=x^3 - 16x + 16  [IK] a=+1  l=12 J=8 K=249 L=12
+    [PASS] (i) nonzero solution: 3984 unknowns, 3204 equations, rank 3084
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^12 divides R  (deg 2928 vs deg R = 4326)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 12 at 41/244 points of S  (order exactly 12 at 40)
+    [PASS] (iv) |S| = 244 <= floor(deg R / l) = 360 <= a-priori 379
+    |S|=244  bound=360  a-priori=379  ratio=4.838  true=-0.334  deg R=4326  [10.9s, solve 9.4s]
+
+  p=503  f=x^3 - 16x + 16  [tuned] a=+1  l=18 J=10 K=235 L=0
+    [PASS] (i) nonzero solution: 4700 unknowns, 4698 equations, rank 4410
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^18 divides R  (deg 4374 vs deg R = 5360)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 18 at 41/243 points of S  (order exactly 18 at 41)
+    [PASS] (iv) |S| = 243 <= floor(deg R / l) = 297 <= a-priori 306
+    [PASS] (iv) bound 297 < p = 503 (nontrivial)
+    |S|=243  bound=297  a-priori=306  ratio=2.029  true=-0.379  deg R=5360  [30.1s, solve 28.0s]
+
+  p=503  f=x^3 - 16x + 16  [tuned] a=-1  l=18 J=10 K=235 L=0
+    [PASS] (i) nonzero solution: 4700 unknowns, 4698 equations, rank 4410
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^18 divides R  (deg 4662 vs deg R = 5360)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 18 at 44/259 points of S  (order exactly 18 at 44)
+    [PASS] (iv) |S| = 259 <= floor(deg R / l) = 297 <= a-priori 306
+    [PASS] (iv) bound 297 < p = 503 (nontrivial)
+    |S|=259  bound=297  a-priori=306  ratio=2.029  true=+0.334  deg R=5360  [32.0s, solve 30.1s]
+    => Stepanov interval for a_p: [-92, 92] contains the true a_p = 16;  max|endpoint|/(2 sqrt p) = 2.051  (Hasse: 1)
+
+  p=599  f=x^3 + x + 1  [IK] a=+1  l=13 J=9 K=297 L=13
+    [PASS] (i) nonzero solution: 5346 unknowns, 4121 equations, rank 3977
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^13 divides R  (deg 3874 vs deg R = 5743)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 13 at 43/298 points of S  (order exactly 13 at 43)
+    [PASS] (iv) |S| = 298 <= floor(deg R / l) = 441 <= a-priori 463
+    |S|=298  bound=441  a-priori=463  ratio=5.782  true=-0.061  deg R=5743  [17.7s, solve 16.2s]
+
+  p=599  f=x^3 + x + 1  [tuned] a=+1  l=20 J=11 K=291 L=0
+    [PASS] (i) nonzero solution: 6402 unknowns, 6400 equations, rank 6040
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^20 divides R  (deg 5960 vs deg R = 6986)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 20 at 43/298 points of S  (order exactly 20 at 43)
+    [PASS] (iv) |S| = 298 <= floor(deg R / l) = 349 <= a-priori 358
+    [PASS] (iv) bound 349 < p = 599 (nontrivial)
+    |S|=298  bound=349  a-priori=358  ratio=2.023  true=-0.061  deg R=6986  [55.7s, solve 53.8s]
+
+  p=599  f=x^3 + x + 1  [tuned] a=-1  l=20 J=11 K=291 L=0
+    [PASS] (i) nonzero solution: 6402 unknowns, 6400 equations, rank 6040
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^20 divides R  (deg 6020 vs deg R = 6986)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 20 at 43/301 points of S  (order exactly 20 at 43)
+    [PASS] (iv) |S| = 301 <= floor(deg R / l) = 349 <= a-priori 358
+    [PASS] (iv) bound 349 < p = 599 (nontrivial)
+    |S|=301  bound=349  a-priori=358  ratio=2.023  true=+0.061  deg R=6986  [34.7s, solve 33.0s]
+    => Stepanov interval for a_p: [-99, 99] contains the true a_p = 3;  max|endpoint|/(2 sqrt p) = 2.023  (Hasse: 1)
+
+  p=599  f=x^3 - x  [IK] a=+1  l=13 J=9 K=297 L=13
+    [PASS] (i) nonzero solution: 5346 unknowns, 4121 equations, rank 3977
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^13 divides R  (deg 3913 vs deg R = 5743)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 13 at 43/301 points of S  (order exactly 13 at 42)
+    [PASS] (iv) |S| = 301 <= floor(deg R / l) = 441 <= a-priori 463
+    |S|=301  bound=441  a-priori=463  ratio=5.782  true=+0.061  deg R=5743  [7.7s, solve 6.5s]
+
+  p=599  f=x^3 - x  [tuned] a=+1  l=20 J=11 K=291 L=0
+    [PASS] (i) nonzero solution: 6402 unknowns, 6400 equations, rank 6040
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^20 divides R  (deg 5960 vs deg R = 6985)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 20 at 43/298 points of S  (order exactly 20 at 43)
+    [PASS] (iv) |S| = 298 <= floor(deg R / l) = 349 <= a-priori 358
+    [PASS] (iv) bound 349 < p = 599 (nontrivial)
+    |S|=298  bound=349  a-priori=358  ratio=2.023  true=-0.061  deg R=6985  [35.2s, solve 32.4s]
+
+  p=599  f=x^3 - x  [tuned] a=-1  l=20 J=11 K=291 L=0
+    [PASS] (i) nonzero solution: 6402 unknowns, 6400 equations, rank 6040
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^20 divides R  (deg 5960 vs deg R = 6985)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 20 at 43/298 points of S  (order exactly 20 at 43)
+    [PASS] (iv) |S| = 298 <= floor(deg R / l) = 349 <= a-priori 358
+    [PASS] (iv) bound 349 < p = 599 (nontrivial)
+    |S|=298  bound=349  a-priori=358  ratio=2.023  true=-0.061  deg R=6985  [39.2s, solve 37.3s]
+    => Stepanov interval for a_p: [-102, 102] contains the true a_p = 0;  max|endpoint|/(2 sqrt p) = 2.084  (Hasse: 1)
+
+  p=599  f=x^3 - 16x + 16  [IK] a=+1  l=13 J=9 K=297 L=13
+    [PASS] (i) nonzero solution: 5346 unknowns, 4121 equations, rank 3977
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^13 divides R  (deg 3887 vs deg R = 5743)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 13 at 43/299 points of S  (order exactly 13 at 43)
+    [PASS] (iv) |S| = 299 <= floor(deg R / l) = 441 <= a-priori 463
+    |S|=299  bound=441  a-priori=463  ratio=5.782  true=-0.020  deg R=5743  [23.7s, solve 21.7s]
+
+  p=599  f=x^3 - 16x + 16  [tuned] a=+1  l=20 J=11 K=291 L=0
+    [PASS] (i) nonzero solution: 6402 unknowns, 6400 equations, rank 6040
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^20 divides R  (deg 5980 vs deg R = 6986)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 20 at 43/299 points of S  (order exactly 20 at 43)
+    [PASS] (iv) |S| = 299 <= floor(deg R / l) = 349 <= a-priori 358
+    [PASS] (iv) bound 349 < p = 599 (nontrivial)
+    |S|=299  bound=349  a-priori=358  ratio=2.023  true=-0.020  deg R=6986  [116.1s, solve 113.6s]
+
+  p=599  f=x^3 - 16x + 16  [tuned] a=-1  l=20 J=11 K=291 L=0
+    [PASS] (i) nonzero solution: 6402 unknowns, 6400 equations, rank 6040
+    [PASS] (ii) R is not identically zero
+    [PASS] (iii-a) prod_(x in S) (X-x)^20 divides R  (deg 6000 vs deg R = 6986)
+    [PASS] (iii-b) E^k R(x) = 0 for k < 20 at 43/300 points of S  (order exactly 20 at 43)
+    [PASS] (iv) |S| = 300 <= floor(deg R / l) = 349 <= a-priori 358
+    [PASS] (iv) bound 349 < p = 599 (nontrivial)
+    |S|=300  bound=349  a-priori=358  ratio=2.023  true=+0.020  deg R=6986  [103.4s, solve 101.4s]
+    => Stepanov interval for a_p: [-99, 99] contains the true a_p = 1;  max|endpoint|/(2 sqrt p) = 2.023  (Hasse: 1)
+
+========================================================================================================
+SUMMARY
+========================================================================================================
+     p f               set     a         (l,J,K,L)   unk  rank  |S| bound    p/2  ratio   true    ord=l
+    53 x^3 + x + 1     IK     +1     (4, 4, 24, 4)   192   112   29    62   26.5  4.876 +0.343   28/29
+    53 x^3 + x + 1     tuned  +1     (6, 4, 25, 0)   200   174   28    40   26.5  1.854 +0.206   27/28
+    53 x^3 + x + 1     tuned  -1     (6, 4, 25, 0)   200   174   24    40   26.5  1.854 -0.343   24/24
+    53 x^3 - x         IK     +1     (4, 4, 24, 4)   192   112   21    62   26.5  4.876 -0.755   18/21
+    53 x^3 - x         tuned  +1     (6, 4, 25, 0)   200   174   18    40   26.5  1.854 -1.168   18/18
+    53 x^3 - x         tuned  -1     (6, 4, 25, 0)   200   174   32    40   26.5  1.854 +0.755   32/32
+    53 x^3 - 16x + 16  IK     +1     (4, 4, 24, 4)   192   112   26    62   26.5  4.876 -0.069   26/26
+    53 x^3 - 16x + 16  tuned  +1     (6, 4, 25, 0)   200   174   26    40   26.5  1.854 -0.069   25/26
+    53 x^3 - 16x + 16  tuned  -1     (6, 4, 25, 0)   200   174   27    40   26.5  1.854 +0.069   26/27
+    59 x^3 + x + 1     IK     +1     (4, 4, 27, 4)   216   124   31    69   29.5  5.142 +0.195   31/31
+    59 x^3 + x + 1     tuned  +1     (6, 4, 25, 0)   200   174   31    45   29.5  2.018 +0.195   30/31
+    59 x^3 + x + 1     tuned  -1     (6, 4, 25, 0)   200   174   28    45   29.5  2.018 -0.195   27/28
+    59 x^3 - x         IK     +1     (4, 4, 27, 4)   216   124   31    69   29.5  5.142 +0.195   27/31
+    59 x^3 - x         tuned  +1     (6, 4, 25, 0)   200   174   28    45   29.5  2.018 -0.195   27/28
+    59 x^3 - x         tuned  -1     (6, 4, 25, 0)   200   174   28    45   29.5  2.018 -0.195   27/28
+    59 x^3 - 16x + 16  IK     +1     (4, 4, 27, 4)   216   124   26    69   29.5  5.142 -0.456   25/26
+    59 x^3 - 16x + 16  tuned  +1     (6, 4, 25, 0)   200   174   25    45   29.5  2.018 -0.586   25/25
+    59 x^3 - 16x + 16  tuned  -1     (6, 4, 25, 0)   200   174   33    45   29.5  2.018 +0.456   33/33
+   101 x^3 + x + 1     IK     +1     (6, 5, 48, 6)   480   318   52    95   50.5  4.428 +0.149   51/52
+   101 x^3 + x + 1     tuned  +1     (8, 5, 45, 0)   450   400   52    71   50.5  2.040 +0.149   52/52
+   101 x^3 + x + 1     tuned  -1     (8, 5, 45, 0)   450   400   49    71   50.5  2.040 -0.149   48/49
+   101 x^3 - x         IK     +1     (6, 5, 48, 6)   480   318   53    95   50.5  4.428 +0.249   48/53
+   101 x^3 - x         tuned  +1     (8, 5, 45, 0)   450   400   50    71   50.5  2.040 -0.050   50/50
+   101 x^3 - x         tuned  -1     (8, 5, 45, 0)   450   400   48    71   50.5  2.040 -0.249   48/48
+   101 x^3 - 16x + 16  IK     +1     (6, 5, 48, 6)   480   318   49    95   50.5  4.428 -0.149   48/49
+   101 x^3 - 16x + 16  tuned  +1     (8, 5, 45, 0)   450   400   49    71   50.5  2.040 -0.149   48/49
+   101 x^3 - 16x + 16  tuned  -1     (8, 5, 45, 0)   450   400   52    71   50.5  2.040 +0.149   52/52
+   151 x^3 + x + 1     IK     +1     (7, 6, 73, 7)   876   552   77   143   75.5  5.493 +0.122   76/77
+   151 x^3 + x + 1     tuned  +1     (7, 4, 64, 0)   512   475   76   100   75.5  1.994 +0.041   75/76
+   151 x^3 + x + 1     tuned  -1     (7, 4, 64, 0)   512   475   74   100   75.5  1.994 -0.122   72/74
+   151 x^3 - x         IK     +1     (7, 6, 73, 7)   876   552   77   143   75.5  5.493 +0.122   74/77
+   151 x^3 - x         tuned  +1     (7, 4, 64, 0)   512   475   74   100   75.5  1.994 -0.122   73/74
+   151 x^3 - x         tuned  -1     (7, 4, 64, 0)   512   475   74   100   75.5  1.994 -0.122   73/74
+   151 x^3 - 16x + 16  IK     +1     (7, 6, 73, 7)   876   552   69   143   75.5  5.493 -0.529   66/69
+   151 x^3 - 16x + 16  tuned  +1     (7, 4, 64, 0)   512   475   66   100   75.5  1.994 -0.773   66/66
+   151 x^3 - 16x + 16  tuned  -1     (7, 4, 64, 0)   512   475   82   100   75.5  1.994 +0.529   82/82
+   211 x^3 + x + 1     IK     +1    (8, 6, 103, 8)  1236   872  111   175  105.5  4.785 +0.379  110/111
+   211 x^3 + x + 1     tuned  +1   (12, 7, 103, 0)  1442  1320  111   134  105.5  1.962 +0.379  110/111
+   211 x^3 + x + 1     tuned  -1   (12, 7, 103, 0)  1442  1320  100   134  105.5  1.962 -0.379  100/100
+   211 x^3 - x         IK     +1    (8, 6, 103, 8)  1236   872  107   174  105.5  4.716 +0.103  104/107
+   211 x^3 - x         tuned  +1   (12, 7, 103, 0)  1442  1320  104   134  105.5  1.962 -0.103  104/104
+   211 x^3 - x         tuned  -1   (12, 7, 103, 0)  1442  1320  104   134  105.5  1.962 -0.103  104/104
+   211 x^3 - 16x + 16  IK     +1    (8, 6, 103, 8)  1236   872  112   175  105.5  4.785 +0.447  112/112
+   211 x^3 - 16x + 16  tuned  +1   (12, 7, 103, 0)  1442  1320  112   134  105.5  1.962 +0.447  112/112
+   211 x^3 - 16x + 16  tuned  -1   (12, 7, 103, 0)  1442  1320   99   134  105.5  1.962 -0.447   98/99
+   307 x^3 + x + 1     IK     +1    (9, 6, 151, 9)  1812  1412  150   225  153.5  4.081 -0.200   50/50
+   307 x^3 + x + 1     tuned  +1   (14, 8, 141, 0)  2256  2086  150   189  153.5  2.026 -0.200   50/50
+   307 x^3 + x + 1     tuned  -1   (14, 8, 141, 0)  2256  2086  157   189  153.5  2.026 +0.200   53/53
+   307 x^3 - x         IK     +1    (9, 6, 151, 9)  1812  1412  155   225  153.5  4.081 +0.086   51/52
+   307 x^3 - x         tuned  +1   (14, 8, 141, 0)  2256  2086  152   189  153.5  2.026 -0.086   51/51
+   307 x^3 - x         tuned  -1   (14, 8, 141, 0)  2256  2086  152   189  153.5  2.026 -0.086   51/51
+   307 x^3 - 16x + 16  IK     +1    (9, 6, 151, 9)  1812  1412  162   225  153.5  4.081 +0.485   41/41
+   307 x^3 - 16x + 16  tuned  +1   (14, 8, 141, 0)  2256  2086  162   189  153.5  2.026 +0.485   41/41
+   307 x^3 - 16x + 16  tuned  -1   (14, 8, 141, 0)  2256  2086  145   189  153.5  2.026 -0.485   49/49
+   401 x^3 + x + 1     IK     +1  (11, 8, 198, 11)  3168  2265  216   313  200.5  5.618 +0.774   43/44
+   401 x^3 + x + 1     tuned  +1   (16, 9, 185, 0)  3330  3104  215   241  200.5  2.022 +0.724   43/43
+   401 x^3 + x + 1     tuned  -1   (16, 9, 185, 0)  3330  3104  185   241  200.5  2.022 -0.774   47/47
+   401 x^3 - x         IK     +1  (11, 8, 198, 11)  3168  2265  201   313  200.5  5.618 +0.025   39/41
+   401 x^3 - x         tuned  +1   (16, 9, 185, 0)  3330  3104  198   241  200.5  2.022 -0.125   49/50
+   401 x^3 - x         tuned  -1   (16, 9, 185, 0)  3330  3104  200   241  200.5  2.022 -0.025   39/40
+   401 x^3 - 16x + 16  IK     +1  (11, 8, 198, 11)  3168  2265  192   313  200.5  5.618 -0.424   48/48
+   401 x^3 - 16x + 16  tuned  +1   (16, 9, 185, 0)  3330  3104  191   241  200.5  2.022 -0.474   48/48
+   401 x^3 - 16x + 16  tuned  -1   (16, 9, 185, 0)  3330  3104  209   241  200.5  2.022 +0.424   41/42
+   503 x^3 + x + 1     IK     +1  (12, 8, 249, 12)  3984  3084  247   360  251.5  4.838 -0.201   42/42
+   503 x^3 + x + 1     tuned  +1  (18, 10, 235, 0)  4700  4410  247   297  251.5  2.029 -0.201   42/42
+   503 x^3 + x + 1     tuned  -1  (18, 10, 235, 0)  4700  4410  256   297  251.5  2.029 +0.201   43/43
+   503 x^3 - x         IK     +1  (12, 8, 249, 12)  3984  3084  253   360  251.5  4.838 +0.067   41/43
+   503 x^3 - x         tuned  +1  (18, 10, 235, 0)  4700  4410  250   297  251.5  2.029 -0.067   42/42
+   503 x^3 - x         tuned  -1  (18, 10, 235, 0)  4700  4410  250   297  251.5  2.029 -0.067   42/42
+   503 x^3 - 16x + 16  IK     +1  (12, 8, 249, 12)  3984  3084  244   360  251.5  4.838 -0.334   40/41
+   503 x^3 - 16x + 16  tuned  +1  (18, 10, 235, 0)  4700  4410  243   297  251.5  2.029 -0.379   41/41
+   503 x^3 - 16x + 16  tuned  -1  (18, 10, 235, 0)  4700  4410  259   297  251.5  2.029 +0.334   44/44
+   599 x^3 + x + 1     IK     +1  (13, 9, 297, 13)  5346  3977  298   441  299.5  5.782 -0.061   43/43
+   599 x^3 + x + 1     tuned  +1  (20, 11, 291, 0)  6402  6040  298   349  299.5  2.023 -0.061   43/43
+   599 x^3 + x + 1     tuned  -1  (20, 11, 291, 0)  6402  6040  301   349  299.5  2.023 +0.061   43/43
+   599 x^3 - x         IK     +1  (13, 9, 297, 13)  5346  3977  301   441  299.5  5.782 +0.061   42/43
+   599 x^3 - x         tuned  +1  (20, 11, 291, 0)  6402  6040  298   349  299.5  2.023 -0.061   43/43
+   599 x^3 - x         tuned  -1  (20, 11, 291, 0)  6402  6040  298   349  299.5  2.023 -0.061   43/43
+   599 x^3 - 16x + 16  IK     +1  (13, 9, 297, 13)  5346  3977  299   441  299.5  5.782 -0.020   43/43
+   599 x^3 - 16x + 16  tuned  +1  (20, 11, 291, 0)  6402  6040  299   349  299.5  2.023 -0.020   43/43
+   599 x^3 - 16x + 16  tuned  -1  (20, 11, 291, 0)  6402  6040  300   349  299.5  2.023 +0.020   43/43
+  [IK] cases: 27   max ratio (bound - p/2)/sqrt(p) = 5.782   min = 4.081
+  [tuned] cases: 54   max ratio (bound - p/2)/sqrt(p) = 2.040   min = 1.854
+  two-sided a_p intervals (tuned, a = +1 and -1):
+    p=  53 x^3 + x + 1     a_p=  -4 in [ -28,   28]   max|end|/(2 sqrt p) = 1.923
+    p=  53 x^3 - x         a_p=  14 in [ -30,   30]   max|end|/(2 sqrt p) = 2.060
+    p=  53 x^3 - 16x + 16  a_p=   1 in [ -27,   27]   max|end|/(2 sqrt p) = 1.854
+    p=  59 x^3 + x + 1     a_p=  -3 in [ -31,   31]   max|end|/(2 sqrt p) = 2.018
+    p=  59 x^3 - x         a_p=   0 in [ -34,   34]   max|end|/(2 sqrt p) = 2.213
+    p=  59 x^3 - 16x + 16  a_p=   8 in [ -32,   32]   max|end|/(2 sqrt p) = 2.083
+    p= 101 x^3 + x + 1     a_p=  -3 in [ -41,   41]   max|end|/(2 sqrt p) = 2.040
+    p= 101 x^3 - x         a_p=  -2 in [ -44,   44]   max|end|/(2 sqrt p) = 2.189
+    p= 101 x^3 - 16x + 16  a_p=   3 in [ -41,   41]   max|end|/(2 sqrt p) = 2.040
+    p= 151 x^3 + x + 1     a_p=  -2 in [ -50,   50]   max|end|/(2 sqrt p) = 2.034
+    p= 151 x^3 - x         a_p=   0 in [ -52,   52]   max|end|/(2 sqrt p) = 2.116
+    p= 151 x^3 - 16x + 16  a_p=  16 in [ -52,   52]   max|end|/(2 sqrt p) = 2.116
+    p= 211 x^3 + x + 1     a_p= -11 in [ -57,   57]   max|end|/(2 sqrt p) = 1.962
+    p= 211 x^3 - x         a_p=   0 in [ -60,   60]   max|end|/(2 sqrt p) = 2.065
+    p= 211 x^3 - 16x + 16  a_p= -13 in [ -57,   57]   max|end|/(2 sqrt p) = 1.962
+    p= 307 x^3 + x + 1     a_p=   7 in [ -71,   71]   max|end|/(2 sqrt p) = 2.026
+    p= 307 x^3 - x         a_p=   0 in [ -74,   74]   max|end|/(2 sqrt p) = 2.112
+    p= 307 x^3 - 16x + 16  a_p= -17 in [ -71,   71]   max|end|/(2 sqrt p) = 2.026
+    p= 401 x^3 + x + 1     a_p= -30 in [ -82,   82]   max|end|/(2 sqrt p) = 2.047
+    p= 401 x^3 - x         a_p=   2 in [ -84,   84]   max|end|/(2 sqrt p) = 2.097
+    p= 401 x^3 - 16x + 16  a_p=  18 in [ -82,   82]   max|end|/(2 sqrt p) = 2.047
+    p= 503 x^3 + x + 1     a_p=   9 in [ -91,   91]   max|end|/(2 sqrt p) = 2.029
+    p= 503 x^3 - x         a_p=   0 in [ -94,   94]   max|end|/(2 sqrt p) = 2.096
+    p= 503 x^3 - 16x + 16  a_p=  16 in [ -92,   92]   max|end|/(2 sqrt p) = 2.051
+    p= 599 x^3 + x + 1     a_p=   3 in [ -99,   99]   max|end|/(2 sqrt p) = 2.023
+    p= 599 x^3 - x         a_p=   0 in [-102,  102]   max|end|/(2 sqrt p) = 2.084
+    p= 599 x^3 - 16x + 16  a_p=   1 in [ -99,   99]   max|end|/(2 sqrt p) = 2.023
+  worst constant in |a_p| <= C * 2 sqrt(p) from Stepanov: 2.213
+elapsed 716.3s
+ALL CHECKS PASSED
+wall_seconds=717
+rc=0

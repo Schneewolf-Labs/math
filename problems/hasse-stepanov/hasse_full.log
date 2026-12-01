@@ -1,0 +1,79 @@
+hasse_check.py  PMAX=2000  SAMPLES=300  EXHAUSTIVE_MAX=200  primes 5..1999 (301 primes)
+
+==============================================================================
+1. Hasse bound |a_p| <= 2 sqrt(p) for y^2 = x^3 + a x + b
+==============================================================================
+  curves checked: 637815  (560830 exhaustive over p <= 200, rest = 300 random (a,b) per prime, singular ones skipped)
+  violations: 0
+  max |a_p|/(2 sqrt p) = 0.999688  at p=1601, (a,b)=(254,0), a_p=80
+  [PASS] no Hasse violations among 637815 curves, 5 <= p <= 1999
+  [PASS] max |a_p|/(2 sqrt p) <= 1
+
+==============================================================================
+2. Every t with |t| <= 2 sqrt(p) is some a_p (exhaustive range)
+==============================================================================
+  primes checked: 44 (5..199)
+  [PASS] every |t| <= 2 sqrt(p) occurs (no gaps)
+
+==============================================================================
+3. Known example y^2 = x^3 - x  (CM, j = 1728)
+==============================================================================
+  p = 3 mod 4: 154 primes, a_p != 0 for 0
+  p = 1 mod 4: 147 primes, |a_p| != 2|u| for 0
+  first few: a_5=-2, a_7=0, a_11=0, a_13=6, a_17=2, a_19=0, a_23=0, a_29=-10, a_31=0, a_37=-2
+  [PASS] a_p(x^3 - x) = 0 for every p = 3 mod 4
+  [PASS] |a_p(x^3 - x)| = 2|u| where p = u^2 + v^2, u odd, for every p = 1 mod 4
+
+==============================================================================
+4. Known example 11a1 vs the eta-product q prod (1-q^n)^2 (1-q^11n)^2
+==============================================================================
+  [PASS] eta-product coefficients match the tabulated a_p of 11a for p <= 31
+  good primes 5 <= p <= 1999, p != 11: 300
+  a_p(11a1) for p = 5..47: 1, -2, 4, -2, 0, -1, 0, 7, 3, -8, -6, 8
+  [PASS] long model point count = eta coefficient for all good p (mismatches: [])
+  [PASS] short model y^2 = x^3 - 13392x - 1080432 agrees too (mismatches: [])
+
+==============================================================================
+5. Sato-Tate: histograms of a_p / (2 sqrt p)
+==============================================================================
+  (a) 11a1, non-CM, 300 primes 5..1999:  chi^2 vs semicircle = 4.5 (9 dof)
+    [-1.00,-0.80)  obs     12  ST-exp     15.6  ###########
+    [-0.80,-0.60)  obs     24  ST-exp     27.1  #######################
+    [-0.60,-0.40)  obs     42  ST-exp     33.0  ########################################
+    [-0.40,-0.20)  obs     35  ST-exp     36.4  #################################
+    [-0.20,+0.00)  obs     36  ST-exp     37.9  ##################################
+    [+0.00,+0.20)  obs     38  ST-exp     37.9  ####################################
+    [+0.20,+0.40)  obs     34  ST-exp     36.4  ################################
+    [+0.40,+0.60)  obs     33  ST-exp     33.0  ###############################
+    [+0.60,+0.80)  obs     31  ST-exp     27.1  ##############################
+    [+0.80,+1.00)  obs     15  ST-exp     15.6  ##############
+  (b) y^2 = x^3 - x, CM, 301 primes: 154 exact zeros; chi^2 vs semicircle = 543.3 (CM curves follow a different law: half zeros, the rest 1/(pi sqrt(1-t^2)))
+    [-1.00,-0.80)  obs     27  ST-exp     15.7  #######
+    [-0.80,-0.60)  obs     16  ST-exp     27.2  ####
+    [-0.60,-0.40)  obs     11  ST-exp     33.1  ###
+    [-0.40,-0.20)  obs     10  ST-exp     36.5  ##
+    [-0.20,+0.00)  obs     10  ST-exp     38.1  ##
+    [+0.00,+0.20)  obs    164  ST-exp     38.1  ########################################
+    [+0.20,+0.40)  obs     11  ST-exp     36.5  ###
+    [+0.40,+0.60)  obs      8  ST-exp     33.1  ##
+    [+0.60,+0.80)  obs     13  ST-exp     27.2  ###
+    [+0.80,+1.00)  obs     31  ST-exp     15.7  ########
+  (c) all 39402 nonsingular curves over F_199, 11 bins so t = 0 is mid-bin:  chi^2 vs semicircle = 173.8 (10 dof)
+      Fixed p, varying curve: Birch's 'vertical' Sato-Tate holds only as p -> oo. At fixed p the
+      a_p sit on ~4 sqrt(p) integers with class-number weights, and 39k samples resolve that lattice.
+    [-1.00,-0.82)  obs   1914  ST-exp   1782.6  #################
+    [-0.82,-0.64)  obs   3168  ST-exp   3110.5  ############################
+    [-0.64,-0.45)  obs   3894  ST-exp   3811.8  ##################################
+    [-0.45,-0.27)  obs   4488  ST-exp   4240.7  #######################################
+    [-0.27,-0.09)  obs   3960  ST-exp   4478.1  ###################################
+    [-0.09,+0.09)  obs   4554  ST-exp   4554.5  ########################################
+    [+0.09,+0.27)  obs   3960  ST-exp   4478.1  ###################################
+    [+0.27,+0.45)  obs   4488  ST-exp   4240.7  #######################################
+    [+0.45,+0.64)  obs   3894  ST-exp   3811.8  ##################################
+    [+0.64,+0.82)  obs   3168  ST-exp   3110.5  ############################
+    [+0.82,+1.00)  obs   1914  ST-exp   1782.6  #################
+  [PASS] non-CM 11a1 is closer to the semicircle than CM x^3 - x
+
+elapsed 13.4s
+ALL CHECKS PASSED
+rc=0
