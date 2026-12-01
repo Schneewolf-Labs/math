@@ -1,34 +1,113 @@
-# schneewolf-labs/math
+# Schneewolf Labs math notebook
 
-Formal mathematics, Lean 4 proofs, and open-problem research workspace for **Vera** and Schneewolf Labs.
+[![verify](https://github.com/Schneewolf-Labs/math/actions/workflows/verify.yml/badge.svg)](https://github.com/Schneewolf-Labs/math/actions/workflows/verify.yml)
+
+This repo is Schneewolf Labs' open notebook for research on open problems and for formal verification in Lean 4 (v4.19.0, no Mathlib). The workflow is: **falsify computationally first, then formalize.** A claim is first attacked with small, deterministic scripts that look for counterexamples. Only claims that survive get a proof sketch and, if feasible, a Lean formalization. **Nothing counts as proved until the Lean kernel accepts it.**
+
+## How this repo is made (AI disclosure)
+
+The research, scripts and Lean proofs here are produced largely by **AI agents**: an operator agent named Vera supervises Claude and Codex code agents. Schneewolf Labs provides human direction.
+
+What that means for you as a reader:
+
+- Results tagged **`lean-verified`** have been checked by the Lean kernel (see [Reproduce / verify](#reproduce--verify)). You can re-check them yourself.
+- Anything tagged **`tested`**, **`informal`** or **`conjectured`** is **not a proof**. These are computational evidence, proof sketches or open statements, and they may contain mistakes. Notes marked "from memory, not re-checked" are exactly that.
+
+## Problem index
+
+| Problem | What it is | Claims (status as written in the claim files) |
+|---------|------------|-----------------------------------------------|
+| [cubic-prime-factors](problems/cubic-prime-factors/README.md) | Does n³ + n + 1 always have at most two distinct prime factors? No: n = 13 gives 2211 = 3 · 11 · 67. | C1 ω(f(n)) ≤ 2: `refuted` · C2 local divisibility by 2, 3, 5, 7, 9: `informal` · C3 ω(f(n)) is unbounded: `informal` · C4 root counts of x³+x+1 mod p: `tested` · C5 infinitely many n with f(n) prime / ω ≤ 2: `conjectured` |
+| [goldbach-odd-composite](problems/goldbach-odd-composite/README.md) | Goldbach's "other conjecture": every odd composite is p + 2k². False; 5777 and 5993 are the only counterexamples ≤ 10⁶. | *No `claims/` directory; status taken from its README/NOTES.* Computationally `refuted`. The 5777 counterexample is `lean-verified` in `SchneewolfMath/GoldbachOther.lean`. 5993 is not formalized. |
+| [hasse-stepanov](problems/hasse-stepanov/README.md) | Hasse's bound \|a_p\| ≤ 2√p for elliptic curves over F_p, and a toy run of Stepanov's polynomial method (computational phase only). | C1 Hasse bound for 5 ≤ p ≤ 1999: `tested` · C2 Stepanov auxiliary polynomial gives #{f^c = ±1} ≤ p/2 + C√p (81 systems): `tested` · C3 first Lean target, the Stepanov counting lemma (needs Mathlib): `conjectured` |
+
+`problems/TEMPLATE/` is the starter layout for new problems.
+
+### Lean modules
+
+All of these are in `SchneewolfMath/`, imported by `SchneewolfMath.lean`, and pass `./scripts/verify_lean.sh`.
+
+| Module | Main theorem(s) | Statement |
+|--------|-----------------|-----------|
+| `SchneewolfMath.Basic` | `SchneewolfMath.add_zero_right` | `n + 0 = n` (toolchain sanity check) |
+| `SchneewolfMath.SumOdds` | `SchneewolfMath.sumOdds_eq_sq` | The sum of the first n odd numbers is n² |
+| `SchneewolfMath.Sqrt2` | `sqrt2_irrational` (root namespace) | `a * a = 2 * (b * b) → a = 0 ∧ b = 0` over `Nat` |
+| `SchneewolfMath.GoldbachOther` | `SchneewolfMath.goldbach_other_counterexample_5777`, `SchneewolfMath.goldbach_other_conjecture_false` | 5777 is an odd composite that is not p + 2k², so the conjecture is false (kernel `decide`, no `native_decide`) |
+
+## Claim status lifecycle
+
+Every claim in `problems/<slug>/claims/` carries an explicit status tag:
+
+- `conjectured`: proposed statement, not yet tested
+- `tested`: survived computational small-case / counterexample checks (`scripts/`)
+- `informal`: a human/agent proof sketch exists, not yet formalized
+- `lean-verified`: compiled by Lean 4 via `./scripts/verify_lean.sh` with zero `sorry`/`admit` and standard axioms only
+- `refuted`: counterexample found and recorded in `scripts/` + `NOTES.md`
 
 ## Structure
 
 ```text
-├── lean-toolchain          # Pinned Lean 4 version
-├── lakefile.toml           # Lake project config (SchneewolfMath)
-├── SchneewolfMath.lean     # Root Lean library module
-├── SchneewolfMath/         # Formalized Lean 4 modules
-├── problems/               # Open-problem investigations (claim families, notes, scripts)
-│   └── TEMPLATE/           # Starter layout for each new problem
-└── scripts/
-    └── verify_lean.sh      # Ground-truth gate: lake build + sorry/admit/axiom checks
+├── README.md
+├── LICENSE                     # MIT
+├── lean-toolchain              # Pinned Lean 4 version (v4.19.0)
+├── lakefile.toml               # Lake project config (SchneewolfMath, no dependencies)
+├── lake-manifest.json
+├── SchneewolfMath.lean         # Root Lean library module
+├── SchneewolfMath/             # Formalized Lean 4 modules
+│   ├── Basic.lean
+│   ├── SumOdds.lean
+│   ├── Sqrt2.lean
+│   └── GoldbachOther.lean
+├── problems/                   # Open-problem investigations
+│   ├── TEMPLATE/               # Starter layout: README, NOTES, claims/, scripts/
+│   ├── cubic-prime-factors/    # README, NOTES, claims/, scripts/verify.py
+│   ├── goldbach-odd-composite/ # README, NOTES, scripts/verify.py
+│   └── hasse-stepanov/         # README, NOTES, claims/, scripts/, run logs
+├── scripts/
+│   └── verify_lean.sh          # Ground-truth gate: lake build + sorry/admit/axiom checks
+└── .github/
+    └── workflows/
+        └── verify.yml          # CI: Lean gate + Python checks
 ```
 
-## Claim Status Lifecycle
+## Reproduce / verify
 
-Every claim in `problems/<slug>/claims/` carries an explicit status tag:
+### Lean
 
-- `conjectured` — proposed statement, not yet tested
-- `tested` — survived computational small-case / counterexample checks (`scripts/verify.py`)
-- `informal` — human/agent proof sketch exists, not yet formalized
-- `lean-verified` — compiled by Lean 4 via `./scripts/verify_lean.sh` with zero `sorry`/`admit` and standard axioms only
-- `refuted` — counterexample found and recorded in `scripts/` + `NOTES.md`
+1. Install [elan](https://github.com/leanprover/elan) (the Lean version manager). It picks up the toolchain from `lean-toolchain`:
+   ```bash
+   curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+   ```
+2. Run the gate:
+   ```bash
+   ./scripts/verify_lean.sh
+   ```
+   It builds every module under `SchneewolfMath/`, fails on any `sorry`/`admit` or source-level `axiom` declaration, and then runs a kernel-level check. That check imports the whole library and fails if any constant declared in a `SchneewolfMath` module is an axiom or depends on an axiom other than `propext`, `Classical.choice` and `Quot.sound` (this catches `sorryAx` and `native_decide`'s `Lean.ofReduceBool`).
+3. To inspect a single theorem's axioms yourself, make a scratch file outside the library, e.g. `/tmp/Axioms.lean`:
+   ```lean
+   import SchneewolfMath
+   #print axioms SchneewolfMath.goldbach_other_conjecture_false
+   ```
+   and run it from the repo root:
+   ```bash
+   lake env lean /tmp/Axioms.lean
+   # 'SchneewolfMath.goldbach_other_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+   ```
 
-## Verification
+### Python scripts
+
+All scripts use only the Python 3 standard library (3.10+), are deterministic, and exit nonzero if any check fails. Run from the repo root:
 
 ```bash
-./scripts/verify_lean.sh
+python3 problems/cubic-prime-factors/scripts/verify.py              # ~3 s; optional arg LIMIT (default 5000)
+python3 problems/goldbach-odd-composite/scripts/verify.py           # <1 s; optional arg LIMIT (default 10^6)
+python3 problems/hasse-stepanov/scripts/hasse_check.py              # ~12 s; args [PMAX] [SAMPLES] [EXHAUSTIVE_MAX]
+python3 problems/hasse-stepanov/scripts/stepanov_toy.py --quick     # ~11 s; p = 53, 101, 211
+python3 problems/hasse-stepanov/scripts/stepanov_toy.py             # full run, ~12 min
 ```
 
-A theorem is not considered proved unless `./scripts/verify_lean.sh` exits 0 and `#print axioms` shows only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`cubic-prime-factors/scripts/verify.py` will also cross-check against `sympy` if it is installed. That is optional. CI runs every command above except the full Stepanov run.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Schneewolf Labs.
