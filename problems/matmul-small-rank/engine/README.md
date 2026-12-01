@@ -114,6 +114,47 @@ python3 combine.py tensor ../runs/2x2x2_r7_f2.json ../runs/2x2x2_r7_f2.json --ou
   --restart-after 20000000 --time-limit 120 --out improved_444.json
 ```
 
+## Importing catalogue schemes (`import_fmm.py`)
+
+`import_fmm.py FORMAT --out F2.json [--out-int INT.json] [--cache fmm_cache] [--param l=1]`
+downloads `https://fmm.univ-lille.fr/FORMAT_tensor.mpl.bz2` (or reads it from the
+cache directory, which is gitignored) and parses `Tensor:=TriadSet([...])` with a
+small parser for integer/rational expressions. It does not evaluate Maple. It
+checks the declared A, B, C shapes (C is p×n). Then it tries the
+conventions "C as given" (W = Z) and "C transposed" (W = Zᵀ) with the **exact**
+Brent check over Q (Fractions, `scheme_io.brent_failures`). Exactly one must
+pass, or the import fails. The cyclic variants (Y,Z,Xᵀ) and (Z,X,Yᵀ) are tried
+only as a fallback. For square formats they always pass by cyclic symmetry, and
+for rectangular formats the shapes rule them out. The F₂ reduction is allowed
+only when no coefficient has an even denominator (a/b ↦ a·b⁻¹ = a mod 2). If one
+does, the import exits 3 with "not reducible mod 2". The F₂ scheme is re-checked
+mod 2 before writing. Metadata records the source URL, sha256, convention,
+rank, `ring: F2`, and `reduced_from: Z|Q`. `--out-int` writes the exact Int
+scheme when every coefficient is an integer, ready for `../scripts/to_lean.py`.
+Tests: `python3 test_import_fmm.py` (offline, embedded Strassen snippet).
+
+Results (2026-12-01). Every catalogue file used the "C transposed" convention
+(W = Zᵀ, as its own Maple check line says). "C as given" failed on square
+formats and had a shape mismatch on rectangular ones.
+
+| format | rank | exact Brent over Q | convention | reducible mod 2 | F₂ check | file |
+|---|---|---|---|---|---|---|
+| 2x4x5 | 32 | pass | C transposed | **no**: coefficients ±1/2 | — | — |
+| 2x5x5 | 40 | pass | C transposed | yes (integer) | 0 failures | `fmm_init/2x5x5.json` |
+| 3x4x5 | 47 | pass | C transposed | yes (integer) | 0 failures | `fmm_init/3x4x5.json` |
+| 3x5x5 | 58 | pass | C transposed | yes (integer) | 0 failures | `fmm_init/3x5x5.json` |
+| 4x4x5 | 61 | pass | C transposed | yes (integer) | 0 failures | `fmm_init/4x4x5.json` |
+| 4x5x5 | 76 | pass | C transposed | yes (integer) | 0 failures | `fmm_init/4x5x5.json` |
+| 5x5x5 | 93 | pass | C transposed | yes (integer) | 0 failures | `fmm_init/5x5x5.json` |
+| 4x4x4 | 48 | pass | C transposed | **no**: ±1/2, ±1/4, ±1/8 | — | — |
+| 3x3x3 | 23 | not checked as given: symbolic parameter `l` (±l, ±1/l) | — | — | — | — |
+| 3x3x3, `--param l=1` | 23 | pass | C transposed | yes (integer after l=1) | 0 failures | `fmm_init/3x3x3_l1.json` |
+
+The integer schemes also pass the exact check as Int JSON (`--out-int`). The
+catalogue's 4x4x5 rank-61 scheme loads into the engine as a valid start:
+`./fg --format 4 4 5 --target 61 --seed 1 --init fmm_init/4x4x5.json --time-limit 5 --out /tmp/x.json`
+prints `RESULT format=4x4x5 rank=61 target=61 reached=1 flips=0 ...`.
+
 ## Search and validation
 
 Each term uses three 64-bit masks with U bit i·m+k, V bit k·p+j, W bit i·p+j.
