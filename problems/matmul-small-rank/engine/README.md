@@ -1,5 +1,32 @@
 # Hybrid native F₂ flip-graph engine
 
+> **Engine portfolio: which engine to use.** No single engine is best on
+> every format, so two are kept:
+>
+> | Use for | Engine | Where |
+> |---|---|---|
+> | ⟨4,4,4⟩ (rank 47 over F₂) | old "Claude" engine | main@`2260d72`, `engine/fg.c` before this branch |
+> | dimension-5 formats (⟨2,5,5⟩, ⟨3,5,5⟩, …) and `--init` starts | this hybrid engine | `engine/fg.c` on this branch |
+>
+> The Claude engine reached ⟨4,4,4⟩ = 47 on 9/12 seeds (300 s) but plateaus on
+> dimension-5 formats (e.g. ⟨2,5,5⟩ 47–50 vs record 40, ⟨3,5,5⟩ 73–75 vs 58);
+> changing its restart or plus-max settings did not help, and the cause is
+> undiagnosed. The hybrid reaches ⟨2,5,5⟩ = 40 (2/3 seeds, 60 s), but its
+> grafted restarts did **not** recover ⟨4,4,4⟩ = 47 (0/4 at 120 s, all at 49).
+> See `../NOTES.md` (2026-12-01 entries). To build the old engine:
+>
+> ```sh
+> git show 2260d72:problems/matmul-small-rank/engine/fg.c > /tmp/fg_claude.c
+> gcc -std=c11 -O3 -march=native -o fg_claude /tmp/fg_claude.c
+> ./fg_claude --format 4 4 4 --target 47 --seed 4 --time-limit 120 --out x.json
+> ```
+>
+> (The old engine's own defaults are `--plus-after 1000 --restart-after 2e7`;
+> its Makefile is at `git show 2260d72:problems/matmul-small-rank/engine/Makefile`.)
+> Checked 2026-12-01: this build and command print
+> `RESULT format=4x4x4 rank=47 target=47 reached=1 flips=104857931`, the same
+> flip count as `../runs/4x4x4_r47_f2.json`.
+
 The base is the Codex engine from `engine-codex` commit `253582b`: SplitMix64,
 stable term slots, intrusive factor groups, incremental dependency reductions,
 and its original search defaults. This branch adds Claude-style restarts,

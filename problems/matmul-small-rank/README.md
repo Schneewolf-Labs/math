@@ -4,6 +4,7 @@
   - C1 `lean-verified`: Strassen's scheme is correct over Int.
   - C2 `tested`: the flip-graph search reproduces ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29, and ⟨4,4,4⟩ = 47 over F₂. These are known ranks, not new records.
   - C3 `lean-verified`: eight found schemes are kernel-checked (C3.1–C3.8). Six are over Int and two are over F₂ only (⟨3,3,3⟩ r23 and ⟨4,4,4⟩ r47).
+  - C4 `tested`: record-minus-one flip-graph walks over F₂ from the catalogue records for ⟨2,5,5⟩, ⟨3,4,5⟩, ⟨3,5,5⟩, ⟨4,4,5⟩, ⟨4,5,5⟩, ⟨5,5,5⟩ found no improvement (24 runs, ~5×10¹¹ flips). A negative search result only, not evidence that the records are optimal.
 - **Lean module:** `SchneewolfMath/MatMul.lean` (namespace `SchneewolfMath.MatMul`); generated schemes in `SchneewolfMath/MatMulSchemes/` (namespace `SchneewolfMath.MatMulSchemes`)
 - **Origin / References:**
   - V. Strassen, "Gaussian elimination is not optimal", *Numer. Math.* 13 (1969), 354–356. ⟨2,2,2⟩ ≤ 7.
@@ -110,7 +111,7 @@ $S/batch.sh 3 3 3 23 0 48 300 4 OUTDIR                   # seed survey (run deta
 ```
 
 - **Search.** `flipgraph.py` works over F₂ with bitmask factors. It uses [KM] flips and reductions with Alg. 1/Alg. 2, and `--plus-after L` turns on [AIH] plus transitions. A tensor invariant (the Brent equations mod 2) is checked every `--check-every` flips, at each new level and at the end. An independent list-based checker then re-checks the final scheme.
-- **Native engine.** `engine/` holds `fg`, a C flip-graph search (about 13–18M flips/s, same JSON output); see `engine/README.md`. It found the ⟨4,4,4⟩ rank-47 F₂ scheme. A second, independent C engine (branch `engine-codex`) was benchmarked against it and not merged; see `NOTES.md`.
+- **Native engines (portfolio).** On this branch `engine/fg.c` is the **hybrid** engine (Codex base plus restarts, validated `--init`, dead-end recovery and `combine.py`). Use it for dimension-5 formats. The previous "Claude" engine (main@2260d72) found the ⟨4,4,4⟩ rank-47 F₂ scheme and remains the one to use for ⟨4,4,4⟩: the hybrid did not reach 47 there (0/4). See `engine/README.md` for how to get each one and `NOTES.md` for the measurements.
 - **Lifting.** `lift.py` does Hensel lifting ([KM] Sec. 5) restricted to the support, to mod 2^32, followed by symmetric-residue or rational reconstruction. If that does not give an exact scheme, it falls back to a ±1 sign search over the solution space of the Z₄ step. Failure is reported (exit 2, with a `*.failed.json` receipt).
 - **Export.** `to_lean.py` writes the format below, re-checks the scheme in Python first, and adds the import to `SchneewolfMath.lean`.
 
@@ -123,3 +124,4 @@ $S/batch.sh 3 3 3 23 0 48 300 4 OUTDIR                   # seed survey (run deta
 | C1 | Strassen's 7-multiplication scheme computes the 2×2 integer matrix product for all inputs | `lean-verified` (`SchneewolfMath.MatMul.strassen_correct`) | `claims/c1-strassen-correct.md` |
 | C2 | The flip-graph search reproduces the known ranks ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29, and ⟨4,4,4⟩ = 47 over F₂ (does not lift to Z) | `tested` for those seven ranks | `claims/c2-flip-graph-search.md` |
 | C3.1–C3.8 | The found schemes are correct: ⟨2,2,2⟩ r7, ⟨2,2,3⟩ r11, ⟨2,3,3⟩ r15, ⟨3,3,3⟩ r23, ⟨2,3,4⟩ r20 and ⟨3,3,4⟩ r29 over Int, plus ⟨3,3,3⟩ r23 and ⟨4,4,4⟩ r47 over F₂ only (`SchneewolfMath.MatMulSchemes.scheme_*_correct`) | `lean-verified` | `claims/c3-found-schemes-lean-verified.md` |
+| C4 | Record-minus-one flip-graph walks from the catalogue records for ⟨2,5,5⟩, ⟨3,4,5⟩, ⟨3,5,5⟩, ⟨4,4,5⟩, ⟨4,5,5⟩, ⟨5,5,5⟩ found no improvement (24 runs, ~5×10¹¹ flips total; F₂, 1800 s each) | `tested` (negative result at this budget; not an optimality claim) | `claims/c4-record-minus-one-no-improvement.md` |

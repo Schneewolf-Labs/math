@@ -126,7 +126,40 @@ Times vary with machine load (batches were running concurrently). Rank history p
 - This is consistent with 47 being a characteristic-2 phenomenon: the best known ⟨4,4,4⟩ rank in characteristic 0 is 48. It does not prove that no integer rank-47 scheme exists, only that this one does not lift.
 - No failure receipt was committed: `lift.py` did not write a `*.failed.json` into `runs/` for this scheme.
 
+## 2026-12-01: wider survey, restart ablation, hybrid engine, record-minus-one hunt
+
+All facts in this entry were verified and supplied by Vera. The working directories `~/Projects/fg-hunt`, `~/Projects/fg-exp` and `~/Projects/fg-hunt2` are **not in this repo**.
+
+### Survey of the main-branch engine (16:25–18:00 UTC)
+- Engine: the main-branch "Claude" engine, `engine/fg.c` at commit `2260d72`. 19 formats with dimensions 2..5, 12 seeds × 300 s each, target = record − 1, starting from the naive scheme. Full details in `~/Projects/fg-hunt/SUMMARY.md`.
+- Reached the record in **13/19** formats: 2x2x3 = 11, 2x2x4 = 14, 2x2x5 = 18, 2x3x3 = 15, 2x3x4 = 20, 2x3x5 = 25, 2x4x4 = 26, 3x3x3 = 23, 3x3x4 = 29, 3x3x5 = 36, 3x4x4 = 38, 3x4x5 = 47 (3/12 seeds), 4x4x4 = 47 over F₂ (9/12 seeds).
+- Fell short on 6: 2x4x5 (33 vs 32), 4x4x5 (62 vs 61), 2x5x5 (47 vs 40), 3x5x5 (73 vs 58), 4x5x5 (96 vs 76), 5x5x5 (117 vs 93).
+- Nothing went below a record. The independent mod-2 checker (vcheck) found 0 failures.
+
+### Restart hypothesis refuted (`~/Projects/fg-exp`)
+- 3 seeds × 120 s. For the Claude engine, changing `--restart-after` (2e7 / 2e8 / 0), or using `--plus-max 1000` (with or without `--plus-after 5000`), did not fix the plateaus: 2x5x5 stayed at 48–50 and 3x5x5 at 73–75.
+- The Codex engine reached 2x5x5 = 40 on 3/3 seeds and 3x5x5 = 65 on 3/3 seeds.
+- The cause of the Claude engine's dimension-5 plateau is **undiagnosed**.
+- **Lesson:** the first engine race (the entry above) was benchmarked on too narrow a set of formats (⟨3,3,3⟩, ⟨3,3,4⟩, ⟨4,4,4⟩).
+
+### Hybrid engine (branch `engine-hybrid`, commits c9e4b77 and 4ac3b08, by Codex)
+- Codex base + restarts + validated `--init` + dead-end recovery + `combine.py`. See `engine/README.md`.
+- 2x5x5 → 40 on 2/3 seeds (60 s).
+- The grafted restarts did **not** recover 4x4x4 → 47: 0/4 at 120 s, all ending at 49.
+- So we keep a **portfolio**: the old Claude engine (main@2260d72, `engine/fg.c` before this branch) for ⟨4,4,4⟩, and the hybrid for dimension-5 formats. `engine/README.md` says how to get the old engine.
+
+### Catalogue import (`import_fmm.py`, commit 4a3db3e)
+- As recorded in `engine/README.md`. 2x4x5:32 (AlphaEvolve) needs ±1/2 coefficients and 4x4x4:48 needs 1/2, 1/4, 1/8, so neither reduces mod 2. The others (2x5x5:40, 3x4x5:47, 3x5x5:58, 4x4x5:61, 4x5x5:76, 5x5x5:93, and 3x3x3:23 with l = 1) load as F₂ starts.
+
+### Record-minus-one hunt (`~/Projects/fg-hunt2`, 18:42–19:42 UTC) → C4
+- Hybrid engine (this branch, built at 4a3db3e), starting from the catalogue record via `--init`, target = record − 1.
+- Formats: 2x5x5 (40), 3x4x5 (47), 3x5x5 (58), 4x4x5 (61), 4x5x5 (76), 5x5x5 (93). 4 seeds each: seeds 1–2 with `--restart-after 0`, seeds 3–4 with `--restart-after 2e8`. 1800 s per run; median ~20–27 billion flips per run.
+- **No run went below the record: all 24 ended exactly at the record rank.** vcheck: 0 failures.
+- Interpretation: evidence (**not proof**) that these records are local minima for flip-graph walks over F₂ at this budget. It is **not** evidence of optimality. Recorded as C4 (`tested`).
+
 ## Current frontier / next
 - Lifting with changed support (zeros allowed to become even), to rescue the ~80% of ⟨3,3,3⟩ rank-23 schemes that fail on the same support.
 - ⟨4,4,4⟩ ≤ 47 over F₂: **done** (see the entry above). Open: ⟨4,4,4⟩ at rank 48 with an integer or rational lift, and anything below 47 over F₂ (that would be a new record; not claimed).
+- Below the dimension-5 records over F₂: 24 record-minus-one walks from the catalogue records found nothing (C4). Untried: longer runs, other starting schemes (not the record), and larger plus/restart budgets.
+- Diagnose the Claude engine's dimension-5 plateau (undiagnosed; restarts and plus-max ruled out).
 - Performance, if ⟨5,5,5⟩-sized certificates are wanted: `coeff` is O(index) list lookup. A flattened coefficient list, or precomputing per-term rows, could cut kernel time. Not needed yet.
