@@ -99,7 +99,91 @@ and exercises rectangular formats, the singleton format and bit 63.
 `check_output.py` independently uses `scheme_io.brent_failures(..., modulus=2)`
 on list-valued JSON, also checking shapes, rank, ring and binary coefficients.
 
+Observed selftest output on 2026-12-01 (release build):
+
+```text
+[1] standard <2,2,2> accepted; all 96 single-bit corruptions rejected
+[2] <3,3,3>: 1000000 flips, 1974 reductions, 2000 plus; full invariant and buckets every 10000 flips: OK
+[3] <2,2,2>: rank 7 after 106 flips; full Brent invariant: OK
+[4] rectangular formats, singleton and 64-bit boundary: OK
+selftest PASSED in 0.092s
+```
+
+Additional verification performed in this session:
+
+* `python3 test_cli.py`: deterministic fixed-budget output, strict budget
+  handling, already-reached targets, invalid arguments, independent rejection
+  of corrupted JSON, rectangular formats and a 64-bit factor all passed.
+  CI runs this alongside the native selftest.
+* AddressSanitizer + UndefinedBehaviorSanitizer: the complete selftest passed
+  in 0.359 s, and an 8×8×8 run with 100,000 flips and frequent plus transitions
+  passed. Build: `gcc -O1 -g -std=c11 -Wall -Wextra -Wpedantic
+  -fsanitize=address,undefined fg.c -o fg-sanitize`. Runs used
+  `ASAN_OPTIONS=detect_leaks=0`: LeakSanitizer cannot operate under this
+  environment's tracing; address and undefined-behavior checks remained enabled.
+* `./scripts/verify_lean.sh` passed from the initially empty `.lake`: 13
+  modules built; the gate checked 1,489 constants, with no sorry/admit, custom
+  axioms or nonstandard axiom dependencies.
+* The unchanged `lift.py` lifted the native rank-7 certificate to integers.
+  The unchanged `to_lean.py`, directed into `engine/scratch/` with `--root`
+  and `--no-import`, exported that F₂ certificate, its integer lift, and the
+  native 3×3×4 rank-29 seed-4 certificate. All three generated files passed
+  `lake env lean`. This checks exporter compatibility and rectangular W
+  indexing; the other benchmark certificates were checked by the independent
+  Python oracle, not individually certified in Lean.
+
 ## Measurements
 
-Measurements and their independently checked output certificates will be
-recorded here after the initial correctness commit.
+Measured on 2026-12-01, AMD Ryzen 9 7900 (12 cores / 24 hardware threads),
+Linux x86-64, GCC 11.4.0, Python 3.10.12. The engine was committed first as
+`82ddadd` and its source and release binary were unchanged during measurement.
+Build flags were the Makefile defaults. The host was shared and processes
+were not pinned. Raw runs were sequential; seed surveys used at most four
+search processes (three for 4×4×4). All searches used `--plus-after 5000`,
+the one-million-flip path limit and the 10,000-flip invariant-check interval.
+
+| Engine / measurement | Format → target | Seeds | Time limit per seed | Successes | Median time among successes | Flips/s | Best rank |
+|---|---|---|---|---|---|---|---|
+| C raw speed | 3×3×3 → 0 | 1 | 20 s | — | — | 13,999,668 | 23 |
+| C raw speed | 4×4×4 → 0 | 1 | 20 s | — | — | 14,163,811 | 52 |
+| C search | 3×3×3 → 23 | 1–20 | 30 s | 20/20 | 0.006421 s | 10,744,292 | 23 |
+| C search | 3×3×4 → 29 | 1–10 | 60 s | 8/10 | 1.172778 s | 12,539,133 | 29 |
+| C search | 4×4×4 → 47 | 1–3 | 120 s | 0/3 | — | 16,604,059 | 49 |
+| Python reference | 3×3×3 → 23 | 1–20 | 30 s | 20/20 | 0.475 s | 192,125 | 23 |
+
+The flips/s entries for seed surveys are medians of each run's
+`flips / seconds`; raw entries are the single run's rate. Target 0 forces
+the raw runs to use the full time limit. Rates include invariant checks,
+reductions, plus transitions and path resets, while the numerator counts
+only flips. C's median throughput on the same 20 3×3×3 seeds was about
+**56× Python's**. The PRNG and flip-sampling policies differ, so matching seed
+numbers do not produce identical walks. Python's own elapsed metadata is
+rounded to milliseconds; C records nanosecond-scale decimal precision.
+
+The 3×3×4 misses were seeds 2 and 5, both rank 30 at 60 seconds. In the full
+120-second 4×4×4 trials, seeds 1, 2 and 3 finished at ranks **49, 52 and 51**,
+respectively. Rank 47 was not reached. These are short trials of a single
+saved-scheme search, with no claim of optimality or a new record.
+
+All **55 benchmark outputs**, including misses and raw-run certificates, plus
+the rank-7 selftest certificate, passed `check_output.py` with **0 failures**.
+The JSON certificates, stdout logs and checker logs are in `measurements/`.
+[summary.json](measurements/summary.json) records every seed, command, elapsed
+time, flip count, output SHA-256 and the tested engine commit/binary SHA-256.
+It also records process wall time separately from the engine's own timing.
+
+Reproduce the bounded suite (at most four search processes):
+
+```sh
+python3 benchmark.py --workers 4 --out scratch/bench
+```
+
+`--only raw|native333|native334|native444|python333` reruns one group in an
+existing output directory. The script runs `check_output.py` on every output
+and treats unexpected exits, failed checks or overruns of its outer timeout
+as errors. Native long runs explicitly use `--max-flips 10000000000`, so
+their time limits bind. The original 3×3×3 survey used one billion flips,
+which was far above all successful counts; exact arguments are in the
+receipts. An initial billion-flip cap bound too early on the longer trials;
+the committed 60/120-second results replace those trials with full-budget
+runs. Both committed raw-speed measurements were then repeated sequentially.
