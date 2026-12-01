@@ -99,6 +99,8 @@ python3 problems/matmul-small-rank/scripts/strassen_check.py # <1 s, stdlib only
 
 Flip-graph search (Python 3 stdlib only; see `NOTES.md` for parameters and success rates):
 
+The [native C11 companion engine](engine/README.md) provides bit-packed search, a million-move selftest and benchmark receipts.
+
 ```bash
 S=problems/matmul-small-rank/scripts
 python3 $S/flipgraph.py --selftest                       # CI, <1 s: <2,2,2> 8 -> 7, invariant checks

@@ -60,5 +60,10 @@ jobs:
       - name: matmul-small-rank (flip-graph selftest, <2,2,2> rank 8 -> 7)
         run: python3 problems/matmul-small-rank/scripts/flipgraph.py --selftest
 
+      - name: matmul-small-rank (native flip-graph selftest)
+        run: |
+          make -C problems/matmul-small-rank/engine
+          problems/matmul-small-rank/engine/fg --selftest
+
       - name: matmul-small-rank (lift committed <2,2,2> F2 scheme to Z)
         run: python3 problems/matmul-small-rank/scripts/lift.py problems/matmul-small-rank/runs/2x2x2_r7_f2.json --out /tmp/lift_222.json
