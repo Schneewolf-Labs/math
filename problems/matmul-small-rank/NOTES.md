@@ -95,7 +95,38 @@ Times vary with machine load (batches were running concurrently). Rank history p
 ### Dead ends
 - None yet. ⟨4,4,4⟩ and above were not attempted.
 
+## 2026-12-01: native engines, neutral benchmark, ⟨4,4,4⟩ rank 47 over F₂
+
+### Dual attempt
+- Two independent native C engines were written for the same brief:
+  - **Claude engine**, branch `engine-claude`, merged to main as commit 0741e0c: `engine/` (`fg`).
+  - **Codex engine**, branch `engine-codex` (commits 82ddadd, 253582b). **Not merged**; the branch is kept for reference.
+- Vera ran a neutral benchmark on 2026-12-01. The harness is `~/Projects/fg-bench/bench.sh`, which is **not in this repo**. Each engine ran at its own defaults, with ≤ 8 parallel processes and the same seeds and time limits.
+- All 76 output schemes (both engines, all three formats, including runs that missed the target) were re-checked by an independent naive mod-2 Brent checker: **0 failures**.
+
+| Format → target | Claude engine (merged) | Codex engine |
+|---|---|---|
+| ⟨3,3,3⟩→23, seeds 1–20, 30 s | 20/20, median 0.0075 s | 20/20, median 0.0072 s |
+| ⟨3,3,4⟩→29, seeds 1–10, 60 s | 10/10, median 0.144 s | 8/10 (2 stuck at 30), median 1.20 s |
+| ⟨4,4,4⟩→47, seeds 1–8, 120 s | 4/8 reached 47 (others 49), median 24.7 s | 0/8 (best 49; others 51–52) |
+| throughput | ~13–18 M flips/s | ~12.5–13 M flips/s |
+
+- **Verdict.** The search strategy decided it, not raw speed (the throughputs are close). The walk often falls into isolated rank-49 Strassen⊗Strassen-like ⟨4,4,4⟩ schemes, where no flip exists. The Claude engine escapes them with plus transitions plus periodic restarts from the standard scheme (defaults `--plus-after 1000 --restart-after 2e7`). In its favour, the Codex engine had cleaner test tooling (ASan/UBSan builds, CLI tests) and was finished in one session.
+
+### ⟨4,4,4⟩ rank 47 over F₂
+- `runs/4x4x4_r47_f2.json`, from `fg --format 4 4 4 --target 47 --seed 4 --time-limit 120` (Claude engine, a benchmark run). It took 104,857,931 flips and 8.2 s, with 3 restarts and 504,665 plus transitions. Its `meta.git_commit` is empty.
+- This **matches** AlphaTensor's F₂ rank 47 (Fawzi et al. 2022; also [KM] Table 1). It is **not** a new record.
+- Lean: `to_lean.py` → `SchneewolfMath/MatMulSchemes/Scheme4x4x4R47F2.lean`. `scheme_4x4x4_r47_f2_correct : ∀ (A B : Matrix 4 4) (i j : Fin 4), 2 ∣ runScheme scheme_4x4x4_r47_f2 A B i j - matMul A B i j`, via `checkBrentMod_sound 2` and `decide +kernel`. Axioms `[propext, Quot.sound]`. The full `verify_lean.sh` gate now takes about 30 s (it was 6.9 s with seven modules). This is C3.8.
+
+### Lift: failed, as expected
+- `lift.py` on `runs/4x4x4_r47_f2.json` fails with:
+  - "no lift with this support beyond Z/2^1";
+  - "hensel_any_support_Z4: none", i.e. no Z₄ lift even when the support may change;
+  - "mod-4 sign system inconsistent".
+- This is consistent with 47 being a characteristic-2 phenomenon: the best known ⟨4,4,4⟩ rank in characteristic 0 is 48. It does not prove that no integer rank-47 scheme exists, only that this one does not lift.
+- No failure receipt was committed: `lift.py` did not write a `*.failed.json` into `runs/` for this scheme.
+
 ## Current frontier / next
 - Lifting with changed support (zeros allowed to become even), to rescue the ~80% of ⟨3,3,3⟩ rank-23 schemes that fail on the same support.
-- ⟨4,4,4⟩ ≤ 47 over F₂ ([KM] Table 1). This probably needs the Alg. 2 pool (s ≫ 1) and many core-hours in Python. [KM] used s = 20000 and L = 10⁶.
+- ⟨4,4,4⟩ ≤ 47 over F₂: **done** (see the entry above). Open: ⟨4,4,4⟩ at rank 48 with an integer or rational lift, and anything below 47 over F₂ (that would be a new record; not claimed).
 - Performance, if ⟨5,5,5⟩-sized certificates are wanted: `coeff` is O(index) list lookup. A flattened coefficient list, or precomputing per-term rows, could cut kernel time. Not needed yet.

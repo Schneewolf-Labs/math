@@ -88,11 +88,24 @@ Every rank-47 ⟨4,4,4⟩ scheme found passed `check_output.py` with 0 failures.
 | raw speed ⟨4,4,4⟩, 20 s, defaults | 12.5 M flips/s (18.2 M with plus and restarts off) |
 | ⟨3,3,3⟩→23, seeds 1–20, 30 s | 20/20, median 0.007 s, max 0.018 s; all pass `check_output.py` |
 | ⟨3,3,4⟩→29, seeds 1–10, 60 s | 10/10, median 0.136 s, max 1.25 s; all pass `check_output.py` |
-| ⟨4,4,4⟩→47 for 120 s, and the Python comparison | not run to completion in this session (the suite was stopped); `bench.sh OUTDIR 444` / `py` reproduce them |
+| ⟨4,4,4⟩→47 for 120 s, and the Python comparison | not run to completion in this session (the suite was stopped); `bench.sh OUTDIR 444` / `py` reproduce them (⟨4,4,4⟩→47 was later run in the cross-engine benchmark below) |
 
 For reference, `NOTES.md` records about 1–2·10⁵ flips/s for `scripts/flipgraph.py` on ⟨3,3,3⟩, about 100× slower. That figure was not re-measured here on the same seeds.
 
 `bench.sh OUTDIR [speed|333|334|444|py|all]` reproduces all of the above (about 9 min, ≤ 8 processes).
+
+## Benchmark vs. alternative engine (2026-12-01)
+
+A second, independent C engine was written by Codex on branch `engine-codex` (commits 82ddadd, 253582b). It was not merged and is kept as a branch for reference. Vera ran both engines in a neutral benchmark (harness `~/Projects/fg-bench/bench.sh`, not in this repo), each at its own defaults, with ≤ 8 parallel processes and the same seeds and time limits. All 76 output schemes passed an independent naive mod-2 Brent checker (0 failures).
+
+| Format → target | this engine (`fg`, merged) | Codex engine |
+|---|---|---|
+| ⟨3,3,3⟩→23, seeds 1–20, 30 s | 20/20, median 0.0075 s | 20/20, median 0.0072 s |
+| ⟨3,3,4⟩→29, seeds 1–10, 60 s | 10/10, median 0.144 s | 8/10 (2 stuck at 30), median 1.20 s |
+| ⟨4,4,4⟩→47, seeds 1–8, 120 s | 4/8 reached 47 (others 49), median 24.7 s | 0/8 (best 49; others 51–52) |
+| throughput | ~13–18 M flips/s | ~12.5–13 M flips/s |
+
+The search strategy decided it, not raw speed: this engine escapes the isolated rank-49 Strassen⊗Strassen-like schemes with plus transitions plus periodic restarts (`--plus-after 1000 --restart-after 2e7`). The Codex engine had cleaner test tooling (ASan/UBSan, CLI tests) and was finished in one session. The seed-4 ⟨4,4,4⟩ rank-47 result is committed as `../runs/4x4x4_r47_f2.json` and kernel-checked in Lean (claim C3.8).
 
 ## Known limitations
 

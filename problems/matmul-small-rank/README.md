@@ -2,8 +2,8 @@
 
 - **Status:**
   - C1 `lean-verified`: Strassen's scheme is correct over Int.
-  - C2 `tested`: the flip-graph search reproduces ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20 and ⟨3,3,4⟩ = 29. These are known ranks, not new records.
-  - C3 `lean-verified`: seven found schemes are kernel-checked. Six are over Int and one is over F₂ only.
+  - C2 `tested`: the flip-graph search reproduces ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29, and ⟨4,4,4⟩ = 47 over F₂. These are known ranks, not new records.
+  - C3 `lean-verified`: eight found schemes are kernel-checked (C3.1–C3.8). Six are over Int and two are over F₂ only (⟨3,3,3⟩ r23 and ⟨4,4,4⟩ r47).
 - **Lean module:** `SchneewolfMath/MatMul.lean` (namespace `SchneewolfMath.MatMul`); generated schemes in `SchneewolfMath/MatMulSchemes/` (namespace `SchneewolfMath.MatMulSchemes`)
 - **Origin / References:**
   - V. Strassen, "Gaussian elimination is not optimal", *Numer. Math.* 13 (1969), 354–356. ⟨2,2,2⟩ ≤ 7.
@@ -28,7 +28,7 @@ Applied recursively to blocks, a rank-r scheme for ⟨n,n,n⟩ gives an O(N^{log
 |--------|------------------------|-------------|-------|
 | ⟨2,2,2⟩ | 7 (Strassen 1969) | 7 (Winograd 1971; Hopcroft–Kerr 1971) | settled |
 | ⟨3,3,3⟩ | 23 (Laderman 1976) | 19 (Bläser 2003) | open gap 19..23 |
-| ⟨4,4,4⟩ | 49 = 7² via Strassen applied twice; 48 in char 0 (AlphaEvolve 2025 over ℂ; rational: Dumas–Pernet–Sedoglavic 2025); 47 over F₂ (AlphaTensor 2022) | not recorded here | |
+| ⟨4,4,4⟩ | 49 = 7² via Strassen applied twice; 48 in char 0 (AlphaEvolve 2025 over ℂ; rational: Dumas–Pernet–Sedoglavic 2025); 47 over F₂ (AlphaTensor 2022) | not recorded here | 47 over F₂ reproduced here (C2, C3.8) |
 
 **The question for this lab:** reproduce the known small-format ranks with our own search and verify every scheme found in Lean. Possibly improve a record later, but that is not a claim.
 
@@ -110,7 +110,7 @@ $S/batch.sh 3 3 3 23 0 48 300 4 OUTDIR                   # seed survey (run deta
 ```
 
 - **Search.** `flipgraph.py` works over F₂ with bitmask factors. It uses [KM] flips and reductions with Alg. 1/Alg. 2, and `--plus-after L` turns on [AIH] plus transitions. A tensor invariant (the Brent equations mod 2) is checked every `--check-every` flips, at each new level and at the end. An independent list-based checker then re-checks the final scheme.
-- **Native engine.** `engine/` holds `fg`, a C flip-graph search (about 15M flips/s, same JSON output); see `engine/README.md`.
+- **Native engine.** `engine/` holds `fg`, a C flip-graph search (about 13–18M flips/s, same JSON output); see `engine/README.md`. It found the ⟨4,4,4⟩ rank-47 F₂ scheme. A second, independent C engine (branch `engine-codex`) was benchmarked against it and not merged; see `NOTES.md`.
 - **Lifting.** `lift.py` does Hensel lifting ([KM] Sec. 5) restricted to the support, to mod 2^32, followed by symmetric-residue or rational reconstruction. If that does not give an exact scheme, it falls back to a ±1 sign search over the solution space of the Z₄ step. Failure is reported (exit 2, with a `*.failed.json` receipt).
 - **Export.** `to_lean.py` writes the format below, re-checks the scheme in Python first, and adds the import to `SchneewolfMath.lean`.
 
@@ -121,5 +121,5 @@ $S/batch.sh 3 3 3 23 0 48 300 4 OUTDIR                   # seed survey (run deta
 | ID | Statement | Status | Artifact |
 |----|-----------|--------|----------|
 | C1 | Strassen's 7-multiplication scheme computes the 2×2 integer matrix product for all inputs | `lean-verified` (`SchneewolfMath.MatMul.strassen_correct`) | `claims/c1-strassen-correct.md` |
-| C2 | The flip-graph search reproduces the known ranks ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29 (⟨4,4,4⟩ ≤ 47 over F₂ not attempted) | `tested` for those six ranks | `claims/c2-flip-graph-search.md` |
-| C3.1–C3.7 | The found schemes are correct: ⟨2,2,2⟩ r7, ⟨2,2,3⟩ r11, ⟨2,3,3⟩ r15, ⟨3,3,3⟩ r23, ⟨2,3,4⟩ r20 and ⟨3,3,4⟩ r29 over Int, plus ⟨3,3,3⟩ r23 over F₂ (`SchneewolfMath.MatMulSchemes.scheme_*_correct`) | `lean-verified` | `claims/c3-found-schemes-lean-verified.md` |
+| C2 | The flip-graph search reproduces the known ranks ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29, and ⟨4,4,4⟩ = 47 over F₂ (does not lift to Z) | `tested` for those seven ranks | `claims/c2-flip-graph-search.md` |
+| C3.1–C3.8 | The found schemes are correct: ⟨2,2,2⟩ r7, ⟨2,2,3⟩ r11, ⟨2,3,3⟩ r15, ⟨3,3,3⟩ r23, ⟨2,3,4⟩ r20 and ⟨3,3,4⟩ r29 over Int, plus ⟨3,3,3⟩ r23 and ⟨4,4,4⟩ r47 over F₂ only (`SchneewolfMath.MatMulSchemes.scheme_*_correct`) | `lean-verified` | `claims/c3-found-schemes-lean-verified.md` |
