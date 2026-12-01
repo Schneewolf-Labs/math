@@ -20,6 +20,7 @@ What that means for you as a reader:
 | [cubic-prime-factors](problems/cubic-prime-factors/README.md) | Does n³ + n + 1 always have at most two distinct prime factors? No: n = 13 gives 2211 = 3 · 11 · 67. | C1 ω(f(n)) ≤ 2: `refuted` · C2 local divisibility by 2, 3, 5, 7, 9: `informal` · C3 ω(f(n)) is unbounded: `informal` · C4 root counts of x³+x+1 mod p: `tested` · C5 infinitely many n with f(n) prime / ω ≤ 2: `conjectured` |
 | [goldbach-odd-composite](problems/goldbach-odd-composite/README.md) | Goldbach's "other conjecture": every odd composite is p + 2k². False; 5777 and 5993 are the only counterexamples ≤ 10⁶. | *No `claims/` directory; status taken from its README/NOTES.* Computationally `refuted`. The 5777 counterexample is `lean-verified` in `SchneewolfMath/GoldbachOther.lean`. 5993 is not formalized. |
 | [hasse-stepanov](problems/hasse-stepanov/README.md) | Hasse's bound \|a_p\| ≤ 2√p for elliptic curves over F_p, and a toy run of Stepanov's polynomial method (computational phase only). | C1 Hasse bound for 5 ≤ p ≤ 1999: `tested` · C2 Stepanov auxiliary polynomial gives #{f^c = ±1} ≤ p/2 + C√p (81 systems): `tested` · C3 first Lean target, the Stepanov counting lemma (needs Mathlib): `conjectured` |
+| [matmul-small-rank](problems/matmul-small-rank/README.md) | Fewest multiplications (tensor rank) for small matrix-multiplication formats; Lean verifier for bilinear schemes via the Brent equations. | C1 Strassen's ⟨2,2,2⟩ rank-7 scheme is correct over Int: `lean-verified` · C2 a flip-graph search reproduces known small ranks: `conjectured` |
 
 `problems/TEMPLATE/` is the starter layout for new problems.
 
@@ -33,6 +34,7 @@ All of these are in `SchneewolfMath/`, imported by `SchneewolfMath.lean`, and pa
 | `SchneewolfMath.SumOdds` | `SchneewolfMath.sumOdds_eq_sq` | The sum of the first n odd numbers is n² |
 | `SchneewolfMath.Sqrt2` | `sqrt2_irrational` (root namespace) | `a * a = 2 * (b * b) → a = 0 ∧ b = 0` over `Nat` |
 | `SchneewolfMath.GoldbachOther` | `SchneewolfMath.goldbach_other_counterexample_5777`, `SchneewolfMath.goldbach_other_conjecture_false` | 5777 is an odd composite that is not p + 2k², so the conjecture is false (kernel `decide`, no `native_decide`) |
+| `SchneewolfMath.MatMul` | `SchneewolfMath.MatMul.checkBrent_sound`, `SchneewolfMath.MatMul.strassen_correct` | A kernel-decidable Brent-equation checker is sound: `checkBrent s = true → runScheme s A B = matMul A B` for all integer A, B; hence Strassen's 7-multiplication scheme is correct (plus a mod-q variant and a rejected corrupted scheme) |
 
 ## Claim status lifecycle
 
@@ -57,12 +59,14 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
 │   ├── Basic.lean
 │   ├── SumOdds.lean
 │   ├── Sqrt2.lean
-│   └── GoldbachOther.lean
+│   ├── GoldbachOther.lean
+│   └── MatMul.lean
 ├── problems/                   # Open-problem investigations
 │   ├── TEMPLATE/               # Starter layout: README, NOTES, claims/, scripts/
 │   ├── cubic-prime-factors/    # README, NOTES, claims/, scripts/verify.py
 │   ├── goldbach-odd-composite/ # README, NOTES, scripts/verify.py
-│   └── hasse-stepanov/         # README, NOTES, claims/, scripts/, run logs
+│   ├── hasse-stepanov/         # README, NOTES, claims/, scripts/, run logs
+│   └── matmul-small-rank/      # README, NOTES, claims/, scripts/strassen_check.py
 ├── scripts/
 │   └── verify_lean.sh          # Ground-truth gate: lake build + sorry/admit/axiom checks
 └── .github/
@@ -104,6 +108,7 @@ python3 problems/goldbach-odd-composite/scripts/verify.py           # <1 s; opti
 python3 problems/hasse-stepanov/scripts/hasse_check.py              # ~12 s; args [PMAX] [SAMPLES] [EXHAUSTIVE_MAX]
 python3 problems/hasse-stepanov/scripts/stepanov_toy.py --quick     # ~11 s; p = 53, 101, 211
 python3 problems/hasse-stepanov/scripts/stepanov_toy.py             # full run, ~12 min
+python3 problems/matmul-small-rank/scripts/strassen_check.py        # <1 s
 ```
 
 `cubic-prime-factors/scripts/verify.py` will also cross-check against `sympy` if it is installed. That is optional. CI runs every command above except the full Stepanov run.

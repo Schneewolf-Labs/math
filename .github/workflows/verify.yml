@@ -53,3 +53,6 @@ jobs:
 
       - name: hasse-stepanov (Stepanov toy, quick)
         run: python3 problems/hasse-stepanov/scripts/stepanov_toy.py --quick
+
+      - name: matmul-small-rank (Strassen cross-check)
+        run: python3 problems/matmul-small-rank/scripts/strassen_check.py
