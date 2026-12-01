@@ -2,7 +2,7 @@
 
 - **Status:** `refuted` (computational, hand-checkable). Smallest counterexample: **n = 13, f(13) = 2211 = 3 · 11 · 67**.
 - **Lean module:** not started (no Lean files yet).
-- **Origin / References:** question from Nick, 2026-11-30.
+- **Origin / References:** posed 2026-11-30.
 
 ## Informal Statement
 
