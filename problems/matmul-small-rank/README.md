@@ -1,7 +1,10 @@
 # Problem: Matrix multiplication with few multiplications (tensor rank of small formats)
 
-- **Status:** C1 `lean-verified` (Strassen's scheme is correct over Int). C2 `conjectured` (next phase: flip-graph search).
-- **Lean module:** `SchneewolfMath/MatMul.lean` (namespace `SchneewolfMath.MatMul`)
+- **Status:**
+  - C1 `lean-verified`: Strassen's scheme is correct over Int.
+  - C2 `tested`: the flip-graph search reproduces ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20 and ⟨3,3,4⟩ = 29. These are known ranks, not new records.
+  - C3 `lean-verified`: seven found schemes are kernel-checked. Six are over Int and one is over F₂ only.
+- **Lean module:** `SchneewolfMath/MatMul.lean` (namespace `SchneewolfMath.MatMul`); generated schemes in `SchneewolfMath/MatMulSchemes/` (namespace `SchneewolfMath.MatMulSchemes`)
 - **Origin / References:**
   - V. Strassen, "Gaussian elimination is not optimal", *Numer. Math.* 13 (1969), 354–356. ⟨2,2,2⟩ ≤ 7.
   - S. Winograd, "On multiplication of 2×2 matrices", *Linear Algebra Appl.* 4 (1971), 381–388; J. E. Hopcroft, L. R. Kerr, "On minimizing the number of multiplications necessary for matrix multiplication", *SIAM J. Appl. Math.* 20 (1971), 30–36. Together these show 7 is optimal for ⟨2,2,2⟩.
@@ -10,6 +13,8 @@
   - A. Fawzi et al. (DeepMind), "Discovering faster matrix multiplication algorithms with reinforcement learning", *Nature* 610 (2022), 47–53 (AlphaTensor). ⟨4,4,4⟩ ≤ 47 over F₂.
   - Google DeepMind, AlphaEvolve (May 2025). ⟨4,4,4⟩ ≤ 48 over ℂ (complex coefficients). J.-G. Dumas, C. Pernet, A. Sedoglavic, arXiv:2506.13242 (2025), give a 48-multiplication scheme with rational coefficients (needs 1/2).
   - Catalogue of known schemes: <https://fmm.univ-lille.fr/> (4×4×4 page: <https://fmm.univ-lille.fr/4x4x4.html>).
+  - M. Kauers, J. Moosbauer, "Flip graphs for matrix multiplication", arXiv:2212.01175 (2022) [KM]. Flips (Def. 4), reductions (Def. 2, Prop. 3), random walk (Alg. 1), pool search (Alg. 2) and Hensel lifting (Sec. 5). Read on 2026-12-01.
+  - Y. Arai, Y. Ichikawa, K. Hukushima, "Adaptive flip graph algorithm for matrix multiplication", arXiv:2312.16960 (2024) [AIH]. Source of the plus transition (Def. 4.1, Alg. 3). Read on 2026-12-01.
 
   I checked the AlphaEvolve, Dumas–Pernet–Sedoglavic and Bläser facts with a web search on 2026-12-01. The other bibliographic details are recalled and were not re-checked against the papers. Several 2026 arXiv preprints claim higher lower bounds for ⟨3,3,3⟩ in restricted settings (over F₂, or with integer coefficients), e.g. arXiv:2603.07280, 2609.18722, 2610.01639. I have **not** read or checked them.
 
@@ -92,6 +97,22 @@ The ready-made instance is `SchneewolfMath.MatMul.strassen` in `SchneewolfMath/M
 python3 problems/matmul-small-rank/scripts/strassen_check.py # <1 s, stdlib only
 ```
 
+Flip-graph search (Python 3 stdlib only; see `NOTES.md` for parameters and success rates):
+
+```bash
+S=problems/matmul-small-rank/scripts
+python3 $S/flipgraph.py --selftest                       # CI, <1 s: <2,2,2> 8 -> 7, invariant checks
+python3 $S/flipgraph.py --format 3 3 3 --target 23 --seed 3 --max-steps 10000000 --out x.json
+python3 $S/lift.py x.json --out x_int.json               # F2 -> Z, same support (exit 2 if it fails)
+python3 $S/to_lean.py x_int.json                         # -> SchneewolfMath/MatMulSchemes/<Module>.lean
+$S/reproduce.sh                                          # regenerate all committed runs + Lean files (~18 s)
+$S/batch.sh 3 3 3 23 0 48 300 4 OUTDIR                   # seed survey (run detached)
+```
+
+- **Search.** `flipgraph.py` works over F₂ with bitmask factors. It uses [KM] flips and reductions with Alg. 1/Alg. 2, and `--plus-after L` turns on [AIH] plus transitions. A tensor invariant (the Brent equations mod 2) is checked every `--check-every` flips, at each new level and at the end. An independent list-based checker then re-checks the final scheme.
+- **Lifting.** `lift.py` does Hensel lifting ([KM] Sec. 5) restricted to the support, to mod 2^32, followed by symmetric-residue or rational reconstruction. If that does not give an exact scheme, it falls back to a ±1 sign search over the solution space of the Z₄ step. Failure is reported (exit 2, with a `*.failed.json` receipt).
+- **Export.** `to_lean.py` writes the format below, re-checks the scheme in Python first, and adds the import to `SchneewolfMath.lean`.
+
 `strassen_check.py` prints Strassen's scheme in the same U/V/W layout. It then checks the 64 Brent equations with the same index convention as Lean, runs 2000 random integer products (seed 20261201), and checks that the corrupted scheme fails over Z but passes mod 2. It exits nonzero on failure.
 
 ## Claim family summary
@@ -99,4 +120,5 @@ python3 problems/matmul-small-rank/scripts/strassen_check.py # <1 s, stdlib only
 | ID | Statement | Status | Artifact |
 |----|-----------|--------|----------|
 | C1 | Strassen's 7-multiplication scheme computes the 2×2 integer matrix product for all inputs | `lean-verified` (`SchneewolfMath.MatMul.strassen_correct`) | `claims/c1-strassen-correct.md` |
-| C2 | A flip-graph search will reproduce the known ranks for small formats (⟨2,2,2⟩ = 7, ⟨3,3,3⟩ ≤ 23, ⟨4,4,4⟩ ≤ 47 over F₂), each scheme Lean-verified via `checkBrent` | `conjectured` (next phase, not started) | `claims/c2-flip-graph-search.md` |
+| C2 | The flip-graph search reproduces the known ranks ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29 (⟨4,4,4⟩ ≤ 47 over F₂ not attempted) | `tested` for those six ranks | `claims/c2-flip-graph-search.md` |
+| C3.1–C3.7 | The found schemes are correct: ⟨2,2,2⟩ r7, ⟨2,2,3⟩ r11, ⟨2,3,3⟩ r15, ⟨3,3,3⟩ r23, ⟨2,3,4⟩ r20 and ⟨3,3,4⟩ r29 over Int, plus ⟨3,3,3⟩ r23 over F₂ (`SchneewolfMath.MatMulSchemes.scheme_*_correct`) | `lean-verified` | `claims/c3-found-schemes-lean-verified.md` |

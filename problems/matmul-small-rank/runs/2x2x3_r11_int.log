@@ -1,0 +1,1 @@
+lifted <2,2,3> rank 11 to Z via Hensel lifting to 2^32 + symmetric residue; coefficients [-1, 0, 1]; 0.008s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/2x2x3_r11_int.json

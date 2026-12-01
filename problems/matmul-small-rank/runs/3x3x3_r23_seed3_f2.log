@@ -1,0 +1,6 @@
+restart 0: start rank 27
+  rank 26 at step 740 (0.0s)
+  rank 25 at step 5031 (0.1s)
+  rank 24 at step 36222 (0.4s)
+  rank 23 at step 57728 (0.6s)
+<3,3,3> seed 3: rank 23 (target 23, reached), 57728 flips, 0.581s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/3x3x3_r23_seed3_f2.json

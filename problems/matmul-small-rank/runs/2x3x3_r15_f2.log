@@ -1,0 +1,5 @@
+restart 0: start rank 18
+  rank 17 at step 1326 (0.0s)
+  rank 16 at step 3892 (0.0s)
+  rank 15 at step 64990 (0.7s)
+<2,3,3> seed 1: rank 15 (target 15, reached), 64990 flips, 0.702s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/2x3x3_r15_f2.json

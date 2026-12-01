@@ -3,3 +3,10 @@ import SchneewolfMath.SumOdds
 import SchneewolfMath.Sqrt2
 import SchneewolfMath.GoldbachOther
 import SchneewolfMath.MatMul
+import SchneewolfMath.MatMulSchemes.Scheme2x2x2R7Int
+import SchneewolfMath.MatMulSchemes.Scheme2x2x3R11Int
+import SchneewolfMath.MatMulSchemes.Scheme2x3x3R15Int
+import SchneewolfMath.MatMulSchemes.Scheme3x3x3R23F2
+import SchneewolfMath.MatMulSchemes.Scheme3x3x3R23Int
+import SchneewolfMath.MatMulSchemes.Scheme2x3x4R20Int
+import SchneewolfMath.MatMulSchemes.Scheme3x3x4R29Int

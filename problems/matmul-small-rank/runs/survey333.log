@@ -1,0 +1,52 @@
+start 2026-12-01T09:55:42-05:00 commit 14f9408 args: 3 3 3 23 0 48 300 4 runs/survey333
+seed 1: <3,3,3> seed 1: rank 23 (target 23, reached), 102821 flips, 1.192s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 2: <3,3,3> seed 2: rank 23 (target 23, reached), 27002 flips, 0.301s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 3: <3,3,3> seed 3: rank 23 (target 23, reached), 57728 flips, 0.642s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 4: <3,3,3> seed 4: rank 23 (target 23, reached), 202456 flips, 2.097s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 5: <3,3,3> seed 5: rank 23 (target 23, reached), 90441 flips, 1.053s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 6: <3,3,3> seed 6: rank 23 (target 23, reached), 121012 flips, 1.408s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 7: <3,3,3> seed 7: rank 23 (target 23, reached), 48190 flips, 0.526s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 8: <3,3,3> seed 8: rank 23 (target 23, reached), 18489 flips, 0.195s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 9: <3,3,3> seed 9: rank 23 (target 23, reached), 34593 flips, 0.368s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 10: <3,3,3> seed 10: rank 23 (target 23, reached), 13706 flips, 0.147s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 11: <3,3,3> seed 11: rank 23 (target 23, reached), 25393 flips, 0.255s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 12: <3,3,3> seed 12: rank 23 (target 23, reached), 41603 flips, 0.464s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 13: <3,3,3> seed 13: rank 23 (target 23, reached), 50014 flips, 0.526s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 14: <3,3,3> seed 14: rank 23 (target 23, reached), 16983 flips, 0.181s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 15: <3,3,3> seed 15: rank 23 (target 23, reached), 198518 flips, 2.085s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 16: <3,3,3> seed 16: rank 23 (target 23, reached), 50073 flips, 0.538s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 17: <3,3,3> seed 17: rank 23 (target 23, reached), 36716 flips, 0.403s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 18: <3,3,3> seed 18: rank 23 (target 23, reached), 83102 flips, 0.835s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 19: <3,3,3> seed 19: rank 23 (target 23, reached), 21420 flips, 0.227s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 20: <3,3,3> seed 20: rank 23 (target 23, reached), 242985 flips, 2.575s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 21: <3,3,3> seed 21: rank 23 (target 23, reached), 43796 flips, 0.448s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 22: <3,3,3> seed 22: rank 23 (target 23, reached), 36782 flips, 0.425s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 23: <3,3,3> seed 23: rank 23 (target 23, reached), 23531 flips, 0.243s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 24: <3,3,3> seed 24: rank 23 (target 23, reached), 37195 flips, 0.43s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 25: <3,3,3> seed 25: rank 24 (target 23, NOT reached), 29015651 flips, 300.219s | not attempted
+seed 26: <3,3,3> seed 26: rank 23 (target 23, reached), 54887 flips, 0.57s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 27: <3,3,3> seed 27: rank 23 (target 23, reached), 58703 flips, 0.629s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 28: <3,3,3> seed 28: rank 23 (target 23, reached), 169578 flips, 1.827s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 29: <3,3,3> seed 29: rank 23 (target 23, reached), 17724 flips, 0.182s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 30: <3,3,3> seed 30: rank 23 (target 23, reached), 77518 flips, 0.853s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 31: <3,3,3> seed 31: rank 23 (target 23, reached), 29716 flips, 0.317s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 32: <3,3,3> seed 32: rank 23 (target 23, reached), 11298 flips, 0.119s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 33: <3,3,3> seed 33: rank 23 (target 23, reached), 80038 flips, 0.834s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 34: <3,3,3> seed 34: rank 23 (target 23, reached), 10118 flips, 0.106s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 35: <3,3,3> seed 35: rank 23 (target 23, reached), 112092 flips, 1.175s | lifted <3,3,3> rank 23 to Z via Hensel l
+seed 36: <3,3,3> seed 36: rank 23 (target 23, reached), 60659 flips, 0.684s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 37: <3,3,3> seed 37: rank 24 (target 23, NOT reached), 31010545 flips, 304.971s | not attempted
+seed 38: <3,3,3> seed 38: rank 23 (target 23, reached), 170631 flips, 2.218s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 39: <3,3,3> seed 39: rank 23 (target 23, reached), 279234 flips, 3.244s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 40: <3,3,3> seed 40: rank 23 (target 23, reached), 170070 flips, 2.096s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 41: <3,3,3> seed 41: rank 23 (target 23, reached), 93246 flips, 0.984s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 42: <3,3,3> seed 42: rank 23 (target 23, reached), 38397 flips, 0.422s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 43: <3,3,3> seed 43: rank 23 (target 23, reached), 54188 flips, 0.577s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 44: <3,3,3> seed 44: rank 23 (target 23, reached), 20772 flips, 0.219s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 45: <3,3,3> seed 45: rank 23 (target 23, reached), 44137 flips, 0.48s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 46: <3,3,3> seed 46: rank 23 (target 23, reached), 109875 flips, 1.137s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 47: <3,3,3> seed 47: rank 23 (target 23, reached), 62726 flips, 0.647s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+seed 48: <3,3,3> seed 48: rank 23 (target 23, reached), 23453 flips, 0.241s | LIFT FAILED: {'tool': 'lift.py 1.0', 'in
+reached=46/48 lifted=10
+end 2026-12-01T10:00:55-05:00 wall_seconds=313
+rc=123

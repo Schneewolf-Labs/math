@@ -1,0 +1,1 @@
+LIFT FAILED: {'tool': 'lift.py 1.0', 'input': '3x3x3_r23_f2.json', 'seed': 0, 'support_size': 246, 'hensel': 'no lift with this support beyond Z/2^1', 'hensel_any_support_Z4': 'exists', 'sign_gauge_fixed': 46, 'sign_search': 'mod-4 sign system inconsistent: no +-1 lift', 'seconds': 0.037, 'success': False}

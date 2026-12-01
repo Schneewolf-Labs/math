@@ -1,0 +1,6 @@
+restart 0: start rank 24
+  rank 23 at step 23070 (0.2s)
+  rank 22 at step 29235 (0.3s)
+  rank 21 at step 51296 (0.5s)
+  rank 20 at step 770662 (7.1s)
+<2,3,4> seed 1: rank 20 (target 20, reached), 770662 flips, 7.131s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/2x3x4_r20_f2.json

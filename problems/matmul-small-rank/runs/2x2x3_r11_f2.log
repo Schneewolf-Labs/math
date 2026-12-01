@@ -1,0 +1,3 @@
+restart 0: start rank 12
+  rank 11 at step 3010 (0.0s)
+<2,2,3> seed 1: rank 11 (target 11, reached), 3010 flips, 0.03s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/2x2x3_r11_f2.json

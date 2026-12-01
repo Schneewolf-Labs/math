@@ -1,0 +1,6 @@
+# Per-seed survey dumps are not committed; the summary logs are
+# (survey333.log, batch334/batch.log). Regenerate with scripts/batch.sh /
+# scripts/run_334_batch.sh.
+survey333/
+batch334/*
+!batch334/batch.log

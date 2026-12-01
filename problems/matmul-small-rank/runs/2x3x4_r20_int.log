@@ -1,0 +1,1 @@
+lifted <2,3,4> rank 20 to Z via Hensel lifting to 2^32 + symmetric residue; coefficients [-1, 0, 1]; 0.032s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/2x3x4_r20_int.json

@@ -1,0 +1,9 @@
+restart 0: start rank 36
+  rank 35 at step 2695 (0.0s)
+  rank 34 at step 24660 (0.3s)
+  rank 33 at step 27221 (0.3s)
+  rank 32 at step 30517 (0.3s)
+  rank 31 at step 44899 (0.5s)
+  rank 30 at step 498796 (5.4s)
+  rank 29 at step 699427 (7.6s)
+<3,3,4> seed 27: rank 29 (target 29, reached), 699427 flips, 7.609s -> /home/nbeerbower/Projects/math/problems/matmul-small-rank/scripts/../runs/3x3x4_r29_f2.json
