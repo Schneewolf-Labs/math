@@ -1,0 +1,49 @@
+make: Entering directory '/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine'
+./fg --selftest
+[1] standard <2,2,2> accepted; all 96 single-bit corruptions rejected
+[2] <3,3,3>: 1000000 flips, 1974 reductions, 2000 plus; full invariant and buckets every 10000 flips: OK
+[3] <2,2,2>: rank 7 after 106 flips; full Brent invariant: OK
+[4] rectangular formats, singleton and 64-bit boundary: OK
+[5] --init reader: valid rank-7 JSON accepted; corrupted init rejected: OK
+[6] 4 restarts, 0 path resets; global rank 7 retained after 1000 flips: OK
+selftest PASSED in 0.091s
+python3 test_cli.py
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/repeat_a.json: 3x3x3 rank 23 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/repeat_b.json: 3x3x3 rank 23 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_223.json: 2x2x3 rank 11 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_233.json: 2x3x3 rank 16 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_234.json: 2x3x4 rank 23 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_334.json: 3x3x4 rank 34 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_444.json: 4x4x4 rank 64 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_188.json: 1x8x8 rank 64 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_1164.json: 1x1x64 rank 64 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/rect_922.json: 9x2x2 rank 36 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/no_plus.json: 3x3x3 rank 25 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/frequent_plus.json: 3x3x4 rank 36 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/strassen.json: 2x2x2 rank 7 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/zero_limits.json: 3x3x3 rank 27 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/tiny_time.json: 3x3x3 rank 27 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/already_reached.json: 3x3x3 rank 27 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/singleton.json: 1x1x1 rank 1 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/max_seed.json: 2x2x2 rank 8 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/defaults.json: 2x2x2 rank 8 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/restart.json: 1x2x1 rank 2 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/init.json: 2x2x2 rank 7 reached=true failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/isolated.json: 2x2x2 rank 7 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/restart_init.json: 2x2x2 rank 7 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/dead_end_no_plus.json: 2x2x2 rank 7 reached=false failures=0
+/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/scratch/tmpp61gqhfe/escaped_keys.json: 2x2x2 rank 7 reached=true failures=0
+CLI/oracle tests PASSED (determinism, limits, rectangular/bit-63 formats, init, restarts, dead ends)
+python3 test_combine.py
+./tmp/tmpk9ap1d6t/out.json: 2x5x5 rank 50; Brent failures=0
+RESULT format=2x5x5 rank=50 target=50 reached=1 flips=0 seconds=0.000006930
+/tmp/tmpk9ap1d6t/out.json: 4x4x4 rank 49; Brent failures=0
+....
+----------------------------------------------------------------------
+Ran 5 tests in 0.128s
+
+OK
+/tmp/tmpk9ap1d6t/out.json: 2x5x5 rank 50 reached=? failures=0
+/tmp/tmpk9ap1d6t/resumed.json: 2x5x5 rank 50 reached=true failures=0
+/tmp/tmpk9ap1d6t/out.json: 4x4x4 rank 49 reached=? failures=0
+make: Leaving directory '/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine'

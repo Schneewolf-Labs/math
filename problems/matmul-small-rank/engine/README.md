@@ -77,7 +77,8 @@ immobile case is a rank-one initial scheme; it returns with `meta.dead_end=true`
 if asked for a smaller rank. Ordinary isolated schemes no longer terminate the
 search prematurely.
 
-The native representation accepts positive dimensions with n·m, m·p, n·p ≤ 64
+Targets are integers in 0..512 (the Codex bound); seeds and flip intervals are
+unsigned 64-bit integers. The native representation accepts positive dimensions with n·m, m·p, n·p ≤ 64
 (including rectangular dimensions above 8). The Codex fixed storage is retained:
 init rank ≤ 512 and live rank ≤ 513. `--plus-max` is also bounded by this live
 capacity. Inputs must be under 8 MiB with JSON nesting at most 64; matrices must
@@ -185,6 +186,30 @@ truncate a time-limited trial. Each trial saves its JSON, RESULT log and
 binary hash, counters, wall time and certificate hashes. The target ends a
 successful run early. This shared host has no CPU affinity reservations.
 
-Results will be added after the committed build has been measured. Historical
+Measured on 2026-12-01 on an AMD Ryzen 9 7900 (12 cores / 24 threads),
+GCC 11.4.0, with `-std=c11 -O3 -march=native -Wall -Wextra
+-Wno-unused-parameter`. The measured implementation commit is `c9e4b77`; no
+engine source or binary changes were made during the trials. Results and
+validation receipts are committed under `measurements/hybrid/`. Historical
 Claude/Codex results supplied with the task describe different implementations
 and are not measurements of this hybrid.
+
+| Format → target | Seed | Restart after | Rank | Seconds | Flips | Restarts | Brent failures |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2×5×5 → 40 | 1 | 0 | 40 | 14.362 | 137229506 | 0 | 0 |
+| 2×5×5 → 40 | 2 | 0 | 44 | 60.000 | 551549686 | 0 | 0 |
+| 2×5×5 → 40 | 3 | 0 | 40 | 5.403 | 53467285 | 0 | 0 |
+| 4×4×4 → 47 | 1 | 20000000 | 49 | 120.000 | 1492351170 | 54 | 0 |
+| 4×4×4 → 47 | 2 | 20000000 | 49 | 120.000 | 1454540377 | 52 | 0 |
+| 4×4×4 → 47 | 3 | 20000000 | 49 | 120.000 | 1462336632 | 53 | 0 |
+| 4×4×4 → 47 | 4 | 20000000 | 49 | 120.000 | 1478237271 | 48 | 0 |
+
+Outcome: **2/3** reached rank 40 on <2,5,5>; **0/4** reached rank 47 on
+<4,4,4>. All seven certificates passed `check_output.py` with **0 failures**.
+The seed-2 <2,5,5> miss used its full 60 seconds; this is a shorter budget than
+the supplied 120-second Codex comparison. Restarts ran 48–54 times in the
+<4,4,4> trials, but these samples provide no evidence that the hybrid reproduces
+Claude's rank-47 success rate. No performance claim is inferred from these
+small samples. [summary.json](measurements/hybrid/summary.json) holds the exact
+receipts; [tests.log](measurements/hybrid/tests.log) and
+[lean.log](measurements/hybrid/lean.log) record the verification gates.

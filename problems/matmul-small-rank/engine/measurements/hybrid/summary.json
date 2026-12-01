@@ -1,0 +1,1040 @@
+{
+  "engine_commit": "c9e4b7767ef094db8364aa68f6e3ec15d5e2d843",
+  "binary_sha256": "7de7449ac33b1445f07d07901cba31730d0cc09914874667b8a5f1aed7bc4570",
+  "workers": 4,
+  "platform": "Linux-7.2.10-sabre+-x86_64-with-glibc2.35",
+  "runs": [
+    {
+      "name": "2x5x5_s1",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "2",
+        "5",
+        "5",
+        "--target",
+        "40",
+        "--seed",
+        "1",
+        "--time-limit",
+        "60",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "0",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/2x5x5_s1.json",
+        "--quiet"
+      ],
+      "format": [
+        2,
+        5,
+        5
+      ],
+      "target": 40,
+      "seed": 1,
+      "time_limit": 60,
+      "restart_after": 0,
+      "rank": 40,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 1,
+        "target": 40,
+        "reached": true,
+        "success": true,
+        "reached_rank": 40,
+        "flips": 137229506,
+        "steps_total": 137229506,
+        "seconds": 14.36249336,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 60.0,
+        "reductions": 9817,
+        "plus": 9963,
+        "zero_drops": 51,
+        "invariant_checks": 13735,
+        "path_resets": 134,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 0,
+        "restarts": 0,
+        "plus_max": 1,
+        "isolated_escapes": 0,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 49,
+            "flips": 15019749,
+            "seconds": 1.545022891
+          },
+          {
+            "rank": 48,
+            "flips": 30020522,
+            "seconds": 3.161085468
+          },
+          {
+            "rank": 47,
+            "flips": 76020564,
+            "seconds": 8.310638388
+          },
+          {
+            "rank": 46,
+            "flips": 80505035,
+            "seconds": 8.818353614
+          },
+          {
+            "rank": 45,
+            "flips": 112824393,
+            "seconds": 12.366105586
+          },
+          {
+            "rank": 44,
+            "flips": 112965903,
+            "seconds": 12.380810958
+          },
+          {
+            "rank": 43,
+            "flips": 115000361,
+            "seconds": 12.590370082
+          },
+          {
+            "rank": 42,
+            "flips": 118309531,
+            "seconds": 12.911243546
+          },
+          {
+            "rank": 41,
+            "flips": 122254648,
+            "seconds": 13.261117934
+          },
+          {
+            "rank": 40,
+            "flips": 137229506,
+            "seconds": 14.362491241
+          }
+        ],
+        "argv": [
+          "--format",
+          "2",
+          "5",
+          "5",
+          "--target",
+          "40",
+          "--seed",
+          "1",
+          "--time-limit",
+          "60",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "0",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/2x5x5_s1.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 14.365872005932033,
+      "sha256": "75b26478d4dd1ab96e49d79b65b7e0cd6aba8cb0f3bd6b20f6f4aebc8bd8ac0b",
+      "brent_failures": 0
+    },
+    {
+      "name": "2x5x5_s2",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "2",
+        "5",
+        "5",
+        "--target",
+        "40",
+        "--seed",
+        "2",
+        "--time-limit",
+        "60",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "0",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/2x5x5_s2.json",
+        "--quiet"
+      ],
+      "format": [
+        2,
+        5,
+        5
+      ],
+      "target": 40,
+      "seed": 2,
+      "time_limit": 60,
+      "restart_after": 0,
+      "rank": 44,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 2,
+        "target": 40,
+        "reached": false,
+        "success": false,
+        "reached_rank": 44,
+        "flips": 551549686,
+        "steps_total": 551549686,
+        "seconds": 60.000003924,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 60.0,
+        "reductions": 77401,
+        "plus": 78062,
+        "zero_drops": 450,
+        "invariant_checks": 55163,
+        "path_resets": 550,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 0,
+        "restarts": 0,
+        "plus_max": 1,
+        "isolated_escapes": 0,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 49,
+            "flips": 8003870,
+            "seconds": 0.836616693
+          },
+          {
+            "rank": 48,
+            "flips": 9015809,
+            "seconds": 0.94153146
+          },
+          {
+            "rank": 47,
+            "flips": 10433569,
+            "seconds": 1.098483723
+          },
+          {
+            "rank": 46,
+            "flips": 10483302,
+            "seconds": 1.104012772
+          },
+          {
+            "rank": 45,
+            "flips": 14967632,
+            "seconds": 1.617580296
+          },
+          {
+            "rank": 44,
+            "flips": 34353279,
+            "seconds": 3.825027862
+          }
+        ],
+        "argv": [
+          "--format",
+          "2",
+          "5",
+          "5",
+          "--target",
+          "40",
+          "--seed",
+          "2",
+          "--time-limit",
+          "60",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "0",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/2x5x5_s2.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 60.00379207730293,
+      "sha256": "4fe62dca4a7ccf4b0d45fe5a0b41131bbcf6483be758e9355998ef3f106b6836",
+      "brent_failures": 0
+    },
+    {
+      "name": "2x5x5_s3",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "2",
+        "5",
+        "5",
+        "--target",
+        "40",
+        "--seed",
+        "3",
+        "--time-limit",
+        "60",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "0",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/2x5x5_s3.json",
+        "--quiet"
+      ],
+      "format": [
+        2,
+        5,
+        5
+      ],
+      "target": 40,
+      "seed": 3,
+      "time_limit": 60,
+      "restart_after": 0,
+      "rank": 40,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 3,
+        "target": 40,
+        "reached": true,
+        "success": true,
+        "reached_rank": 40,
+        "flips": 53467285,
+        "steps_total": 53467285,
+        "seconds": 5.402626371,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 60.0,
+        "reductions": 4805,
+        "plus": 4852,
+        "zero_drops": 20,
+        "invariant_checks": 5359,
+        "path_resets": 49,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 0,
+        "restarts": 0,
+        "plus_max": 1,
+        "isolated_escapes": 0,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 49,
+            "flips": 5000934,
+            "seconds": 0.515481691
+          },
+          {
+            "rank": 48,
+            "flips": 12006364,
+            "seconds": 1.240831343
+          },
+          {
+            "rank": 47,
+            "flips": 17444087,
+            "seconds": 1.840565342
+          },
+          {
+            "rank": 46,
+            "flips": 17679317,
+            "seconds": 1.867571093
+          },
+          {
+            "rank": 45,
+            "flips": 21644413,
+            "seconds": 2.314964985
+          },
+          {
+            "rank": 44,
+            "flips": 21777082,
+            "seconds": 2.32917951
+          },
+          {
+            "rank": 43,
+            "flips": 22606094,
+            "seconds": 2.414593792
+          },
+          {
+            "rank": 42,
+            "flips": 41351277,
+            "seconds": 4.318402115
+          },
+          {
+            "rank": 41,
+            "flips": 42585895,
+            "seconds": 4.432696682
+          },
+          {
+            "rank": 40,
+            "flips": 53467285,
+            "seconds": 5.402624321
+          }
+        ],
+        "argv": [
+          "--format",
+          "2",
+          "5",
+          "5",
+          "--target",
+          "40",
+          "--seed",
+          "3",
+          "--time-limit",
+          "60",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "0",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/2x5x5_s3.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 5.406231664121151,
+      "sha256": "2e74947097fa2f4f09fb69a38dc48621a9cf2c4758eae73ae9ac32ac1d268531",
+      "brent_failures": 0
+    },
+    {
+      "name": "4x4x4_s1",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "4",
+        "4",
+        "4",
+        "--target",
+        "47",
+        "--seed",
+        "1",
+        "--time-limit",
+        "120",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "20000000",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s1.json",
+        "--quiet"
+      ],
+      "format": [
+        4,
+        4,
+        4
+      ],
+      "target": 47,
+      "seed": 1,
+      "time_limit": 120,
+      "restart_after": 20000000,
+      "rank": 49,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 1,
+        "target": 47,
+        "reached": false,
+        "success": false,
+        "reached_rank": 49,
+        "flips": 1492351170,
+        "steps_total": 1492351170,
+        "seconds": 120.000003802,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 120.0,
+        "reductions": 3964887,
+        "plus": 3964990,
+        "zero_drops": 270,
+        "invariant_checks": 149961,
+        "path_resets": 1374,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 20000000,
+        "restarts": 54,
+        "plus_max": 1,
+        "isolated_escapes": 3765318,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 63,
+            "flips": 17166,
+            "seconds": 0.002251254
+          },
+          {
+            "rank": 62,
+            "flips": 97425,
+            "seconds": 0.012120661
+          },
+          {
+            "rank": 61,
+            "flips": 158959,
+            "seconds": 0.019155829
+          },
+          {
+            "rank": 60,
+            "flips": 269144,
+            "seconds": 0.031043202
+          },
+          {
+            "rank": 59,
+            "flips": 281299,
+            "seconds": 0.032338102
+          },
+          {
+            "rank": 58,
+            "flips": 610182,
+            "seconds": 0.066264902
+          },
+          {
+            "rank": 57,
+            "flips": 645814,
+            "seconds": 0.070064235
+          },
+          {
+            "rank": 56,
+            "flips": 957478,
+            "seconds": 0.102728114
+          },
+          {
+            "rank": 55,
+            "flips": 980195,
+            "seconds": 0.104820868
+          },
+          {
+            "rank": 54,
+            "flips": 2117469,
+            "seconds": 0.209593286
+          },
+          {
+            "rank": 53,
+            "flips": 3168030,
+            "seconds": 0.300141349
+          },
+          {
+            "rank": 52,
+            "flips": 16005224,
+            "seconds": 1.348893587
+          },
+          {
+            "rank": 51,
+            "flips": 67324213,
+            "seconds": 5.788012461
+          },
+          {
+            "rank": 50,
+            "flips": 67326236,
+            "seconds": 5.788193949
+          },
+          {
+            "rank": 49,
+            "flips": 67326276,
+            "seconds": 5.788198878
+          }
+        ],
+        "argv": [
+          "--format",
+          "4",
+          "4",
+          "4",
+          "--target",
+          "47",
+          "--seed",
+          "1",
+          "--time-limit",
+          "120",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "20000000",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s1.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 120.00342702586204,
+      "sha256": "33baf8a33e3fc6e48a32513a55bf05382ce69c4273ce08b472412c8f1b66fc0b",
+      "brent_failures": 0
+    },
+    {
+      "name": "4x4x4_s2",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "4",
+        "4",
+        "4",
+        "--target",
+        "47",
+        "--seed",
+        "2",
+        "--time-limit",
+        "120",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "20000000",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s2.json",
+        "--quiet"
+      ],
+      "format": [
+        4,
+        4,
+        4
+      ],
+      "target": 47,
+      "seed": 2,
+      "time_limit": 120,
+      "restart_after": 20000000,
+      "rank": 49,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 2,
+        "target": 47,
+        "reached": false,
+        "success": false,
+        "reached_rank": 49,
+        "flips": 1454540377,
+        "steps_total": 1454540377,
+        "seconds": 120.000003541,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 120.0,
+        "reductions": 9198999,
+        "plus": 9199236,
+        "zero_drops": 221,
+        "invariant_checks": 146189,
+        "path_resets": 1344,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 20000000,
+        "restarts": 52,
+        "plus_max": 1,
+        "isolated_escapes": 9046767,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 63,
+            "flips": 42487,
+            "seconds": 0.005090762
+          },
+          {
+            "rank": 62,
+            "flips": 128618,
+            "seconds": 0.015075599
+          },
+          {
+            "rank": 61,
+            "flips": 247924,
+            "seconds": 0.028650549
+          },
+          {
+            "rank": 60,
+            "flips": 326618,
+            "seconds": 0.037329415
+          },
+          {
+            "rank": 59,
+            "flips": 341481,
+            "seconds": 0.038934183
+          },
+          {
+            "rank": 58,
+            "flips": 350441,
+            "seconds": 0.039869506
+          },
+          {
+            "rank": 57,
+            "flips": 391379,
+            "seconds": 0.043961976
+          },
+          {
+            "rank": 56,
+            "flips": 401664,
+            "seconds": 0.044931389
+          },
+          {
+            "rank": 55,
+            "flips": 1537761,
+            "seconds": 0.150910257
+          },
+          {
+            "rank": 54,
+            "flips": 1663371,
+            "seconds": 0.162727891
+          },
+          {
+            "rank": 53,
+            "flips": 5297490,
+            "seconds": 0.466775149
+          },
+          {
+            "rank": 52,
+            "flips": 6969873,
+            "seconds": 0.596947629
+          },
+          {
+            "rank": 51,
+            "flips": 64049209,
+            "seconds": 5.040038453
+          },
+          {
+            "rank": 50,
+            "flips": 64049431,
+            "seconds": 5.040060783
+          },
+          {
+            "rank": 49,
+            "flips": 64049884,
+            "seconds": 5.040102193
+          }
+        ],
+        "argv": [
+          "--format",
+          "4",
+          "4",
+          "4",
+          "--target",
+          "47",
+          "--seed",
+          "2",
+          "--time-limit",
+          "120",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "20000000",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s2.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 120.00317342858762,
+      "sha256": "8ad19ac655423e4df683514828f63009138d5f82c6a65e2064a93b990e3a7353",
+      "brent_failures": 0
+    },
+    {
+      "name": "4x4x4_s3",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "4",
+        "4",
+        "4",
+        "--target",
+        "47",
+        "--seed",
+        "3",
+        "--time-limit",
+        "120",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "20000000",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s3.json",
+        "--quiet"
+      ],
+      "format": [
+        4,
+        4,
+        4
+      ],
+      "target": 47,
+      "seed": 3,
+      "time_limit": 120,
+      "restart_after": 20000000,
+      "rank": 49,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 3,
+        "target": 47,
+        "reached": false,
+        "success": false,
+        "reached_rank": 49,
+        "flips": 1462336632,
+        "steps_total": 1462336632,
+        "seconds": 120.000003624,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 120.0,
+        "reductions": 5299915,
+        "plus": 5300197,
+        "zero_drops": 295,
+        "invariant_checks": 146934,
+        "path_resets": 1350,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 20000000,
+        "restarts": 53,
+        "plus_max": 1,
+        "isolated_escapes": 5126914,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 63,
+            "flips": 38180,
+            "seconds": 0.00534496
+          },
+          {
+            "rank": 62,
+            "flips": 57047,
+            "seconds": 0.007743613
+          },
+          {
+            "rank": 61,
+            "flips": 74150,
+            "seconds": 0.009655138
+          },
+          {
+            "rank": 60,
+            "flips": 126081,
+            "seconds": 0.015207268
+          },
+          {
+            "rank": 59,
+            "flips": 178429,
+            "seconds": 0.020751747
+          },
+          {
+            "rank": 58,
+            "flips": 292522,
+            "seconds": 0.032842238
+          },
+          {
+            "rank": 57,
+            "flips": 334267,
+            "seconds": 0.036817848
+          },
+          {
+            "rank": 56,
+            "flips": 737194,
+            "seconds": 0.07456415
+          },
+          {
+            "rank": 55,
+            "flips": 926267,
+            "seconds": 0.091266667
+          },
+          {
+            "rank": 54,
+            "flips": 2522800,
+            "seconds": 0.231382723
+          },
+          {
+            "rank": 53,
+            "flips": 3685049,
+            "seconds": 0.324853493
+          },
+          {
+            "rank": 52,
+            "flips": 22380148,
+            "seconds": 1.780743753
+          },
+          {
+            "rank": 51,
+            "flips": 90332112,
+            "seconds": 7.112612999
+          },
+          {
+            "rank": 50,
+            "flips": 90332116,
+            "seconds": 7.112614879
+          },
+          {
+            "rank": 49,
+            "flips": 90332162,
+            "seconds": 7.112620329
+          }
+        ],
+        "argv": [
+          "--format",
+          "4",
+          "4",
+          "4",
+          "--target",
+          "47",
+          "--seed",
+          "3",
+          "--time-limit",
+          "120",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "20000000",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s3.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 120.0031706718728,
+      "sha256": "83cdf1e3d9525d1d0d61f92de87b77d371ab0a33cd2ed979e1c23163a3811fea",
+      "brent_failures": 0
+    },
+    {
+      "name": "4x4x4_s4",
+      "command": [
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/fg",
+        "--format",
+        "4",
+        "4",
+        "4",
+        "--target",
+        "47",
+        "--seed",
+        "4",
+        "--time-limit",
+        "120",
+        "--max-flips",
+        "0",
+        "--restart-after",
+        "20000000",
+        "--out",
+        "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s4.json",
+        "--quiet"
+      ],
+      "format": [
+        4,
+        4,
+        4
+      ],
+      "target": 47,
+      "seed": 4,
+      "time_limit": 120,
+      "restart_after": 20000000,
+      "rank": 49,
+      "meta": {
+        "tool": "fg-hybrid 1.0",
+        "seed": 4,
+        "target": 47,
+        "reached": false,
+        "success": false,
+        "reached_rank": 49,
+        "flips": 1478237271,
+        "steps_total": 1478237271,
+        "seconds": 120.000003769,
+        "max_flips": 0,
+        "plus_after": 5000,
+        "time_limit": 120.0,
+        "reductions": 7627553,
+        "plus": 7627863,
+        "zero_drops": 242,
+        "invariant_checks": 148500,
+        "path_resets": 1366,
+        "path_limit": 1000000,
+        "check_every": 10000,
+        "restart_after": 20000000,
+        "restarts": 48,
+        "plus_max": 1,
+        "isolated_escapes": 7465478,
+        "dead_end": false,
+        "history": [
+          {
+            "rank": 63,
+            "flips": 74889,
+            "seconds": 0.009057093
+          },
+          {
+            "rank": 62,
+            "flips": 82932,
+            "seconds": 0.009997666
+          },
+          {
+            "rank": 61,
+            "flips": 87095,
+            "seconds": 0.010493753
+          },
+          {
+            "rank": 60,
+            "flips": 108675,
+            "seconds": 0.012849825
+          },
+          {
+            "rank": 59,
+            "flips": 124054,
+            "seconds": 0.014473664
+          },
+          {
+            "rank": 58,
+            "flips": 174049,
+            "seconds": 0.019589656
+          },
+          {
+            "rank": 57,
+            "flips": 282396,
+            "seconds": 0.030551503
+          },
+          {
+            "rank": 56,
+            "flips": 493135,
+            "seconds": 0.050926983
+          },
+          {
+            "rank": 55,
+            "flips": 838306,
+            "seconds": 0.085911294
+          },
+          {
+            "rank": 54,
+            "flips": 933972,
+            "seconds": 0.094354092
+          },
+          {
+            "rank": 53,
+            "flips": 1231836,
+            "seconds": 0.120086572
+          },
+          {
+            "rank": 52,
+            "flips": 1249990,
+            "seconds": 0.121572692
+          },
+          {
+            "rank": 51,
+            "flips": 55138658,
+            "seconds": 4.615290474
+          },
+          {
+            "rank": 50,
+            "flips": 55214230,
+            "seconds": 4.620461426
+          },
+          {
+            "rank": 49,
+            "flips": 77874021,
+            "seconds": 6.042533046
+          }
+        ],
+        "argv": [
+          "--format",
+          "4",
+          "4",
+          "4",
+          "--target",
+          "47",
+          "--seed",
+          "4",
+          "--time-limit",
+          "120",
+          "--max-flips",
+          "0",
+          "--restart-after",
+          "20000000",
+          "--out",
+          "/home/nbeerbower/Projects/math/worktrees/hybrid/problems/matmul-small-rank/engine/measurements/hybrid/4x4x4_s4.json",
+          "--quiet"
+        ],
+        "git_commit": "c9e4b77",
+        "init": null,
+        "method": "flip graph over F2 (Kauers-Moosbauer), plus transitions (Arai-Ichikawa-Hukushima)"
+      },
+      "process_seconds": 120.0032336646691,
+      "sha256": "0e8f5d55ecbbe3249d18bf2790d6796a0a260c01dc7ab738a5c12c6dabc8b162",
+      "brent_failures": 0
+    }
+  ]
+}
