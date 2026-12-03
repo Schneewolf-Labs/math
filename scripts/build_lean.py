@@ -78,6 +78,7 @@ def main():
                         help="fail if any module exceeds this peak RSS (requires --profile)")
     parser.add_argument("--enforce-rss", action="store_true",
                         help="stop compiler processes exceeding --max-rss-mib (Linux /proc)")
+    parser.add_argument("--target", action="append", help="build only this module and its local imports")
     args = parser.parse_args()
     out = args.profile.resolve() if args.profile else None
     if args.enforce_rss and (args.max_rss_mib is None or out is None):
@@ -90,6 +91,17 @@ def main():
     os.environ["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + os.environ["PATH"]
     os.environ["LEAN_NUM_THREADS"] = "1"
     pending = local_modules()
+    if args.target:
+        selected = set()
+        todo = list(args.target)
+        while todo:
+            module = todo.pop()
+            if module not in pending:
+                parser.error(f"unknown module: {module}")
+            if module not in selected:
+                selected.add(module)
+                todo.extend(pending[module])
+        pending = {m: deps for m, deps in pending.items() if m in selected}
     done = set()
     results = []
     start = time.monotonic()

@@ -14,7 +14,7 @@ import build_lean
 
 
 class SchedulerTest(unittest.TestCase):
-    def run_graph(self, graph, failing=None):
+    def run_graph(self, graph, failing=None, extra_args=()):
         lock = threading.Lock()
         done = set()
         launched = []
@@ -39,7 +39,7 @@ class SchedulerTest(unittest.TestCase):
 
         with patch.object(build_lean, "local_modules", return_value=graph.copy()), \
                 patch.object(build_lean.subprocess, "run", side_effect=fake_build), \
-                patch("sys.argv", ["build_lean.py", "--jobs", "4"]), \
+                patch("sys.argv", ["build_lean.py", "--jobs", "4", *extra_args]), \
                 redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as result:
             build_lean.main()
         return result.exception.code, launched, peak
@@ -66,6 +66,12 @@ class SchedulerTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertCountEqual(launched, graph)
         self.assertEqual(peak, 4)
+
+    def test_target_builds_only_import_closure(self):
+        graph = {"Leaf": set(), "Wanted": {"Leaf"}, "Unrelated": set()}
+        rc, launched, peak = self.run_graph(graph, extra_args=("--target", "Wanted"))
+        self.assertEqual(rc, 0)
+        self.assertCountEqual(launched, ["Leaf", "Wanted"])
 
     def test_failed_import_never_builds_dependents(self):
         graph = {"Bad": set(), "Good": set(), "Dependent": {"Bad"}, "Root": {"Dependent", "Good"}}

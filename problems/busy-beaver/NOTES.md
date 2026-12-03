@@ -932,3 +932,30 @@ The existing scheduler tests plus successful/oversized guard tests pass.
 `lakefile.toml` explicitly supplies `-j1` to Lean; the outer scheduler permits
 at most four compiler processes. Address-space limits are not used: they can
 prevent Lean from creating a thread well below the desired physical RSS limit.
+
+
+### Detached full cold verification in progress
+
+The cold supervisor was launched as PID **28314**, outside the per-command PID
+namespace, using `/tmp/bb4-final-cold.sh`. Its log is
+`/tmp/bb4-final-cold.log`; per-module logs, GNU time measurements, and JSON
+results are under `/tmp/bb4-final-cold/attempt-NNN/`. It first builds the BB4
+import closure, then the rest of the repository, then runs the kernel gate and
+`inspect_bb4_final.lean`. The final axiom output, if successful, will be
+`/tmp/bb4-final-cold/bb4-axioms.txt`. The launcher's final `rc=` line records
+success or failure. No `bb4` theorem is claimed verified until these steps pass.
+
+`build_bb4.py` invokes `scripts/build_lean.py --jobs 4 --max-rss-mib 3240
+--enforce-rss`. An RSS-limited `BB4.PartNNN` is regenerated at tree depth 6, then
+7 if needed, preserving its public seed/bound interface. Other errors stop the
+supervisor with diagnostics. `splits.json` records adaptive changes. Every new
+module is cold on its first attempt; successful modules are reused on retries.
+For a complete measurement report, retain each module's successful cold result
+from all attempt directories, rather than reporting later cached invocations.
+
+The scheduler's optional `--target` builds only the requested import closure;
+its dependency-closure test and all prior scheduler/RSS tests pass. This lets
+BB4 checks proceed before unrelated BB3 and matrix checks. At launch there are
+201 generated prefix modules and one BB4 assembly module. Generated sources
+not yet verified remain uncommitted; the staged theorem source is not itself
+an assertion that the final kernel build has passed.
