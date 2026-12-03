@@ -1,0 +1,17 @@
+unpackSymbols_length : ∀ (count bits data : Nat), (unpackSymbols count bits data).length = count
+'SchneewolfMath.BusyBeaver.unpackSymbols_length' depends on axioms: [propext]
+unpackCertificate4_neverHalts : ∀ (M : Machine 4)
+  (width bits height count leftCount rightCount data leftData rightData : Nat),
+  GhostNGram.check M (unpackCertificate4 (width + 1) bits height count leftCount rightCount data leftData rightData)
+        width =
+      true →
+    ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.unpackCertificate4_neverHalts' depends on axioms: [propext, Quot.sound]
+samePartial4_eq : ∀ (P Q : PartialMachine 4), samePartial4 P Q = true → P = Q
+'SchneewolfMath.BusyBeaver.samePartial4_eq' depends on axioms: [propext, Quot.sound]
+subtreeHit4_sound : ∀ (db : SubtreeDB4) (fuel introduced : Nat) (first : Bool) (P : PartialMachine 4),
+  subtreeHit4 db fuel introduced first P = true → SubtreeBound4 fuel introduced first P
+'SchneewolfMath.BusyBeaver.subtreeHit4_sound' depends on axioms: [propext, Quot.sound]
+checkPartition4_sound : ∀ (db : SubtreeDB4) (fuel introduced : Nat) (first : Bool) (P : PartialMachine 4),
+  checkPartition4 db fuel introduced first P = true → SubtreeBound4 fuel introduced first P
+'SchneewolfMath.BusyBeaver.checkPartition4_sound' depends on axioms: [propext, Quot.sound]

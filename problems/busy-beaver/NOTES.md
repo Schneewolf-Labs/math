@@ -971,3 +971,62 @@ The follow-up supervisor waits for the first attempt to exit, then starts a new
 cold profile under `/tmp/bb4-final-cold-retry`; its log is
 `/tmp/bb4-final-cold-retry.log`. This preserves the four-process cap. The
 remaining generated modules and final assembly are still unverified/uncommitted.
+
+### BB4 build profiling and cost partitions (2026-12-03)
+
+The failed depth-7 `Part011` had 1,016 certificates, 25,376 local configurations,
+1,741,135 characters of certificate declarations and 5,843,991 characters total.
+Deeper declarations inside one file did not bound the file's accumulated memory.
+All measurements below are fresh Lean invocations, Lean 4.19 `-j1 -s65536`,
+GNU time peak RSS, with a 3,100 MiB guard (below 3.3 decimal GB). Imported core
+modules are already built; the measured source itself is checked from scratch.
+Logs and scratch sources: `/tmp/bb4-profile-v2/`. The elaboration-only source
+omits proof declarations and dependent proof payloads; it introduces no axioms.
+
+| Part011 experiment | Peak RSS (KiB) | Wall seconds | Result |
+|---|---:|---:|---|
+| All data/seed definitions, no certificate or tree proofs | 3,172,216 | 86.78 | Guard killed |
+| Original encoding, 1 certificate | 274,116 | 0.31 | Pass |
+| Original encoding, 16 certificates | 389,304 | 2.83 | Pass |
+| Original encoding, 64 certificates | 501,604 | 10.10 | Pass |
+| Original encoding, 256 certificates | 783,076 | 44.44 | Pass |
+| Original encoding, all 1,016 certificates | 2,116,112 | 188.54 | Pass |
+| Packed encoding, 64 certificates | 495,812 | 10.75 | Pass |
+| Packed encoding, 256 certificates | 577,744 | 46.58 | Pass |
+| Packed encoding, all 1,016 certificates | 850,728 | 184.69 | Pass |
+| Largest certificate (5,419 locals), packed, closure chunks ≤64 | 3,179,440 | 74.01 | Guard killed |
+| Largest certificate, all closure chunks ≤16 in one file | 3,178,924 | 42.52 | Guard killed |
+| Largest certificate, all closure chunks ≤4 in one file | 3,185,876 | 68.42 | Guard killed |
+| Largest certificate, packed data module only (chunks ≤16) | 338,992 | 1.21 | Pass |
+| Import that data, first closure check | 436,084 | 0.91 | Pass |
+| Import that data, first 16 closure checks | 971,904 | 8.36 | Pass |
+
+These distinguish two costs: large source/elaboration environments already
+exceed the budget without reductions; closure checks also accumulate substantial
+memory in one compilation unit. Packing reduced the 1,016-certificate slice's
+RSS by 60%, with essentially unchanged time. Smaller declarations alone failed
+on the largest certificate; separate compilation units are needed.
+
+`PackedCertificates.lean` decodes bit-packed naturals into ordinary ghost trees
+and windows, and compact machine/partial-table codes into the original semantic
+types. All functions are total. The existing sound checker still checks every
+transition; no encoder correctness, ordering, hash injectivity, or completeness
+assumption is trusted. `unpackSymbols_length` and the decoded-certificate
+nonhalting theorem are proved. The new `BB4Partition.lean` independently checks
+all table entries and tree parameters before accepting a previously proved
+subtree. `checkPartition4_sound` proves assembly for arbitrary partitions that
+pass this checker. Exact statements and standard axiom reports are in
+`bb4-partition-checks.txt`; new soundness results use only `propext`/`Quot.sound`.
+
+The generator now packs ordinary certificate modules by estimated closure work;
+large certificates get shared data modules and separate closure-proof batches.
+Tree reductions cover at most 32 nodes each, packed into files of at most 128
+nodes. Assembly is separately batched, at most 24 parent nodes per file. Every
+frontier piece is checked, and the partition checker independently verifies the
+pieces cover the original slim tree. `bb4 : BB 4 107` remains the final statement.
+
+The detached build driver now halves the relevant work budget after resource
+failures, rather than adding declarations to the same oversized file. It stops
+on logical errors. Both before and after verification it checks the original
+SHA-256 of trusted `Defs.lean`. Every accepted profile must be ≤3,100 MiB;
+failed or guard-killed attempts are never reported as successful measurements.

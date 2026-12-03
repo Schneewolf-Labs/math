@@ -1,63 +1,106 @@
 #!/usr/bin/env python3
-"""Detached cold BB4 build with measured RSS and adaptive tree splitting.
+"""Detached cold BB4 build, guarded below 3.3 decimal GB per compiler.
 
-Run under setsid nohup. Certificate/data checking always remains in Lean's
-kernel. This supervisor only regenerates an RSS-limited Part module at a deeper
-split; any other error stops with its diagnostics intact.
+The generator partitions certificate work, tree reductions, and assembly into
+separate modules. Resource failures reduce the relevant cost budget, not merely
+the depth of declarations inside an already oversized file. Other failures stop.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
-ROOT=Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[3]
+DEFS_SHA256 = '092da37fa180d60e30369d2e92c083e8915ff4f4070b6615f63e425eff993627'
+DEFAULTS = {'certificate-work': 20000, 'check-work': 3000, 'tree-nodes': 32,
+            'module-nodes': 128, 'join-nodes': 24}
+
+
+def verify_defs():
+    actual = hashlib.sha256((ROOT/'SchneewolfMath/BusyBeaver/Defs.lean').read_bytes()).hexdigest()
+    if actual != DEFS_SHA256:
+        raise SystemExit('TRUSTED Defs.lean changed: ' + actual)
+
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile',type=Path,required=True)
-    parser.add_argument('--certificates',type=Path,required=True)
-    parser.add_argument('--cold',action='store_true')
-    args=parser.parse_args();args.profile.mkdir(parents=True,exist_ok=False)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', type=Path, required=True)
+    parser.add_argument('--certificates', type=Path, required=True)
+    parser.add_argument('--cold', action='store_true')
+    args = parser.parse_args()
+    args.profile.mkdir(parents=True, exist_ok=False)
     os.chdir(ROOT)
-    os.environ['PATH']=str(Path.home()/'.elan/bin')+os.pathsep+os.environ['PATH']
-    os.environ['LEAN_NUM_THREADS']='1'
-    if args.cold:subprocess.run(['lake','clean'],check=True)
-    depth={};attempt=0
+    os.environ['PATH'] = str(Path.home()/'.elan/bin') + os.pathsep + os.environ['PATH']
+    os.environ['LEAN_NUM_THREADS'] = '1'
+    verify_defs()
+    start = time.monotonic()
+    if args.cold:
+        subprocess.run(['lake', 'clean'], check=True)
+    budgets = {}
+    attempt = 0
     while True:
-        directory=args.profile/f'attempt-{attempt:03d}'
-        command=[sys.executable,'scripts/build_lean.py','--jobs','4','--profile',str(directory),
-                 '--max-rss-mib','3240','--enforce-rss','--target','SchneewolfMath.BusyBeaver.BB4']
-        print('BUILD',attempt,flush=True)
-        p=subprocess.run(command)
-        result=json.loads((directory/'results.json').read_text())
-        if p.returncode==0:break
-        failed=[r for r in result['results'] if r['rc']]
-        if not failed:raise SystemExit(p.returncode)
+        directory = args.profile/f'attempt-{attempt:03d}'
+        command = [sys.executable, 'scripts/build_lean.py', '--jobs', '4', '--profile', str(directory),
+                   '--max-rss-mib', '3100', '--enforce-rss', '--target', 'SchneewolfMath.BusyBeaver.BB4']
+        print('BUILD', attempt, flush=True)
+        proc = subprocess.run(command)
+        result = json.loads((directory/'results.json').read_text())
+        if proc.returncode == 0:
+            break
+        failed = [r for r in result['results'] if r['rc']]
+        if not failed:
+            raise SystemExit(proc.returncode)
+        changes = {}
         for row in failed:
-            module=row['module'];match=re.fullmatch(r'SchneewolfMath.BusyBeaver.BB4.Part(\d+)',module)
-            log=(directory/(module+'.log')).read_text()
-            if match is None or not any(marker in log for marker in ('RSS guard:', 'Stack overflow detected')):
-                print('UNRESOLVED BUILD ERROR:',module,flush=True);raise SystemExit(1)
-            index=int(match[1]);new_depth=depth.get(index,5)+1
-            if new_depth>7:
-                print('RSS LIMIT AT MAXIMUM SPLIT:',module,flush=True);raise SystemExit(1)
-            print('RESPLIT',module,new_depth,flush=True)
-            subprocess.run([sys.executable,'problems/busy-beaver/scripts/generate_bb4_checks.py',
-                '--certificates',str(args.certificates),'--only',str(index),
-                '--tree-depth',str(new_depth)],check=True)
-            depth[index]=new_depth
-        (args.profile/'splits.json').write_text(json.dumps(depth,indent=2)+'\n')
-        attempt+=1
-    print('BB4 MODULES PASSED; BUILD REMAINING LIBRARY',flush=True)
-    subprocess.run([sys.executable,'scripts/build_lean.py','--jobs','4','--profile',
-        str(args.profile/'remaining'),'--max-rss-mib','3240','--enforce-rss'],check=True)
-    subprocess.run(['./scripts/verify_lean.sh'],check=True)
+            module = row['module']
+            match = re.fullmatch(r'SchneewolfMath.BusyBeaver.BB4.Part(\d{3})(.*)', module)
+            log = (directory/(module+'.log')).read_text()
+            if match is None or not any(m in log for m in ('RSS guard:', 'Stack overflow detected')):
+                raise SystemExit('UNRESOLVED BUILD ERROR: '+module)
+            index, suffix = int(match[1]), match[2]
+            if suffix.startswith('Cert'):
+                knobs = ['certificate-work']
+            elif 'Check' in suffix:
+                knobs = ['check-work']
+            elif suffix.startswith('Tree'):
+                knobs = ['tree-nodes', 'module-nodes']
+            elif suffix.startswith('Join'):
+                knobs = ['join-nodes']
+            else:
+                raise SystemExit('RESOURCE FAILURE REQUIRES DATA/IMPORT REVIEW: '+module)
+            changes.setdefault(index, set()).update(knobs)
+        for index, knobs in sorted(changes.items()):
+            limits = budgets.setdefault(index, DEFAULTS.copy())
+            for knob in knobs:
+                old = limits[knob]
+                limits[knob] = max(1, old//2)
+                if limits[knob] == old:
+                    raise SystemExit(f'RESOURCE FAILURE AT MINIMUM BUDGET: Part{index:03d} {knob}')
+            print('REPARTITION', index, limits, flush=True)
+            command = [sys.executable, 'problems/busy-beaver/scripts/generate_bb4_checks.py',
+                       '--certificates', str(args.certificates), '--only', str(index)]
+            for key, value in limits.items():
+                command += ['--'+key, str(value)]
+            subprocess.run(command, check=True)
+        (args.profile/'budgets.json').write_text(json.dumps(budgets, indent=2)+'\n')
+        attempt += 1
+    print('BB4 MODULES PASSED; BUILD REMAINING LIBRARY', flush=True)
+    subprocess.run([sys.executable, 'scripts/build_lean.py', '--jobs', '4', '--profile',
+        str(args.profile/'remaining'), '--max-rss-mib', '3100', '--enforce-rss'], check=True)
+    verify_defs()
+    subprocess.run(['./scripts/verify_lean.sh'], check=True)
     with (args.profile/'bb4-axioms.txt').open('w') as out:
-        subprocess.run(['lake','env','lean','problems/busy-beaver/scripts/inspect_bb4_final.lean'],stdout=out,check=True)
-    print((args.profile/'bb4-axioms.txt').read_text(),flush=True)
-    print('COMPLETE',flush=True)
+        subprocess.run(['lake', 'env', 'lean', 'problems/busy-beaver/scripts/inspect_bb4_final.lean'],
+                       stdout=out, check=True)
+    verify_defs()
+    print((args.profile/'bb4-axioms.txt').read_text(), flush=True)
+    print('COMPLETE elapsed_seconds='+str(round(time.monotonic()-start, 2)), flush=True)
 
-if __name__=='__main__':main()
+
+if __name__ == '__main__':
+    main()
