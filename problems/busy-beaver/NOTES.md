@@ -1069,3 +1069,13 @@ Only successful compiled rows matching the final source hash count as cold
 verification of that source. The launcher's final `rc=` records completion.
 The previous generated sources are retained in
 `/tmp/bb4-profile-v2/previous-bb4-sources` for comparison.
+
+The calibrated preflight **passed completely**, cold after `lake clean`:
+39 Part011 modules (peak **1,498,836 KiB**) and all 131 modules for the largest
+5,419-local certificate (peak **871,576 KiB**). Combined elapsed time, including
+core imports, was **201.14 s with four workers**. The exact source hashes and
+all measurements are committed in `bb4-calibrated-preflight.json`.
+Part011's total measured module work was 392.92 s; the large certificate's was
+372.57 s (these sums overlap under parallel scheduling and are not elapsed time).
+The complete BB4 build has advanced to `/tmp/bb4-cold-v3/attempt-001/` and is
+still running; neither the full cold maximum nor `bb4` verification is yet claimed.

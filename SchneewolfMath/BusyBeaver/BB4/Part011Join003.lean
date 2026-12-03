@@ -1,7 +1,7 @@
 import SchneewolfMath.BusyBeaver.BB4.Part011Join002
 import SchneewolfMath.BusyBeaver.BB4.Part011Tree000
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree002
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree006
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree001
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree003
 import SchneewolfMath.BusyBeaver.BB4Partition
 
 set_option maxHeartbeats 0

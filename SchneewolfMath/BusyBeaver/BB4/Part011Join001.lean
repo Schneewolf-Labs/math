@@ -1,25 +1,15 @@
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree022
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree023
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree024
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree025
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree026
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree027
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree028
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree029
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree030
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree031
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree032
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree033
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree034
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree035
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree036
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree037
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree038
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree039
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree040
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree041
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree042
-import SchneewolfMath.BusyBeaver.BB4.Part011Tree043
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree010
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree011
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree012
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree013
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree014
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree015
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree016
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree017
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree018
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree019
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree020
+import SchneewolfMath.BusyBeaver.BB4.Part011Tree021
 import SchneewolfMath.BusyBeaver.BB4Partition
 
 set_option maxHeartbeats 0
