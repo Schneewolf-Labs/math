@@ -11,3 +11,6 @@ import SchneewolfMath.MatMulSchemes.Scheme3x3x3R23Int
 import SchneewolfMath.MatMulSchemes.Scheme2x3x4R20Int
 import SchneewolfMath.MatMulSchemes.Scheme3x3x4R29Int
 import SchneewolfMath.MatMulSchemes.Scheme4x4x4R47F2
+import SchneewolfMath.BusyBeaver.Champions
+import SchneewolfMath.BusyBeaver.Nonhalting
+import SchneewolfMath.BusyBeaver.FiniteTape
