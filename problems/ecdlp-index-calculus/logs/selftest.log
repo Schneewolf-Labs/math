@@ -25,4 +25,4 @@
 [PASS] index calculus (semaev) 2^18 DLP
   E(p=310361, a=15775, b=144187) n=309599 B=256 table: |F|=135 trials=1044 rels=117 k=197225 (true 197225)
 [PASS] index calculus (table) 2^18 DLP
-selftest: 0 failure(s), 13.1s
+selftest: 0 failure(s), 6.9s
