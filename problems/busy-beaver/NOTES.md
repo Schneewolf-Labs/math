@@ -441,3 +441,58 @@ lemmas); the final `bb3` axiom set is unchanged. No native computation axiom
 is used. The Python cross-check again reproduced the certificate file
 byte-for-byte, covered all 16,777,216 tables, and rejected its negative controls.
 The generated BB3 modules passed `--check`, and both scheduler tests passed.
+
+## 2026-12-03: phase 3a, unreduced four-state Python survey
+
+The detached run `/tmp/bb4-survey.log` completed with `rc=0`. This is a
+computational survey, not a Lean upper-bound proof. `bb4_survey.json` records
+all counters and the full halting-time histogram; `bb4_undecided.txt` contains
+all 8,472 baseline undecided partial tables (237,216 bytes).
+
+The tree instantiates the exact `BB3Check.partialBound3` pruning order at four
+states, bound 107 and depth 8: all-live complete table, defined halt, first
+undefined instruction, radius-1 abstract invariant with exactly 64 queue pops,
+then history-2 3-gram invariant with a 10,000-local search limit. All 20 actions
+are retained; no state-renaming or reflection quotient is used. The checker
+accepts only independently checked closed sets. Missing entries are filled
+with halts only for nonhalting checks, never to assert a defined halt.
+
+| Baseline verdict | Leaves | Total tables represented |
+|---|---:|---:|
+| All-live complete table | 37,633,152 | 37,633,152 |
+| Defined halt | 11,984,788 | 11,140,566,368 |
+| Abstract invariant | 5,216,872 | 14,233,780,160 |
+| History-2 3-gram invariant | 2,084,460 | 187,759,680 |
+| Unknown | 8,472 | 260,640 |
+| Total | 56,927,744 | 25,600,000,000 = 20^8 |
+
+There are 2,996,197 branch nodes; `leaves = 1 + 19 * branches`. The maximum
+observed halting time is 107, with 48 leaves at that time. The supplied champion
+`1RB1LB_1LA0LC_1RZ1LD_1RD0RA` runs for exactly 107 counted transitions.
+The unresolved machines prevent this survey from establishing the universal
+upper bound; no timeout is treated as a nonhalting proof.
+
+Four workers took **419.727 s wall time**. Summed worker times were 341.829 s
+for enumeration/simulation/overhead, 106.744 s for abstract search/check,
+79.063 s for n-gram search, 37.710 s for n-gram checking, and 1,081.947 s for
+the comparison cycler. The recorded comparison used exact/full-tape translated
+recurrence, resolving 108 + 168 of the 8,472 unknown leaves. During that run,
+the script was extended with guarded one-sided translated recurrence, separate
+simulation timing, and optional extension experiments; these additions are
+**not** measurements in the saved phase-3a JSON. Its source signature identifies
+the initial running version. The baseline tree and invariant rules did not
+change. Phase 3b will measure the updated comparison and tuning separately.
+
+`python3 problems/busy-beaver/scripts/bb4_survey.py --selftest` reproduces the
+BB2 exhaustive verdicts and BB3's 106,276 leaves, checks certificate negative
+controls, compares the indexed n-gram producer with `verify.py`, and checks
+the 107-step champion (about 1.4 s on this host). No Lean files were changed.
+
+The counts are deliberately different from standard reduced TNF enumerations.
+[Brady (1983)](https://doi.org/10.2307/2007539) established the
+historical four-state result using additional analysis of growing tape patterns.
+The [Coq-BB5 BB4 proof](https://github.com/ccz181078/Coq-BB5/tree/main/CoqBB5/BB4)
+and its [released enumeration](https://docs.bbchallenge.org/CoqBB5_release_v1.0.0/BB4_verified_enumeration.csv)
+provide a modern independently formalized comparison, including loop, n-gram,
+LRU-history, and repeated-word-list deciders. Neither source is used as a
+Python nonhalting verdict here. C3 records only the measured survey result.
