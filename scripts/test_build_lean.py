@@ -3,6 +3,7 @@
 
 from contextlib import redirect_stdout
 import io
+import tempfile
 import threading
 import time
 from types import SimpleNamespace
@@ -42,6 +43,19 @@ class SchedulerTest(unittest.TestCase):
                 redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as result:
             build_lean.main()
         return result.exception.code, launched, peak
+
+    def test_rss_guard_success_and_limit(self):
+        with tempfile.TemporaryFile(mode="w+") as log:
+            proc = build_lean.run_with_rss_guard(
+                ["python3", "-c", "pass"], log, 1024 * 1024)
+            self.assertEqual(proc.returncode, 0)
+        with tempfile.TemporaryFile(mode="w+") as log:
+            proc = build_lean.run_with_rss_guard(
+                ["python3", "-c", "import time; x=bytearray(64*1024*1024); time.sleep(10)"],
+                log, 32 * 1024)
+            self.assertNotEqual(proc.returncode, 0)
+            log.seek(0)
+            self.assertIn("RSS guard:", log.read())
 
     def test_four_workers_and_completed_imports(self):
         graph = {f"Leaf{i}": set() for i in range(8)}

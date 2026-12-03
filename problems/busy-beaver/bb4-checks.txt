@@ -86,3 +86,6 @@ subtree4_upper : SubtreeBound4 8 1 true emptyPartial → ∀ (M : Machine 4) (k 
       true →
     GhostNGram.checkClosed M S width = true → GhostNGram.check M S width = true
 'SchneewolfMath.BusyBeaver.ghost_check_of_parts' depends on axioms: [propext, Quot.sound]
+@slimLeaf_extends : ∀ {n : Nat} [inst : NeZero n] {bound fuel introduced : Nat} {first : Bool} {P Q : PartialMachine n},
+  SlimLeaf bound fuel introduced first P Q → ∀ (M : Machine n), Extends M Q → Extends M P
+'SchneewolfMath.BusyBeaver.slimLeaf_extends' depends on axioms: [propext]

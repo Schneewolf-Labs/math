@@ -53,3 +53,5 @@ open SchneewolfMath.BusyBeaver
 #print axioms ghost_closed_node
 #check @ghost_check_of_parts
 #print axioms ghost_check_of_parts
+#check @slimLeaf_extends
+#print axioms slimLeaf_extends

@@ -4,6 +4,7 @@ defaultTargets = ["SchneewolfMath"]
 
 [[lean_lib]]
 name = "SchneewolfMath"
+moreLeanArgs = ["-j1"]
 
 # Uncomment when ready to pull in Mathlib (match the tag to lean-toolchain):
 # [[require]]

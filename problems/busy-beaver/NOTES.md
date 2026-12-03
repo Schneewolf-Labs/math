@@ -907,3 +907,28 @@ checking 6,417 constants and no forbidden axioms. All new statements and axiom
 reports are in `bb4-checks.txt`. The first fourth-action subtree profile exceeded
 the 3.4 GB limit and was stopped; tree reductions are being split further before
 the generated proof modules are accepted. This milestone does not assert `bb4`.
+
+
+### Build layout and first verified generated module
+
+The generator emits 201 prefix modules plus the BB4 assembly module. All 201
+sources and the assembly are present in `SchneewolfMath/BusyBeaver/BB4*`; their
+full cold verification is a separate pending step. The generator's assembly
+was also kernel checked under explicit hypotheses for all child bounds (no
+hypotheses are added to the production theorem).
+
+Profiling identified expensive 107-step query replay at closed leaves.
+`checkLiveTree4` now tests the sound leaf certificate first. `slimLeaf_extends`
+proves this short-circuit covers every descendant leaf and every completion.
+The updated checker compiles and its axiom inspection is in `bb4-checks.txt`.
+`Part028` with 78 ghost certificates and fifth-action tree splits passed a fresh
+standalone compilation at **2,628,444 KiB RSS** (`/tmp/bb4-final-sample28-rss.log`).
+The earlier unsplit diagnostic exceeded the limit and was terminated; it is
+not counted as a successful module measurement.
+
+`scripts/build_lean.py --enforce-rss` now monitors compiler descendants through
+Linux `/proc` and terminates an oversized process, preserving GNU time's report.
+The existing scheduler tests plus successful/oversized guard tests pass.
+`lakefile.toml` explicitly supplies `-j1` to Lean; the outer scheduler permits
+at most four compiler processes. Address-space limits are not used: they can
+prevent Lean from creating a thread well below the desired physical RSS limit.

@@ -111,7 +111,7 @@ def statement(node,pname):
     return f'SubtreeBound4 {8-node[3]} {node[1]} {str(node[3]==0).lower()} {pname}'
 
 def equality_proof():
-    return 'by\n      funext q b\n      rcases fin4_cases q with rfl | rfl | rfl | rfl <;> cases b <;> rfl'
+    return 'by\n        funext q b\n        rcases fin4_cases q with rfl | rfl | rfl | rfl <;> cases b <;> rfl'
 
 def assemble(name,node,pname,childnames,lines):
     q,children=selected(node)
@@ -192,7 +192,7 @@ def main():
     if args.only is not None: return
     assert not records,len(records)
     lines=[f'import SchneewolfMath.BusyBeaver.BB4.Part{i:03d}\n' for i in range(len(frontier))]
-    lines+=['import SchneewolfMath.BusyBeaver.Champions\n','\nnamespace SchneewolfMath.BusyBeaver\n']
+    lines+=['import SchneewolfMath.BusyBeaver.Champions\n','\nset_option maxHeartbeats 0\nset_option maxRecDepth 10000\n\nnamespace SchneewolfMath.BusyBeaver\n']
     for i in reversed(range(len(parents))):
         node,children=parents[i]
         lines.append(f'noncomputable def root{i} : PartialMachine 4 := '+('emptyPartial' if i==0 else table(node[0]))+'\n')

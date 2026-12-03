@@ -178,15 +178,24 @@ theorem query_halt_leafBound (P : PartialMachine 4) (q : Fin 4) (b : Bool)
 /-- Halting children are discharged symbolically using the query budget. -/
 noncomputable def checkLiveTree4 (db : CertificateDB4) :
     Nat → Nat → Bool → PartialMachine 4 → Bool
-  | 0, _, _, P => if (firstQuery P 107 initial).isNone then leafCheck4 db P else false
-  | fuel + 1, introduced, first, P => match firstQuery P 107 initial with
-    | none => leafCheck4 db P
+  | 0, _, _, P => leafCheck4 db P
+  | fuel + 1, introduced, first, P => if leafCheck4 db P then true else match firstQuery P 107 initial with
+    | none => false
     | some (q,b) => if fuel = 0 then true else
       every (fun a => checkLiveTree4 db fuel (nextIntroduced introduced a) false (defineAction P q b a))
         (slimLiveActions 4 introduced first)
 
 def SubtreeBound4 (fuel introduced : Nat) (first : Bool) (P : PartialMachine 4) : Prop :=
   ∀ Q, SlimLeaf 107 fuel introduced first P Q → LeafBound4 Q
+
+theorem slimLeaf_extends {n : Nat} [NeZero n] {bound fuel introduced : Nat} {first : Bool}
+    {P Q : PartialMachine n} (path : SlimLeaf bound fuel introduced first P Q)
+    (M : Machine n) (hm : Extends M Q) : Extends M P := by
+  induction path with
+  | stop query => exact hm
+  | halt query => exact extends_before_define _ _ _ _ (firstQuery_undefined _ _ _ _ _ query) M hm
+  | live hf query ha child ih =>
+    exact extends_before_define _ _ _ _ (firstQuery_undefined _ _ _ _ _ query) M (ih hm)
 
 theorem checkLiveTree4_sound (db : CertificateDB4) (fuel introduced : Nat)
     (first : Bool) (P : PartialMachine 4) (h : checkLiveTree4 db fuel introduced first P = true) :
@@ -195,11 +204,20 @@ theorem checkLiveTree4_sound (db : CertificateDB4) (fuel introduced : Nat)
   induction path with
   | @stop fuel introduced first P query =>
     apply leafCheck4_sound db P
-    cases fuel <;> simpa [checkLiveTree4, query] using h
+    cases fuel with
+    | zero => exact h
+    | succ fuel =>
+      by_cases early : leafCheck4 db P = true
+      · exact early
+      · simp [checkLiveTree4, early, query] at h
   | halt query => exact query_halt_leafBound _ _ _ query
-  | live hf query ha child ih =>
-    simp only [checkLiveTree4, query, hf, ↓reduceIte] at h
-    exact ih (every_sound _ _ h _ ha)
+  | @live fuel introduced first P q b a Q hf query ha child ih =>
+    by_cases early : leafCheck4 db P = true
+    · intro M hm k hk
+      exact leafCheck4_sound db P early M
+        (slimLeaf_extends (.live hf query ha child) M hm) k hk
+    · simp only [checkLiveTree4, early, Bool.false_eq_true, ↓reduceIte, query, hf] at h
+      exact ih (every_sound _ _ h _ ha)
 
 theorem subtree4_of_children (fuel introduced : Nat) (first : Bool) (P : PartialMachine 4)
     (stop : firstQuery P 107 initial = none → LeafBound4 P)
