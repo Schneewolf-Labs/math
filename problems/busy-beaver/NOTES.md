@@ -496,3 +496,178 @@ and its [released enumeration](https://docs.bbchallenge.org/CoqBB5_release_v1.0.
 provide a modern independently formalized comparison, including loop, n-gram,
 LRU-history, and repeated-word-list deciders. Neither source is used as a
 Python nonhalting verdict here. C3 records only the measured survey result.
+
+## 2026-12-03: phase 3b, reduced TNF and n-gram tuning (Python only)
+
+Phase 3a was committed first as `3eba303`. The new `scripts/bb4_tnf2.py`
+implements the reductions below, retaining the unreduced survey and its data.
+The final detached run `/tmp/bb4-tnf2.log` ended with `rc=0` and used four
+workers. The report is `bb4_tnf2.json`; the baseline and final unresolved lists
+are `bb4_tnf2_undecided.txt` and `bb4_tnf2_remaining.txt`.
+
+### Tree and future Lean obligations
+
+The reduced tree has **858,909 leaves**, **249,693 internal branch nodes**,
+and **1,108,601 edges**. Exactly 196,006 queries have only one undefined entry
+remaining. The maximum halting time is still **107**, attained by exactly one
+canonical leaf, the supplied champion. The full histogram is in the JSON.
+
+The reductions are implemented in Python and tested; none is asserted here as
+a newly proved Lean theorem. A Lean port needs these precise facts:
+
+1. **Canonical halting action.** If two machines have halting targets in
+   exactly the same entries and agree on every live instruction, their
+   `HaltsIn` propositions agree for every exact runtime `k`. Replace any
+   `(w, d, none)` with `(true, R, none)` (`1RZ`). The last instruction still
+   counts as one step. This preserves halting times, not the final tape or head.
+2. **Last undefined must halt.** A total machine whose every instruction has
+   a live target cannot halt, from any live configuration. Every defined
+   instruction on an expanding path is live: assigning a halt at the queried
+   instruction immediately terminates that path. Consequently, when only one
+   entry remains undefined, its 16 live alternatives are all-live total tables
+   and can be discharged together; only the canonical halt child is enumerated.
+   The existing `allLive3_neverHalts` gives the three-state instance; the port
+   needs a generic version and its use in the tree coverage proof.
+3. **State introduction order.** Bijective state renaming fixing state A
+   preserves exact blank-start runtime. A visited-state renaming can be
+   extended whenever a new target is first reached, and eventually extended
+   to a permutation of all states. Thus, with `k` introduced states, live
+   targets need only be `0 .. k-1`, plus the next new state `k` if available.
+   A coverage proof must justify this evolving renaming, not merely the
+   fixed-permutation simulation lemma.
+4. **Reflection.** Reversing every move direction, negating the head, and
+   mapping tape position `p` to `-p` preserves exact runtime and the blank
+   initial tape. Therefore only rightward first moves are needed. Both initial
+   write bits are retained: there is no additional `1RB`-only reduction.
+
+Halting leaves contain an explicit `1RZ` in this implementation. For comparison
+with Coq-BB5, that entry is mapped back to `---`, which Coq uses for an attempted
+halting instruction. The two files have **exactly the same 858,909 machine
+identities**, with no duplicate local identities, no missing/extra rows, and
+no disagreement about which rows halt. The previously quoted 858,908 was one
+short: 249,693 halters + 609,216 nonhalters = 858,909. The original/slim leaf
+ratio is about 66.28. Unlike phase 3a, these are symmetry representatives; no
+claim that their naive completion weights sum to `20^8` is made.
+
+The comparison CSV's SHA-256 is
+`c517de277a3f0c8c95ffefa510caf834d8f53763e59623813f98c2b64c6df621`.
+It is the [Coq-BB5 v1.0.0 release data](https://docs.bbchallenge.org/CoqBB5_release_v1.0.0/BB4_verified_enumeration.csv).
+CSV statuses never enter a local decider or turn an unknown into a verdict.
+
+### Baseline and tuning results
+
+The old Lean-only order, independently measured on the slim tree, gives
+249,693 halts, 434,805 abstract invariants, 173,705 history-2 3-gram invariants,
+and **706 unknowns**. Adding the Python cycle checker first gives the baseline
+below. The cycle checker compares exact full configurations and guarded
+one-sided translations: any tape omitted from the comparison lies behind a
+boundary the candidate period never crosses. It never assumes recurrence
+from a finite tape window. It is a Python extension, not an existing Lean
+translated-cycle checker.
+
+| Verdict, with cycles first | Before tuning | After tuning |
+|---|---:|---:|
+| Defined halt | 249,693 | 249,693 |
+| Exact/translated cycles | 588,510 | 588,520 |
+| Abstract invariant | 11,851 | 11,851 |
+| N-gram invariant, including tuned histories | 8,623 | 8,843 |
+| Unknown | 232 | 2 |
+| Total | 858,909 | 858,909 |
+
+The 107-step cycle count splits as 87,754 exact cycles and 500,756 translated
+cycles. Coq's `LOOP1` classifies 588,373 nonhalters at its 107-step parameter;
+the loop algorithms and pipeline order differ, so decider subtotals need not
+match despite the identical tree and halting partition.
+
+Every tuning stage is applied only to survivors of preceding stages. These
+are **incremental**, not independent, closure counts. The first number in an
+`h` label is visits stored per cell; `w` is the n-gram width on each side.
+The cap is the number of local configurations, not a simulation step limit.
+
+| Tuning stage | Additional leaves closed | Remaining |
+|---|---:|---:|
+| Baseline | — | 232 |
+| Exact/translated cycle bound 10,000 | 10 | 222 |
+| Abstract fuel 4,096, radii 1, 2, 4, 8 | 0 | 222 |
+| h2/w3, cap 50,000 | 0 | 222 |
+| h2/w4, cap 50,000 | 56 | 166 |
+| h4/w2, cap 20,000 | 127 | 39 |
+| h4/w3, cap 20,000 | 9 | 30 |
+| h6/w2, cap 20,000 | 9 | 21 |
+| h6/w3, cap 20,000 | 4 | 17 |
+| h8/w2, cap 20,000 | 7 | 10 |
+| h8/w3, cap 20,000 | 0 | 10 |
+| LRU/w2, cap 10,000 | 8 | 2 |
+| h10/w4, h2/w6, LRU/w3, cap 50,000 each | 0 | 2 |
+
+All 232 baseline survivors were also simulated through 100,000 steps without
+a halt or a new undefined-transition query. A late query would produce a real
+halter by filling that entry with a halt and is treated as a fatal error.
+Long simulation itself closes zero leaves. Both residual machines fail every
+attempted n-gram setting by reaching an *abstract* halting configuration,
+not by exhausting the search cap. Raising only that cap cannot fix those
+particular settings; this does not rule out all possible n-gram parameters.
+
+Fixed histories and LRU follow [the BB5 paper, §4.4.2 and Appendix D.1](https://arxiv.org/html/2509.12337v2#S4.SS4.SSS2)
+(the decider section is §4 in this revision). LRU stores distinct state/read
+pairs ordered by their most recent visit. Its alphabet remains finite, with
+at most eight pairs per cell. Only the current bit drives the underlying
+machine. Every produced n-gram closed set is independently checked, including
+initial membership and all required overlaps. Longer histories, arbitrary
+widths, and LRU still require corresponding generalizations and soundness
+proofs on the Lean side.
+
+### The two remaining machines
+
+```text
+1RB0RB_1LC1RB_---0LD_1RA1LD
+1RB1LA_1LA0RC_1LD1RC_---0LA
+```
+
+These are **exactly** the two `REPWL_params_4_3_320_10000` rows in the released
+Coq-BB5 CSV. [Figure 11 of the BB5 paper](https://arxiv.org/html/2509.12337v2#S4.F11)
+identifies the same pair and gives RepWL graph sizes 3,076 and 3,130,
+respectively, with block length 4 and repeat threshold 3. Thus the remaining
+method to investigate is repeated-word-list invariants (or a specialized
+proof of these two machines), rather than further increasing the existing
+abstract search fuel. This task does not implement or claim a local RepWL proof.
+
+Finite traces suggest nested growing sweeps/bouncers, with long runs of ones
+and moving zero separators. This is observational characterization, not an
+inductive nonhalting argument. For the first machine, at steps 1,000 / 10,000 /
+100,000 the visited intervals are `[-11,11]` / `[-24,24]` / `[-53,53]` and
+contain respectively `1^3 0 1^15 0 1^3`, `1^10 0 1^26 0 1^11`, and
+`1^4 0 1^97 0 1^4`. For the second, the corresponding intervals are `[-10,11]` /
+`[-24,25]` / `[-52,53]`, containing `1^9 0 1^3 0 1^8`,
+`1^2 0 1^44 0 1^2`, and `1^21 0 1^62 0 1^21`.
+The JSON also records states, head positions, turn counts and initial extremum
+records. Both make thousands of reversals by step 100,000; they are not simple
+drifters. No binary-counter classification is claimed from these samples.
+
+### Verification, timing, and reproduction
+
+`python3 problems/busy-beaver/scripts/bb4_tnf2.py --selftest` passes in a few
+seconds. In addition to all survey self-tests, it compares the reduced BB2
+and BB3 trees *as sets* with an independently computed quotient of the
+unreduced trees: 61 and 5,417 leaves, respectively. It tests canonical halts
+on all 20,736 two-state total machines, verifies ghost-history encodings
+against explicit lists, and rejects the champion under every tested n-gram
+augmentation. The final full run also checked the exact leaf set and halting
+partition against all 858,909 CSV rows. No Lean file was modified.
+
+Final measured times: **15.833 s** enumeration and baseline, **1.851 s** tuning,
+**19.068 s** total including CSV comparison and output. Summed worker baseline
+times were 8.333 s abstract, 8.566 s cycles, 5.609 s n-gram search, 3.190 s n-gram
+checking, and 18.776 s tree/simulation/overhead. Per-stage tuning timings and
+attempt counts are in the JSON. These timings include independently computing
+the old Lean-only verdict table even when the cycle checker succeeds.
+
+```sh
+python3 problems/busy-beaver/scripts/bb4_tnf2.py --selftest
+setsid nohup sh -c 'python3 -u problems/busy-beaver/scripts/bb4_tnf2.py; echo rc=$?' > /tmp/bb4-tnf2.log 2>&1 < /dev/null &
+```
+
+`--resume` reuses per-subtree and per-machine checkpoints only when the combined
+source hash agrees. `--workers` accepts only 1 through 4. The optional
+`--coq-csv` comparison is skipped explicitly in the report if the file is absent;
+it is not required to perform any enumeration or local certificate check.

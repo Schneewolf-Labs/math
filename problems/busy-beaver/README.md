@@ -51,6 +51,12 @@ The three-state upper bound is proved by `SchneewolfMath.BusyBeaver.bb3 : BB 3 2
 which also depends only on `propext` and `Quot.sound`. The four-state result
 remains a lower-bound witness only.
 
+The Python phase-3 survey now covers 56,927,744 unreduced four-state TNF leaves.
+The reduced tree has 858,909 leaves, exactly matching the Coq-BB5 release.
+Tuned Python deciders leave two unresolved REPWL cases; the maximum observed
+halting time is 107. This remains computational evidence (`tested`), with no
+new Lean upper-bound theorem. See [C3](claims/c3-bb4-survey.md) and [NOTES](NOTES.md).
+
 The three-state representation has 16 actions per entry and **16^6 = 16,777,216**
 total tables. `TNF.lean` proves complete coverage by branching at the first
 undefined instruction, with no symmetry assumptions. Halting through defined

@@ -116,19 +116,44 @@ def abstract_decide(machine, radius=1, fuel=64):
         and all(s in seen for s in succ) for c in seen)
 
 
-def history_write(state, symbol, write, n):
+def history_write(state, symbol, write, n, history=2):
+    """Bijective-base encoding of (bit, recent-first history).
+
+    history=2 is exactly NGram.lean. Other lengths and LRU are Python-only
+    extensions; they preserve the scanned bit and change only ghost data.
+    """
+    base = 2 * n
+    recent = 2 * state + symbol % 2 + 1
+    if history == 2:
+        h = symbol // 2
+        older = (h - 1) % base + 1 if h else 0
+        return 2 * (recent + base * older) + write
+    if history == 0:
+        return write
     h = symbol // 2
-    recent = (h - 1) % (2 * n) + 1 if h else 0
-    return 2 * (2 * state + symbol % 2 + 1 + 2 * n * recent) + write
+    visits = []
+    while h:
+        h, digit = divmod(h - 1, base)
+        visits.append(digit + 1)
+    if history == 'lru':
+        visits = [recent] + [v for v in visits if v != recent]
+    else:
+        visits = ([recent] + visits)[:history]
+    h = 0
+    for digit in reversed(visits):
+        h = digit + base * h
+    return 2 * h + write
 
 
-def ngram_certificate(machine, width=3, limit=10000):
+def ngram_certificate(machine, width=3, limit=10000, history=2):
     """Least fixed point via indexed overlap joins; same rules as NGram.lean.
 
     New grams wake previously visited locals as well as future locals. This
     avoids repeated full scans without omitting any required successor.
     """
     n = len(machine) // 2
+    write_symbol = lru_cache(maxsize=None)(
+        lambda q, s, w: history_write(q, s, w, n, history))
     zero = (0,) * width
     grams = [{zero}, {zero}]
     indexes = [defaultdict(set), defaultdict(set)]
@@ -152,7 +177,7 @@ def ngram_certificate(machine, width=3, limit=10000):
         write, direction, target = machine[2 * state + symbol % 2]
         if target is None:
             return None, 'halt_reachable'
-        written = history_write(state, symbol, write, n)
+        written = write_symbol(state, symbol, write)
         side = 0 if direction == -1 else 1
         pushed = rs if side == 0 else ls
         dest = 1 - side
@@ -174,7 +199,7 @@ def ngram_certificate(machine, width=3, limit=10000):
     return (grams[0], grams[1], configs), 'closed'
 
 
-def check_ngram(machine, certificate, width=3):
+def check_ngram(machine, certificate, width=3, history=2):
     """Independent closure check; the producer's queue/joins are not trusted."""
     if certificate is None:
         return False
@@ -190,7 +215,7 @@ def check_ngram(machine, certificate, width=3):
         write, direction, target = machine[2 * state + symbol % 2]
         if target is None:
             return False
-        written = history_write(state, symbol, write, len(machine) // 2)
+        written = history_write(state, symbol, write, len(machine) // 2, history)
         if direction == -1:
             if rs not in right:
                 return False

@@ -20,3 +20,17 @@ reproduces the established BB2/BB3 cross-checks and champion runtime.
 This claim does **not** assert that all four-state machines have been decided,
 and does not upgrade `BB(4) = 107` to a Lean-verified upper bound. No Lean changes
 are part of this milestone.
+
+The phase-3b follow-up is also **`tested`**: the reduced Python TNF has
+858,909 leaves and matches the released Coq-BB5 leaf set and halting partition
+exactly. The baseline with cycle comparison leaves 232 unresolved; longer
+cycle simulation and tuned fixed/LRU-history n-grams reduce this to two.
+Thus **858,907 of the 858,909 reduced leaves receive local Python verdicts**,
+with maximum observed halting time 107. The two unresolved leaves are exactly
+the published REPWL cases, but external classifications are not imported as
+local proofs. See [bb4_tnf2.json](../bb4_tnf2.json) and
+[bb4_tnf2_remaining.txt](../bb4_tnf2_remaining.txt).
+
+The reductions require runtime-preserving halt normalization, state renaming,
+reflection, and generic all-live pruning lemmas in a later Lean port; their
+precise obligations and computational checks are documented in NOTES.
