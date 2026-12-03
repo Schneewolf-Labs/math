@@ -39,7 +39,7 @@ def main():
         for row in failed:
             module=row['module'];match=re.fullmatch(r'SchneewolfMath.BusyBeaver.BB4.Part(\d+)',module)
             log=(directory/(module+'.log')).read_text()
-            if match is None or 'RSS guard:' not in log:
+            if match is None or not any(marker in log for marker in ('RSS guard:', 'Stack overflow detected')):
                 print('UNRESOLVED BUILD ERROR:',module,flush=True);raise SystemExit(1)
             index=int(match[1]);new_depth=depth.get(index,5)+1
             if new_depth>7:

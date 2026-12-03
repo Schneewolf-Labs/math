@@ -959,3 +959,15 @@ BB4 checks proceed before unrelated BB3 and matrix checks. At launch there are
 201 generated prefix modules and one BB4 assembly module. Generated sources
 not yet verified remain uncommitted; the staged theorem source is not itself
 an assertion that the final kernel build has passed.
+
+
+The first cold attempt completed 26 modules (13 BB4 prefix modules), with maximum
+successful RSS **2,783,136 KiB** in `Part010`. `Part006` exceeded the RSS limit;
+`Part011` and other active modules also exposed Lean's default thread-stack
+limit. No failed module is counted as verified. The build configuration now
+uses a 64 MiB thread stack (`-s65536`) and the supervisor treats stack exhaustion
+as a reason to deepen the tree split, subject to the same physical RSS guard.
+The follow-up supervisor waits for the first attempt to exit, then starts a new
+cold profile under `/tmp/bb4-final-cold-retry`; its log is
+`/tmp/bb4-final-cold-retry.log`. This preserves the four-process cap. The
+remaining generated modules and final assembly are still unverified/uncommitted.
