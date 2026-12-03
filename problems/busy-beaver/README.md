@@ -56,6 +56,9 @@ The reduced tree has 858,909 leaves, exactly matching the Coq-BB5 release.
 Tuned Python deciders leave two unresolved REPWL cases; the maximum observed
 halting time is 107. This remains computational evidence (`tested`), with no
 new Lean upper-bound theorem. See [C3](claims/c3-bb4-survey.md) and [NOTES](NOTES.md).
+Those two REPWL machines are now individually proved nonhalting in Lean
+(`BB4Hard.m1_nonhalting`, `BB4Hard.m2_nonhalting`, kernel-only) via explicit
+bouncer invariants; the rest of the four-state tree is not yet in Lean.
 
 The three-state representation has 16 actions per entry and **16^6 = 16,777,216**
 total tables. `TNF.lean` proves complete coverage by branching at the first

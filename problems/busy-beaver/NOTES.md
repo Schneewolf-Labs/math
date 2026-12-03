@@ -671,3 +671,41 @@ setsid nohup sh -c 'python3 -u problems/busy-beaver/scripts/bb4_tnf2.py; echo rc
 source hash agrees. `--workers` accepts only 1 through 4. The optional
 `--coq-csv` comparison is skipped explicitly in the report if the file is absent;
 it is not required to perform any enumeration or local certificate check.
+
+## 2026-12-03: phase 3c, the two REPWL holdouts proved nonhalting in Lean
+
+`SchneewolfMath/BusyBeaver/BB4Hard.lean` proves, kernel-only (axioms:
+`propext`, `Classical.choice`, `Quot.sound`),
+
+```lean
+theorem m1_nonhalting : ∀ k, ¬ HaltsIn M1 k   -- 1RB0RB_1LC1RB_---0LD_1RA1LD
+theorem m2_nonhalting : ∀ k, ¬ HaltsIn M2 k   -- 1RB1LA_1LA0RC_1LD1RC_---0LA
+```
+
+against the trusted `Defs.lean` semantics. The undefined entry (`C0` for M1,
+`D0` for M2) is encoded as `(true, .R, none)`; the write/move of a halting
+entry are irrelevant to `HaltsIn` (only the step into `none` is counted), and
+the proofs show the entry is never reached anyway.
+
+Despite needing RepWL in Coq-BB5, both machines are plain bouncers with an
+explicit three-parameter invariant. Notation `1^k [X] 1^m 0 1^j`: blank
+outside the displayed cells, head on the bracketed `0` cell in state `X`.
+
+* **M1**: family `1^k [D] 1^m 0 1^j`, `m` even, `k + j` odd.
+  Sweep (`m ≥ 2`): to `(k+1, m-2, j+1)` in `2m+1` steps, head +1.
+  Turnaround (`m = 0`): to `(0, k+j+1, 1)` in `k+2j+5` steps, head to `p-k-1`.
+  Start: blank `[A]` reaches `(0, 0, 1)` in 3 steps.
+* **M2**: family `1^k [A] 1^m 0 1^k`, `m` even.
+  Sweep (`m ≥ 2`): to `(k+1, m-2)` in `2m+1` steps; turnaround (`m = 0`): to
+  `(0, 2k+2)` in `k+3` steps. Start is `(0, 0)`.
+
+Odd `m = 1` would reach the halting entry in both machines (parity is what
+the invariant protects). In the Lean proof, each macro rule is a chain of
+single-step lemmas plus two block lemmas (`run_right`/`run_left`: a state
+that rewrites `1` as `1` and keeps moving crosses `1^n`, by induction on `n`);
+`progress_neverHalts` turns "every member reaches a member in `> 0` steps"
+into nonhalting via strong induction on the claimed halting time.
+
+`problems/busy-beaver/scripts/hard_machines.py` checks every predicted macro
+transition against direct simulation, comparing the full tape, for 100 million
+steps per machine, and confirms that `m = 1` halts.
