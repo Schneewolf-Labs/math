@@ -1,0 +1,88 @@
+GhostNGram.window_take : ∀ (k : Nat) (s : Nat → Nat), List.take k (GhostNGram.window (k + 1) s) = GhostNGram.window k s
+'SchneewolfMath.BusyBeaver.GhostNGram.window_take' does not depend on any axioms
+GhostNGram.window_head : ∀ (k : Nat) (s : Nat → Nat), (GhostNGram.window (k + 1) s).headD 0 = s 0
+'SchneewolfMath.BusyBeaver.GhostNGram.window_head' does not depend on any axioms
+GhostNGram.window_push : ∀ (k v : Nat) (s : Nat → Nat),
+  GhostNGram.window (k + 1) (GhostNGram.push v s) = v :: GhostNGram.window k s
+'SchneewolfMath.BusyBeaver.GhostNGram.window_push' does not depend on any axioms
+@GhostNGram.treeHas_sound : ∀ {n : Nat} (q : Fin n) (here : Nat) (left right : List Nat) (t : GhostNGram.LocalTree n),
+  GhostNGram.treeHas q here left right t = true →
+    ∃ written, { state := q, here := here, left := left, right := right, written := written } ∈ t.values
+'SchneewolfMath.BusyBeaver.GhostNGram.treeHas_sound' depends on axioms: [propext]
+@GhostNGram.hasLocal_sound : ∀ {n : Nat} (S : GhostNGram.Certificate n) (q : Fin n) (here : Nat)
+  (left right : List Nat),
+  GhostNGram.hasLocal S q here left right = true →
+    ∃ written, { state := q, here := here, left := left, right := right, written := written } ∈ S.configs.values
+'SchneewolfMath.BusyBeaver.GhostNGram.hasLocal_sound' depends on axioms: [propext]
+@GhostNGram.closed_successor : ∀ {n : Nat} (M : Machine n) (S : GhostNGram.Certificate n) (width : Nat),
+  GhostNGram.checkClosed M S width = true →
+    ∀ (c : Config n), GhostNGram.Matches S width c → ∃ e, step M c = some e ∧ GhostNGram.Matches S width e
+'SchneewolfMath.BusyBeaver.GhostNGram.closed_successor' depends on axioms: [propext, Quot.sound]
+@GhostNGram.check_neverHalts : ∀ {n : Nat} [inst : NeZero n] (M : Machine n) (S : GhostNGram.Certificate n)
+  (width : Nat), GhostNGram.check M S width = true → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.GhostNGram.check_neverHalts' depends on axioms: [propext, Quot.sound]
+fin4_cases : ∀ (q : Fin 4), q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3
+'SchneewolfMath.BusyBeaver.fin4_cases' depends on axioms: [propext, Quot.sound]
+liveAgreement4_neverHalts : ∀ (P : PartialMachine 4) (H : Machine 4),
+  liveAgreement4 P H = true → (∀ (k : Nat), ¬HaltsIn H k) → ∀ (M : Machine 4), Extends M P → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.liveAgreement4_neverHalts' depends on axioms: [propext, Quot.sound]
+@livePartial_neverHalts : ∀ {n : Nat} [inst : NeZero n] (H : Machine n),
+  (∀ (k : Nat), ¬HaltsIn H k) → ∀ (M : Machine n), Extends M (livePartial H) → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.livePartial_neverHalts' depends on axioms: [propext, Quot.sound]
+m1_leaf_neverHalts : ∀ (M : Machine 4), Extends M (livePartial BB4Hard.M1) → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.m1_leaf_neverHalts' depends on axioms: [propext, Classical.choice, Quot.sound]
+m2_leaf_neverHalts : ∀ (M : Machine 4), Extends M (livePartial BB4Hard.M2) → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.m2_leaf_neverHalts' depends on axioms: [propext, Classical.choice, Quot.sound]
+m1_leaf_missing : ∀ (q : Fin 4) (b : Bool), livePartial BB4Hard.M1 q b = none ↔ q = 2 ∧ b = false
+'SchneewolfMath.BusyBeaver.m1_leaf_missing' depends on axioms: [propext, Quot.sound]
+m2_leaf_missing : ∀ (q : Fin 4) (b : Bool), livePartial BB4Hard.M2 q b = none ↔ q = 3 ∧ b = false
+'SchneewolfMath.BusyBeaver.m2_leaf_missing' depends on axioms: [propext, Quot.sound]
+completion4_eq : ∀ (P : PartialMachine 4), completion4 P = haltCompletion P
+'SchneewolfMath.BusyBeaver.completion4_eq' depends on axioms: [propext, Quot.sound]
+leafCheck4_sound : ∀ (db : CertificateDB4) (P : PartialMachine 4), leafCheck4 db P = true → LeafBound4 P
+'SchneewolfMath.BusyBeaver.leafCheck4_sound' depends on axioms: [propext, Quot.sound]
+@firstQuery_undefined : ∀ {n : Nat} (P : PartialMachine n) (fuel : Nat) (c : Config n) (q : Fin n) (b : Bool),
+  firstQuery P fuel c = some (q, b) → P q b = none
+'SchneewolfMath.BusyBeaver.firstQuery_undefined' depends on axioms: [propext]
+@extends_before_define : ∀ {n : Nat} (P : PartialMachine n) (q : Fin n) (b : Bool) (a : Action n),
+  P q b = none → ∀ (M : Machine n), Extends M (defineAction P q b a) → Extends M P
+'SchneewolfMath.BusyBeaver.extends_before_define' depends on axioms: [propext]
+@firstQuery_haltWithin : ∀ {n : Nat} (P : PartialMachine n) (M : Machine n),
+  Extends M P →
+    ∀ (q : Fin n) (b : Bool),
+      (M q b).snd.snd = none →
+        ∀ (fuel : Nat) (c : Config n), firstQuery P fuel c = some (q, b) → ∃ j, j ≤ fuel ∧ HaltsFrom M j c
+'SchneewolfMath.BusyBeaver.firstQuery_haltWithin' depends on axioms: [propext, Quot.sound]
+query_halt_leafBound : ∀ (P : PartialMachine 4) (q : Fin 4) (b : Bool),
+  firstQuery P 107 initial = some (q, b) → LeafBound4 (defineAction P q b (true, Dir.R, none))
+'SchneewolfMath.BusyBeaver.query_halt_leafBound' depends on axioms: [propext, Quot.sound]
+checkLiveTree4_sound : ∀ (db : CertificateDB4) (fuel introduced : Nat) (first : Bool) (P : PartialMachine 4),
+  checkLiveTree4 db fuel introduced first P = true → SubtreeBound4 fuel introduced first P
+'SchneewolfMath.BusyBeaver.checkLiveTree4_sound' depends on axioms: [propext, Quot.sound]
+subtree4_of_children : ∀ (fuel introduced : Nat) (first : Bool) (P : PartialMachine 4),
+  (firstQuery P 107 initial = none → LeafBound4 P) →
+    (∀ (q : Fin 4) (b : Bool),
+        firstQuery P 107 initial = some (q, b) →
+          fuel ≠ 0 →
+            ∀ (a : Action 4),
+              a ∈ slimLiveActions 4 introduced first →
+                SubtreeBound4 fuel (nextIntroduced introduced a) false (defineAction P q b a)) →
+      SubtreeBound4 (fuel + 1) introduced first P
+'SchneewolfMath.BusyBeaver.subtree4_of_children' depends on axioms: [propext, Quot.sound]
+subtree4_upper : SubtreeBound4 8 1 true emptyPartial → ∀ (M : Machine 4) (k : Nat), HaltsIn M k → k ≤ 107
+'SchneewolfMath.BusyBeaver.subtree4_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@every_append_true : ∀ {α : Type} (f : α → Bool) (xs ys : List α),
+  every f xs = true → every f ys = true → every f (xs ++ ys) = true
+'SchneewolfMath.BusyBeaver.every_append_true' depends on axioms: [propext]
+@ghost_closed_node : ∀ {n : Nat} (f : GhostNGram.Local n → Bool) (a : GhostNGram.Local n)
+  (l r : GhostNGram.LocalTree n),
+  f a = true →
+    every f l.values = true → every f r.values = true → every f (GhostNGram.LocalTree.node a l r).values = true
+'SchneewolfMath.BusyBeaver.ghost_closed_node' depends on axioms: [propext]
+@ghost_check_of_parts : ∀ {n : Nat} [inst : NeZero n] (M : Machine n) (S : GhostNGram.Certificate n) (width : Nat),
+  (GhostNGram.hasLocal S 0 0 (GhostNGram.window (width + 1) fun x => 0) (GhostNGram.window (width + 1) fun x => 0) &&
+          decide ((GhostNGram.window (width + 1) fun x => 0) ∈ S.left) &&
+        decide ((GhostNGram.window (width + 1) fun x => 0) ∈ S.right)) =
+      true →
+    GhostNGram.checkClosed M S width = true → GhostNGram.check M S width = true
+'SchneewolfMath.BusyBeaver.ghost_check_of_parts' depends on axioms: [propext, Quot.sound]

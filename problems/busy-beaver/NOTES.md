@@ -850,3 +850,60 @@ into nonhalting via strong induction on the claimed halting time.
 `problems/busy-beaver/scripts/hard_machines.py` checks every predicted macro
 transition against direct simulation, comparing the full tape, for 100 million
 steps per machine, and confirms that `m = 1` halts.
+
+
+## 2026-12-03: BB4 final assembly, checker/certificate milestone
+
+The merged `BB4Hard.M1` and `M2` proofs transfer to every completion of their
+actual slim leaves. `livePartial` removes a known nonhalter's halting entries;
+`livePartial_neverHalts` applies `neverHalts_transfer`. `m1_leaf_missing` and
+`m2_leaf_missing` prove that exactly C0 and D0, respectively, are missing.
+`liveAgreement4_neverHalts` checks all live table entries and transfers the
+known nonhalting theorem without assumptions about replacement instructions.
+
+`GhostNGram.lean` checks arbitrary-width n-gram languages and arbitrary ghost
+alphabets. A certificate supplies the ghost symbol written by each local
+configuration; its parity must equal the trusted instruction's write bit.
+All overlapping successors must belong to the closed local set. The invariant
+covers both entire infinite half-tapes. Ghost-history and LRU algorithms are
+therefore untrusted certificate producers, with no additional semantic axiom.
+Balanced lookup checks the full local configuration; hash collisions/order errors
+can only cause rejection. Each certificate's closure can be split into separate
+kernel declarations with `ghost_closed_node` and `ghost_check_of_parts`.
+
+`BB4Check.lean` supplies the leaf checker and a proof-carrying database of known
+nonhalting machines. Each expensive ghost certificate is checked once in its
+own declaration. Tree reductions only check live-entry agreement with the
+proved machine. Absent database entries use the established abstract decider.
+`firstQuery_haltWithin` and `query_halt_leafBound` discharge all canonical halt
+children symbolically from the 107-step query budget. `checkLiveTree4_sound`,
+`subtree4_of_children`, and `subtree4_upper` assemble the unchanged slim coverage.
+
+The detached Python generation in `/tmp/bb4-final-generate.log` finished rc=0,
+with exactly 858,909 leaves: 249,693 halts, 434,805 abstract, 174,409 ghost n-gram,
+and two REPWL leaves. There are zero unknowns. History-free width-2/3 certificates
+close most cycle cases, so a separate translated-cycle proof is unnecessary.
+The 174,409 certificates contain 3,887,219 local configurations in total.
+The largest has 5,419 locals. `bb4-certificate-report.json` records stage counts.
+Compressed untrusted data are in `/tmp/bb4-final-certificates` (9.3 MiB).
+
+Reproduce certificate generation with:
+
+```sh
+python3 problems/busy-beaver/scripts/generate_bb4_certificates.py \
+  --output /tmp/bb4-final-certificates --workers 4
+python3 problems/busy-beaver/scripts/generate_bb4_checks.py \
+  --certificates /tmp/bb4-final-certificates
+```
+
+Run these and all long Lean builds detached under `setsid nohup`, preserving an
+exit-status log. The generated checker modules split at three live actions,
+with separate fifth-action tree declarations. Certificate closures split at
+64 locals. Every generated verdict is independently kernel checked; Python
+classifications are never used as axioms.
+
+The checker milestone gate `/tmp/bb4-final-milestone2.log` passed with rc=0,
+checking 6,417 constants and no forbidden axioms. All new statements and axiom
+reports are in `bb4-checks.txt`. The first fourth-action subtree profile exceeded
+the 3.4 GB limit and was stopped; tree reductions are being split further before
+the generated proof modules are accepted. This milestone does not assert `bb4`.
