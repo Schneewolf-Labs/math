@@ -1079,3 +1079,15 @@ Part011's total measured module work was 392.92 s; the large certificate's was
 372.57 s (these sums overlap under parallel scheduling and are not elapsed time).
 The complete BB4 build has advanced to `/tmp/bb4-cold-v3/attempt-001/` and is
 still running; neither the full cold maximum nor `bb4` verification is yet claimed.
+
+At the 22:06 UTC checkpoint, **all five previously failing prefixes** (006, 011,
+014, 016, 018) pass in the calibrated layout. Thirty complete prefix interfaces
+and every generated module they import are cold-verified against current source
+hashes. Across the continuing run there are **420 successful cold module
+compilations, zero failures**, and a maximum of **1,633,940 KiB**
+(`Part016Tree006`). The two measured stages total 575.98 s so far; this is a
+progress snapshot, not the total time of a completed build. The source-hashed
+snapshot is `bb4-cold-progress.json`. The full run remains detached as PID
+511638, with no budget-triggered repartitions so far. Remaining work is to finish
+all modules and the unconditional `bb4` assembly, pass `verify_lean.sh`, obtain
+the final axiom report, and commit the remaining verified generated sources.
