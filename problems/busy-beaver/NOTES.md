@@ -1030,3 +1030,19 @@ failures, rather than adding declarations to the same oversized file. It stops
 on logical errors. Both before and after verification it checks the original
 SHA-256 of trusted `Defs.lean`. Every accepted profile must be ≤3,100 MiB;
 failed or guard-killed attempts are never reported as successful measurements.
+
+The complete replacement for previously failing **Part011 passed**: 83 generated
+modules, maximum **1,033,928 KiB** (`Part011Join000`), **144.40 s** elapsed with
+three workers. All 83 generated sources were cold; core imports were cached.
+The module-level report is `bb4-part011-profile.json`. This establishes the
+whole subtree bound, not only certificate samples. Logs:
+`/tmp/bb4-profile-v2/part011.log` and `/tmp/bb4-profile-v2/part011/`.
+
+The isolated largest-certificate profile supports larger proof batches than the
+initial conservative estimate. The next full generation uses certificate work
+60,000, closure-check work 40,000, 32 nodes per tree reduction, and 256 tree
+nodes per file (assembly remains 24 parents per file). Closure-proof modules
+import only actual dependencies, allowing independent branches to compile in
+parallel. These calibrated budgets remain subject to cold measurement and the
+3,100 MiB guard; successful Part011 measurements above refer to the earlier
+20,000/3,000/128 budgets recorded by commit `3c36500`.
