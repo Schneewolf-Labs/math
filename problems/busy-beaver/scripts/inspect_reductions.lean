@@ -1,4 +1,4 @@
-import SchneewolfMath.BusyBeaver.TNFReductions
+import SchneewolfMath.BusyBeaver.SlimTNF
 
 open SchneewolfMath.BusyBeaver
 
@@ -50,3 +50,35 @@ open SchneewolfMath.BusyBeaver
 #print axioms firstQuery_usesStates
 #check @tnf_introduce
 #print axioms tnf_introduce
+#check @canonicalHalt_canonical
+#print axioms canonicalHalt_canonical
+#check @rename_canonical
+#print axioms rename_canonical
+#check @exists_normalized
+#print axioms exists_normalized
+#check @mem_slimLiveActions
+#print axioms mem_slimLiveActions
+#check @pending_define
+#print axioms pending_define
+#check @definedLive_define
+#print axioms definedLive_define
+#check @last_live_neverHalts
+#print axioms last_live_neverHalts
+#check @slimTree_representative
+#print axioms slimTree_representative
+#check @allCells_length
+#print axioms allCells_length
+#check @allCells_pending
+#print axioms allCells_pending
+#check @slimTree_coverage
+#print axioms slimTree_coverage
+#check @tnf4_coverage
+#print axioms tnf4_coverage
+#check @checkSlimTree_leaf
+#print axioms checkSlimTree_leaf
+#check @checkSlimTree_of_children
+#print axioms checkSlimTree_of_children
+#check @checkSlimTree_sound
+#print axioms checkSlimTree_sound
+#check @checkSlim4_sound
+#print axioms checkSlim4_sound

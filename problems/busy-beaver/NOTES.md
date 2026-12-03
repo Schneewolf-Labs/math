@@ -705,3 +705,110 @@ Trusted `Defs.lean` SHA-256 remains
 These are reduction lemmas, not a claim of `BB 4 107`. The slim-tree coverage
 and leaf checking/assembly are separate obligations. The two REPWL machines'
 nonhalting proofs are being supplied on another branch and are not duplicated.
+
+
+## 2026-12-03: slim TNF coverage in Lean
+
+`SlimTNF.lean` proves `slimTree_coverage` for every nonzero state count and every
+simulation budget. The four-state specialization is exactly:
+
+```lean
+theorem tnf4_coverage (M : Machine 4) :
+    (∀ k, ¬ HaltsIn M k) ∨
+      ∃ (N : Machine 4) (Q : PartialMachine 4),
+        SlimLeaf 107 8 1 true emptyPartial Q ∧ Extends N Q ∧
+          ∀ k, HaltsIn N k ↔ HaltsIn M k
+```
+
+The left alternative discharges the omitted all-live completions. Every other
+machine has a representative completion of a slim leaf with the same exact
+runtime propositions. The proof normalizes halting entries and first direction
+at the root, and applies `tnf_introduce` at each live query. The proof-only
+`Pending` list tracks undefined entries; no completion is lost when the last
+entry's live alternatives are omitted. `DefinedLive` records why those omitted
+completions are all-live. No claim of nonhalting follows from simulation timeout.
+
+`SlimLeaf` and `checkSlimTree` have the same branch layout as `bb4_tnf2.py`:
+canonical halt first; live actions in write/direction/target order; first move
+rightward; targets below `min n (introduced+1)`; halt-only at the final missing
+entry. The query is `firstQuery P 107 initial`, which replays the prefix instead
+of storing Python's current configuration and elapsed time. A halting child is
+terminal immediately. A query-free leaf can be a halt or timeout; its verdict
+still needs proof.
+
+`checkSlim4_sound` says that a successful `checkSlim4 leaf`, together with the
+leaf checker's soundness for all completions, bounds every four-state halting
+time by 107. It makes no assumption that a particular leaf checker succeeds.
+The exact statements/axiom reports are appended to `reductions-checks.txt`.
+
+### Splitting and measured memory
+
+`checkSlimTree_of_children` assembles independently proved child checks at any
+action prefix. Its proof uses only child theorem statements and does not
+re-evaluate the child checkers. A future generator can split at two or three
+live actions, and split larger subtrees further into separate declarations in
+the same module, exactly as the BB3 memory fix did. Give each expensive
+`decide +kernel` its own declaration to reset the kernel reduction cache.
+Materialize tables/certificate data within those subtrees as needed. Do not
+prove the entire `checkSlim4` equality in one kernel reduction.
+
+Fresh elaboration and kernel checking, using `/usr/bin/time -v lake env lean
+-o /tmp/NAME.olean SOURCE` with cached imports, measured:
+
+| Module | Peak RSS (KiB) | Wall time (s) |
+|---|---:|---:|
+| `Reductions` | 296,996 | 0.27 |
+| `TNFReductions` | 288,320 | 0.19 |
+| `SlimTNF` | 313,144 | 0.36 |
+
+These measurements cover the new proofs, not future certificate modules.
+Run future generated modules with `scripts/build_lean.py --jobs 4 --profile
+/tmp/NEW-PROFILE --max-rss-mib 3240`; 3240 MiB is below 3.4 decimal GB. Split any
+module that exceeds that threshold before final assembly. Long jobs must be
+launched detached and polled. The runtime's per-command PID namespace kills
+background children when the launching shell exits; either use an approved
+outside-sandbox detached launch, or retain the launching shell with `wait` in
+an asynchronous exec session while the work itself runs under `setsid nohup`.
+
+### Remaining BB4 assembly
+
+The reductions, evolving renaming, and slim coverage are proved. Still needed:
+
+- Instantiate a sound leaf checker with the required halting, exact/translated
+  cycle, abstract-invariant, and generalized-history/LRU n-gram certificates
+  (or alternative sound deciders covering the same leaves).
+- Integrate the other branch's two REPWL nonhalting theorems with the actual
+  partial-table completions, using runtime normalization/transfer as needed.
+- Generate and kernel-check the split subtree/certificate modules, prove
+  `checkSlim4 leaf = true`, and combine its upper bound with the already proved
+  `champion4_halts` to obtain `BB 4 107`.
+
+`slimLeafCount` records the numerical enumeration target. The executable
+counter in `scripts/count_slim_tnf.lean` is kernel-proved equal to it by
+`count_eq`; running `lake env lean --run` supplies a native diagnostic count,
+not a kernel proof of the four-state numeral equality. Such an equality is
+optional bookkeeping and is not a premise of `tnf4_coverage` or checker soundness.
+
+
+The detached native count `/tmp/bb4-sym-count.log` completed with `rc=0`:
+
+```text
+BB2, budget=6: 61 leaves
+BB3, budget=21: 5417 leaves
+BB4, budget=107: 858909 leaves
+```
+
+This matches the Python slim tree, including the BB2/BB3 cross-checks. Wall
+time was 245.97 seconds and peak RSS 273,532 KiB. Library counter definitions
+are explicitly `noncomputable` to prevent compiler specialization auxiliaries
+from entering the gate's environment; their computational bodies are unchanged.
+The native counter equality proof (`count_eq`, axioms `[Quot.sound]`) is checked
+separately and never promotes the printed counts to kernel theorems.
+
+
+Final detached gate `/tmp/bb4-sym-final-gate2.log`: **rc=0**, **5,814 constants**
+checked, with no custom or non-standard axioms and zero proof placeholders.
+`inspect_reductions.lean` now reports all 40 new library theorems. The final gate
+also rechecked the executable counter's equality proofs. `Defs.lean` retains
+the SHA-256 recorded above. No full BB4 theorem or kernel proof of the numeral
+858,909 is asserted by this milestone.

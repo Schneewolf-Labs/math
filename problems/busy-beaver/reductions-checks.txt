@@ -91,3 +91,80 @@ reflect_move : ∀ (d : Dir) (p : Int), move (reflectDir d) (-p) = -move d p
                             UsesStates (defineAction P q b (w, d, some (σ.toFun target)))
                               (max introduced (↑(σ.toFun target) + 1))
 'SchneewolfMath.BusyBeaver.tnf_introduce' depends on axioms: [propext, Quot.sound]
+@canonicalHalt_canonical : ∀ {n : Nat} (M : Machine n), CanonicalHalts (canonicalHalt M)
+'SchneewolfMath.BusyBeaver.canonicalHalt_canonical' depends on axioms: [propext]
+@rename_canonical : ∀ {n : Nat} (σ : StatePerm n) (M : Machine n), CanonicalHalts M → CanonicalHalts (renameMachine σ M)
+'SchneewolfMath.BusyBeaver.rename_canonical' depends on axioms: [propext]
+@exists_normalized : ∀ {n : Nat} [inst : NeZero n] (M : Machine n),
+  ∃ N, CanonicalHalts N ∧ (N 0 false).snd.fst = Dir.R ∧ ∀ (k : Nat), HaltsIn N k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.exists_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+@mem_slimLiveActions : ∀ {n introduced : Nat} (first w : Bool) (d : Dir) (q : Fin n),
+  ↑q ≤ introduced → (first = true → d = Dir.R) → (w, d, some q) ∈ slimLiveActions n introduced first
+'SchneewolfMath.BusyBeaver.mem_slimLiveActions' depends on axioms: [propext, Quot.sound]
+@pending_define : ∀ {n : Nat} (P : PartialMachine n) (cells : List (Fin n × Bool)),
+  Pending P cells → ∀ (q : Fin n) (b : Bool) (a : Action n), Pending (defineAction P q b a) (cells.erase (q, b))
+'SchneewolfMath.BusyBeaver.pending_define' depends on axioms: [propext, Classical.choice, Quot.sound]
+@definedLive_define : ∀ {n : Nat} (P : PartialMachine n),
+  DefinedLive P → ∀ (q : Fin n) (b : Bool) (a : Action n), a.snd.snd ≠ none → DefinedLive (defineAction P q b a)
+'SchneewolfMath.BusyBeaver.definedLive_define' does not depend on any axioms
+@last_live_neverHalts : ∀ {n : Nat} [inst : NeZero n] (P : PartialMachine n) (cells : List (Fin n × Bool)),
+  Pending P cells →
+    cells.length ≤ 1 →
+      DefinedLive P →
+        ∀ (q : Fin n) (b : Bool),
+          P q b = none → ∀ (M : Machine n), Extends M P → (M q b).snd.snd ≠ none → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.last_live_neverHalts' depends on axioms: [propext, Quot.sound]
+@slimTree_representative : ∀ {n : Nat} [inst : NeZero n] (bound fuel introduced : Nat) (first : Bool)
+  (P : PartialMachine n) (cells : List (Fin n × Bool)),
+  Pending P cells →
+    cells.length ≤ fuel →
+      0 < introduced →
+        UsesStates P introduced →
+          DefinedLive P →
+            ∀ (M : Machine n),
+              Extends M P →
+                CanonicalHalts M →
+                  (∀ (q : Fin n) (b : Bool),
+                      firstQuery P bound initial = some (q, b) → first = true → (M q b).snd.fst = Dir.R) →
+                    (∀ (k : Nat), ¬HaltsIn M k) ∨
+                      ∃ N Q,
+                        SlimLeaf bound fuel introduced first P Q ∧ Extends N Q ∧ ∀ (k : Nat), HaltsIn N k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.slimTree_representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+allCells_length : ∀ (n : Nat), (allCells n).length = 2 * n
+'SchneewolfMath.BusyBeaver.allCells_length' depends on axioms: [propext, Quot.sound]
+@allCells_pending : ∀ {n : Nat}, Pending emptyPartial (allCells n)
+'SchneewolfMath.BusyBeaver.allCells_pending' depends on axioms: [propext, Quot.sound]
+@slimTree_coverage : ∀ {n : Nat} [inst : NeZero n] (bound : Nat) (M : Machine n),
+  (∀ (k : Nat), ¬HaltsIn M k) ∨
+    ∃ N Q, SlimLeaf bound (2 * n) 1 true emptyPartial Q ∧ Extends N Q ∧ ∀ (k : Nat), HaltsIn N k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.slimTree_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+tnf4_coverage : ∀ (M : Machine 4),
+  (∀ (k : Nat), ¬HaltsIn M k) ∨
+    ∃ N Q, SlimLeaf 107 8 1 true emptyPartial Q ∧ Extends N Q ∧ ∀ (k : Nat), HaltsIn N k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.tnf4_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+@checkSlimTree_leaf : ∀ {n : Nat} [inst : NeZero n] (bound : Nat) (leaf : PartialMachine n → Bool)
+  {fuel introduced : Nat} {first : Bool} {P Q : PartialMachine n},
+  SlimLeaf bound fuel introduced first P Q → checkSlimTree bound leaf fuel introduced first P = true → leaf Q = true
+'SchneewolfMath.BusyBeaver.checkSlimTree_leaf' depends on axioms: [propext, Quot.sound]
+@checkSlimTree_of_children : ∀ {n : Nat} [inst : NeZero n] (bound : Nat) (leaf : PartialMachine n → Bool)
+  (fuel introduced : Nat) (first : Bool) (P : PartialMachine n),
+  (firstQuery P bound initial = none → leaf P = true) →
+    (∀ (q : Fin n) (b : Bool),
+        firstQuery P bound initial = some (q, b) → leaf (defineAction P q b (true, Dir.R, none)) = true) →
+      (∀ (q : Fin n) (b : Bool),
+          firstQuery P bound initial = some (q, b) →
+            fuel ≠ 0 →
+              ∀ (a : Action n),
+                a ∈ slimLiveActions n introduced first →
+                  checkSlimTree bound leaf fuel (nextIntroduced introduced a) false (defineAction P q b a) = true) →
+        checkSlimTree bound leaf (fuel + 1) introduced first P = true
+'SchneewolfMath.BusyBeaver.checkSlimTree_of_children' depends on axioms: [propext]
+@checkSlimTree_sound : ∀ {n : Nat} [inst : NeZero n] (bound : Nat) (leaf : PartialMachine n → Bool)
+  (verdict : Nat → Prop),
+  (∀ (P : PartialMachine n), leaf P = true → ∀ (M : Machine n), Extends M P → ∀ (k : Nat), HaltsIn M k → verdict k) →
+    checkSlimTree bound leaf (2 * n) 1 true emptyPartial = true → ∀ (M : Machine n) (k : Nat), HaltsIn M k → verdict k
+'SchneewolfMath.BusyBeaver.checkSlimTree_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+checkSlim4_sound : ∀ (leaf : PartialMachine 4 → Bool),
+  (∀ (P : PartialMachine 4), leaf P = true → ∀ (M : Machine 4), Extends M P → ∀ (k : Nat), HaltsIn M k → k ≤ 107) →
+    checkSlim4 leaf = true → ∀ (M : Machine 4) (k : Nat), HaltsIn M k → k ≤ 107
+'SchneewolfMath.BusyBeaver.checkSlim4_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
