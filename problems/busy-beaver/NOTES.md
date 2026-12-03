@@ -123,3 +123,16 @@ and frequencies: 1:3456, 2:1152, 3:4176, 4:1432, 5:342, 6:66, 7:138, 8:90,
 Phase 1 is complete. The next target C2, the universal three-state upper bound,
 is not formalized. The four-state universal upper bound is also not claimed.
 The exact-runtime witnesses for both are kernel-checked.
+
+## 2026-12-03: phase-2 first milestone
+
+`TNF.lean` proves `checkTree_complete_coverage`: a successful finite branching
+check with sound partial-machine leaves covers every total machine. Each total
+machine follows the branch labelled by its actual instruction. Missing entries
+and defined halting instructions are distinct; no symmetry is assumed. This is
+a generic completeness milestone, not yet the three-state upper bound.
+
+The first milestone gate passed in 2.17 s, checking 2483 constants (24 modules).
+The three-state representation has **16^6 = 16,777,216** total machines:
+2 writes × 2 directions × 4 optional targets per entry. The phase-2 brief's
+12^6 count used the two-state action count.
