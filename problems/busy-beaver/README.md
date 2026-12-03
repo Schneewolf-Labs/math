@@ -1,7 +1,7 @@
 # Busy Beaver runtimes
 
-The target is `BB(2) = 6`: some two-state, two-symbol machine halts after
-exactly six steps, and every such halting machine stops within six steps.
+**`BB(2) = 6` is kernel-verified**: some two-state, two-symbol machine halts
+after exactly six steps, and every such halting machine stops within six steps.
 The next target is a kernel-only Lean proof of `BB(3) = 21`.
 
 The trusted definitions are in `SchneewolfMath/BusyBeaver/Defs.lean`.
@@ -28,8 +28,27 @@ nonhalting lemmas, and these kernel-checked witnesses:
 | `1RB1LB_1LA0LC_1RZ1LD_1RD0RA` | 107 | `SchneewolfMath.BusyBeaver.champion4_halts` |
 
 The supplied three-state string is correct; no correction was needed.
-Witnesses alone do not prove the upper bounds. See the claims and NOTES for
-precise completion status.
+The full two-state theorem is `SchneewolfMath.BusyBeaver.bb2`:
+
+```lean
+(∃ M : Machine 2, HaltsIn M 6) ∧
+  ∀ (M : Machine 2) (k : Nat), HaltsIn M k → k ≤ 6
+```
+
+Its proof enumerates all 20,736 transition tables. A six-step simulator handles
+9,784 halters. A proved-sound abstract interpreter handles the other 10,952:
+it tracks the state, the scanned cell, its two neighbors, and allowed symbols
+in each infinite tail. A finite closed set of these abstract configurations is
+a nonhalting certificate. The search uses 64 units of fuel; the checker
+independently verifies inclusion of the blank start and closure under every
+possible scanned symbol. Insufficient search fuel cannot create a false proof.
+There are no unknown cases. The counts are reproduced independently by Python.
+
+`Enumeration.lean` proves coverage of every `Machine 2`, with no symmetry
+assumptions. `BB2.lean` closes the exhaustive Bool computation with
+`decide +kernel`. The theorem uses only `propext` and `Quot.sound`.
+The three- and four-state results above are lower-bound witnesses only; their
+universal upper bounds are not proved here.
 
 Run `./scripts/verify_lean.sh` for the kernel/axiom gate and
 `python3 problems/busy-beaver/scripts/verify.py` for the independent Python
