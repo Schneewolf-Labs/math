@@ -104,7 +104,31 @@ def main():
         L.append(f"    runScheme {name} A B = matMul A B :=")
         L.append(f"  checkBrent_sound {name} {name}_ok")
     else:
-        L.append(f"theorem {name}_ok : checkBrentMod 2 {name} = true := by decide +kernel")
+        # Large closed checks retain substantial kernel reduction caches.
+        # Give each outer index a separate declaration; assembly only combines
+        # their checked results, leaving checkBrentMod and its soundness intact.
+        if n * m * m * p * n * p >= 4096:
+            L.append(f"private def {name}_rowCheck (i : Nat) : Bool :=")
+            L.append(f"  allBelow {m} fun k => allBelow {m} fun k' => allBelow {p} fun j =>")
+            L.append(f"  allBelow {n} fun i' => allBelow {p} fun j' =>")
+            L.append(f"    (brentSum {name}.terms i k k' j i' j' - brentRhs i k k' j i' j') % 2 == 0")
+            L.append("")
+            L.append(f"private theorem {name}_shape : {name}.shapeOK = true := by decide +kernel")
+            for i in range(n):
+                L.append(f"private theorem {name}_row{i} : {name}_rowCheck {i} = true := by decide +kernel")
+            L.append("")
+            L.append(f"private theorem {name}_and_true {{a b : Bool}} (ha : a = true) (hb : b = true) :")
+            L.append("    (a && b) = true := by")
+            L.append("  subst ha; subst hb; rfl")
+            L.append("")
+            L.append(f"theorem {name}_ok : checkBrentMod 2 {name} = true := by")
+            L.append(f"  change ({name}.shapeOK && allBelow {n} {name}_rowCheck) = true")
+            proof = "rfl"
+            for i in range(n):
+                proof = f"{name}_and_true ({proof}) {name}_row{i}"
+            L.append(f"  exact {name}_and_true {name}_shape ({proof})")
+        else:
+            L.append(f"theorem {name}_ok : checkBrentMod 2 {name} = true := by decide +kernel")
         L.append("")
         L.append(f"/-- The ⟨{n},{m},{p}⟩ rank-{r} scheme computes the matrix product mod 2 "
                  "(i.e. over F₂). -/")

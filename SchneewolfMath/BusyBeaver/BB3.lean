@@ -18,10 +18,6 @@ theorem first09_checked : checkFirst3 (true, .L, some 0) = true := by decide +ke
 theorem first12_checked : checkFirst3 (true, .R, none) = true := by decide +kernel
 theorem first13_checked : checkFirst3 (true, .R, some 0) = true := by decide +kernel
 
-/-- `a && b = true` from both conjuncts (core's `Bool.and_eq_true` is an Eq of Props here). -/
-theorem and_true_of {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  subst ha; subst hb; rfl
-
 -- Each branch is independently reduced by Lean's kernel. The exhaustive
 -- tree and every supplied certificate remain inside the trusted check.
 theorem all3_checked : checkAll3 = true := by

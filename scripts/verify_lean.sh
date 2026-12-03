@@ -2,6 +2,7 @@
 set -euo pipefail
 
 # Ground-truth Lean 4 verification gate for schneewolf-labs/math.
+# Uses Python 3 to schedule at most four independent module builds.
 # Fails if:
 #   1. lake is not installed
 #   2. `lake build` fails (the library plus every module file under SchneewolfMath/)
@@ -33,6 +34,9 @@ while IFS= read -r f; do
 done < <(find SchneewolfMath -name '*.lean' -type f | LC_ALL=C sort)
 
 echo "==> Running lake build (${#MODULES[@]} modules)..."
+# Build imports first and schedule at most four module compiler processes.
+# The final Lake invocation also checks the library target; its modules are cached.
+python3 scripts/build_lean.py --jobs 4
 lake build "${MODULES[@]}"
 
 echo "==> Checking for sorry / admit..."

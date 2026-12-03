@@ -123,4 +123,63 @@ noncomputable def checkFirst3 (a : Action 3) : Bool :=
   checkTree actions3 partialBound3 (fun P => firstQuery P 21 initial) 5
     (defineAction emptyPartial 0 false a)
 
+/-- One child of a TNF node. A node without a query must pass its own leaf check. -/
+noncomputable def checkChild3 (fuel : Nat) (P : PartialMachine 3) (a : Action 3) : Bool :=
+  match firstQuery P 21 initial with
+  | none => partialBound3 P
+  | some (q, b) =>
+    checkTree actions3 partialBound3 (fun P => firstQuery P 21 initial) fuel
+      (defineAction P q b a)
+
+/-- Splitting computation does not weaken the parent check: all 16 children
+are required, and a missing query still requires a successful leaf check. -/
+theorem checkTree3_of_children (fuel : Nat) (P : PartialMachine 3)
+    (h : every (checkChild3 fuel P) actions3 = true) :
+    checkTree actions3 partialBound3 (fun P => firstQuery P 21 initial)
+      (fuel + 1) P = true := by
+  rw [checkTree]
+  split
+  · rfl
+  · cases hq : firstQuery P 21 initial with
+    | none =>
+      have hp := every_sound _ actions3 h (false, .L, none) (by simp [actions3])
+      simp only [checkChild3, hq] at hp
+      contradiction
+    | some qb =>
+      rcases qb with ⟨q, b⟩
+      unfold checkChild3 at h
+      simpa only [hq] using h
+
+/-- A second-transition branch, independently reduced in a generated module. -/
+noncomputable def checkSecond3 (a b : Action 3) : Bool :=
+  checkChild3 4 (defineAction emptyPartial 0 false a) b
+
+theorem checkFirst3_of_second (a : Action 3)
+    (h : every (checkSecond3 a) actions3 = true) : checkFirst3 a = true :=
+  checkTree3_of_children 4 (defineAction emptyPartial 0 false a) h
+
+/-- A third-transition branch for the larger second-transition subtrees. -/
+noncomputable def checkThird3 (a b c : Action 3) : Bool :=
+  let P := defineAction emptyPartial 0 false a
+  match firstQuery P 21 initial with
+  | none => partialBound3 P
+  | some (q, s) => checkChild3 3 (defineAction P q s b) c
+
+theorem checkSecond3_of_third (a b : Action 3)
+    (h : every (checkThird3 a b) actions3 = true) : checkSecond3 a b = true := by
+  unfold checkSecond3 checkChild3
+  cases hq : firstQuery (defineAction emptyPartial 0 false a) 21 initial with
+  | none =>
+    have hp := every_sound _ actions3 h (false, .L, none) (by simp [actions3])
+    simpa only [checkThird3, hq] using hp
+  | some qs =>
+    rcases qs with ⟨q, s⟩
+    apply checkTree3_of_children
+    unfold checkThird3 at h
+    simpa only [hq] using h
+
+/-- Assemble Boolean checks without reducing their proofs again. -/
+theorem and_true_of {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
+  subst ha; subst hb; rfl
+
 end SchneewolfMath.BusyBeaver

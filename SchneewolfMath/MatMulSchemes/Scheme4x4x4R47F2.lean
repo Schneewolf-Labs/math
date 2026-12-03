@@ -154,7 +154,24 @@ def scheme_4x4x4_r47_f2 : Scheme where
 
 theorem scheme_4x4x4_r47_f2_rank : scheme_4x4x4_r47_f2.terms.length = 47 := rfl
 
-theorem scheme_4x4x4_r47_f2_ok : checkBrentMod 2 scheme_4x4x4_r47_f2 = true := by decide +kernel
+private def scheme_4x4x4_r47_f2_rowCheck (i : Nat) : Bool :=
+  allBelow 4 fun k => allBelow 4 fun k' => allBelow 4 fun j =>
+  allBelow 4 fun i' => allBelow 4 fun j' =>
+    (brentSum scheme_4x4x4_r47_f2.terms i k k' j i' j' - brentRhs i k k' j i' j') % 2 == 0
+
+private theorem scheme_4x4x4_r47_f2_shape : scheme_4x4x4_r47_f2.shapeOK = true := by decide +kernel
+private theorem scheme_4x4x4_r47_f2_row0 : scheme_4x4x4_r47_f2_rowCheck 0 = true := by decide +kernel
+private theorem scheme_4x4x4_r47_f2_row1 : scheme_4x4x4_r47_f2_rowCheck 1 = true := by decide +kernel
+private theorem scheme_4x4x4_r47_f2_row2 : scheme_4x4x4_r47_f2_rowCheck 2 = true := by decide +kernel
+private theorem scheme_4x4x4_r47_f2_row3 : scheme_4x4x4_r47_f2_rowCheck 3 = true := by decide +kernel
+
+private theorem scheme_4x4x4_r47_f2_and_true {a b : Bool} (ha : a = true) (hb : b = true) :
+    (a && b) = true := by
+  subst ha; subst hb; rfl
+
+theorem scheme_4x4x4_r47_f2_ok : checkBrentMod 2 scheme_4x4x4_r47_f2 = true := by
+  change (scheme_4x4x4_r47_f2.shapeOK && allBelow 4 scheme_4x4x4_r47_f2_rowCheck) = true
+  exact scheme_4x4x4_r47_f2_and_true scheme_4x4x4_r47_f2_shape (scheme_4x4x4_r47_f2_and_true (scheme_4x4x4_r47_f2_and_true (scheme_4x4x4_r47_f2_and_true (scheme_4x4x4_r47_f2_and_true (rfl) scheme_4x4x4_r47_f2_row0) scheme_4x4x4_r47_f2_row1) scheme_4x4x4_r47_f2_row2) scheme_4x4x4_r47_f2_row3)
 
 /-- The ⟨4,4,4⟩ rank-47 scheme computes the matrix product mod 2 (i.e. over F₂). -/
 theorem scheme_4x4x4_r47_f2_correct : ∀ (A : Matrix 4 4) (B : Matrix 4 4)

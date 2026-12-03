@@ -267,3 +267,177 @@ bb3 : BB 3 21
 'SchneewolfMath.BusyBeaver.haltCompletion_neverHalts' depends on axioms: [propext, Quot.sound]
 'SchneewolfMath.BusyBeaver.checkNGram_neverHalts' depends on axioms: [propext, Quot.sound]
 ```
+
+
+## 2026-12-03: CI memory bound
+
+The BB3 proof now has 128 generated `(first action, second action)` modules.
+Twenty-four larger second-action branches use 16 separate third-action
+**theorem declarations within the same module**. Each declaration gets a
+fresh kernel reduction cache; this bounds module RSS without adding hundreds
+of tiny files. The eight `FirstNN` modules only assemble the results.
+
+`checkTree3_of_children` proves that the conjunction of all 16 child checks
+implies the parent check. If there is no next query, a child must pass the
+original leaf check. `checkFirst3_of_second` and `checkSecond3_of_third` apply
+this lemma at the two split depths. `checkAll3`, `checkAll3_sound`, certificate
+checking, and the final `theorem bb3 : BB 3 21` are unchanged. `Defs.lean` and
+all certificate data are byte-for-byte unchanged from `12ff467`.
+
+### Diagnosis and scope
+
+A second-action split alone was insufficient: the largest direct cold check,
+`First15Second10`, used **7,991,752 KiB**. An experiment naming every subtree
+in the balanced certificate database still used **7,997,792 KiB**, so that
+change was discarded. With third-action proofs in separate declarations,
+the same module used **2,292,920 KiB** in the diagnostic run. These results
+point to the size of each kernel reduction, rather than duplication of the
+certificate lookup tree, as the useful optimization target. Every computational
+leaf still uses `decide +kernel`; theorem assembly does not re-run those leaves.
+
+Profiling the whole repository also found two pre-existing checks above the
+stricter budget: `BusyBeaver.BB2` at **6,426,476 KiB** and
+`MatMulSchemes.Scheme4x4x4R47F2` at **4,984,284 KiB**. BB2 now checks each first
+action in a separate declaration, and the large matrix scheme checks each
+outer Brent-equation index separately. Their data, checker definitions,
+soundness theorems, and final theorem statements are unchanged. The matrix
+scheme's existing generator reproduces its new proof layout.
+
+`scripts/build_lean.py` schedules at most four module builds, waiting for
+imports to finish before starting an importer. Each invocation builds the
+explicit `+Module` target with one Lean worker. `verify_lean.sh` uses this
+scheduler before its final library build and existing source/axiom gates.
+This bounds compiler-process concurrency independently of the host's CPU count.
+Scheduler tests check the four-worker cap, import ordering, and failure handling.
+
+### Reproduction
+
+```sh
+python3 problems/busy-beaver/scripts/generate_bb3_checks.py --check
+python3 problems/busy-beaver/scripts/verify.py --generate-certificates
+python3 problems/matmul-small-rank/scripts/to_lean.py \
+  problems/matmul-small-rank/runs/4x4x4_r47_f2.json --no-import
+python3 scripts/test_build_lean.py
+```
+
+For a full cold profile, create a shell script containing the following,
+then launch it with `setsid nohup bash SCRIPT > LOG 2>&1 < /dev/null &` and
+poll the log in short calls. The output directory must not already exist.
+
+```sh
+export PATH="$HOME/.elan/bin:$PATH"
+run() {
+  lake clean &&
+  python3 problems/busy-beaver/scripts/measure_lean.py /tmp/bb3-profile &&
+  ./scripts/verify_lean.sh &&
+  lake env lean problems/busy-beaver/scripts/inspect.lean
+}
+run
+echo rc=$?
+```
+
+The profiler runs `/usr/bin/time -v lake build +MODULE` once per module,
+after its imports have been built. It records each command's RSS, wall time,
+and exit status, including all generated leaves and assembly modules, in
+`results.json` and individual `.time`/`.log` files. Its default RSS ceiling is
+3300 MiB (3.4603 decimal GB). This is a cold Lean-artifact build; the operating
+system's file/page cache is not flushed. Measurements use four concurrent
+workers on the shared AMD Ryzen 9 7900 host with Lean 4.19.0.
+
+### Final cold measurements
+
+All **164 modules** passed. Total cold build wall time with four
+workers: **335.81 s** (5 min 35.81 s).
+
+Maximum: **3,306,248 KiB = 3228.76 MiB =
+3.3856 decimal GB**, in `SchneewolfMath.BusyBeaver.BB3.First06Second11`.
+Every module is below 3.5 GB, including BB2, certificate data, matrix schemes,
+and final theorem assembly. Four times the maximum is
+13.54 GB, leaving room for the Lake processes and runner services.
+
+Peak RSS below is GNU time's KiB value (1024 bytes). In the first table,
+row `SS` and column `FF` identify the complete module
+`SchneewolfMath.BusyBeaver.BB3.FirstFFSecondSS`. All 128 modules are listed.
+
+| Second | First02 | First03 | First06 | First07 | First10 | First11 | First14 | First15 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 00 | 270,304 | 273,336 | 273,772 | 274,628 | 273,880 | 273,916 | 274,048 | 273,304 |
+| 01 | 275,064 | 280,732 | 277,808 | 277,924 | 281,752 | 281,896 | 2,523,864 | 2,511,180 |
+| 02 | 274,780 | 847,436 | 279,964 | 1,210,908 | 280,880 | 2,470,660 | 1,915,764 | 1,849,832 |
+| 03 | 843,036 | 279,836 | 1,214,460 | 280,204 | 2,481,132 | 281,220 | 1,839,776 | 1,906,384 |
+| 04 | 265,844 | 274,516 | 273,668 | 273,824 | 274,024 | 274,364 | 274,100 | 273,632 |
+| 05 | 277,040 | 277,528 | 280,748 | 279,736 | 2,521,232 | 2,508,584 | 281,964 | 281,840 |
+| 06 | 271,680 | 1,207,408 | 280,240 | 852,844 | 1,927,916 | 1,724,092 | 280,368 | 2,480,396 |
+| 07 | 1,204,640 | 279,924 | 855,324 | 280,208 | 1,731,220 | 1,918,476 | 2,490,840 | 280,612 |
+| 08 | 266,832 | 274,396 | 274,312 | 274,276 | 273,848 | 273,924 | 273,996 | 273,876 |
+| 09 | 282,208 | 282,372 | 2,579,212 | 2,552,552 | 281,196 | 281,412 | 1,932,220 | 1,816,808 |
+| 10 | 281,608 | 1,829,264 | 281,636 | 3,302,604 | 280,784 | 1,637,284 | 1,548,796 | 2,341,212 |
+| 11 | 1,810,996 | 281,948 | 3,306,248 | 281,620 | 1,616,428 | 280,996 | 2,362,296 | 1,534,652 |
+| 12 | 274,372 | 274,172 | 274,088 | 274,188 | 274,196 | 273,980 | 273,552 | 273,620 |
+| 13 | 2,560,440 | 2,533,848 | 282,740 | 282,652 | 1,979,988 | 1,906,716 | 281,580 | 281,812 |
+| 14 | 282,080 | 3,281,396 | 281,796 | 1,871,932 | 1,627,848 | 2,476,380 | 281,768 | 1,748,580 |
+| 15 | 3,285,248 | 281,884 | 1,961,560 | 281,156 | 2,417,312 | 1,610,360 | 1,696,948 | 281,356 |
+
+Every remaining module follows. Names are relative to `SchneewolfMath`
+except the root module itself; these include all eight first-action assemblies.
+
+| Module | Peak RSS (KiB) | Wall time (s) |
+|---|---:|---:|
+| `SchneewolfMath` | 269,868 | 0.23 |
+| `Basic` | 259,536 | 0.13 |
+| `BusyBeaver.Abstract` | 300,800 | 0.43 |
+| `BusyBeaver.BB2` | 1,983,100 | 33.15 |
+| `BusyBeaver.BB3` | 309,152 | 0.44 |
+| `BusyBeaver.BB3.First02` | 273,428 | 0.23 |
+| `BusyBeaver.BB3.First03` | 272,472 | 0.23 |
+| `BusyBeaver.BB3.First06` | 273,296 | 0.23 |
+| `BusyBeaver.BB3.First07` | 273,480 | 0.23 |
+| `BusyBeaver.BB3.First10` | 273,076 | 0.23 |
+| `BusyBeaver.BB3.First11` | 272,652 | 0.23 |
+| `BusyBeaver.BB3.First14` | 273,124 | 0.23 |
+| `BusyBeaver.BB3.First15` | 272,328 | 0.23 |
+| `BusyBeaver.BB3Certificates` | 2,336,604 | 75.48 |
+| `BusyBeaver.BB3Check` | 310,596 | 0.63 |
+| `BusyBeaver.Champions` | 286,960 | 0.33 |
+| `BusyBeaver.Decider` | 281,188 | 0.23 |
+| `BusyBeaver.Defs` | 273,632 | 0.23 |
+| `BusyBeaver.Enumeration` | 286,116 | 0.43 |
+| `BusyBeaver.FiniteTape` | 278,268 | 0.22 |
+| `BusyBeaver.NGram` | 312,152 | 0.73 |
+| `BusyBeaver.Nonhalting` | 278,160 | 0.23 |
+| `BusyBeaver.Simulation` | 276,992 | 0.23 |
+| `BusyBeaver.TNF` | 289,860 | 0.23 |
+| `GoldbachOther` | 373,060 | 1.03 |
+| `MatMul` | 386,316 | 0.73 |
+| `MatMulSchemes.Scheme2x2x2R7Int` | 289,432 | 0.33 |
+| `MatMulSchemes.Scheme2x2x3R11Int` | 325,852 | 0.43 |
+| `MatMulSchemes.Scheme2x3x3R15Int` | 416,252 | 0.93 |
+| `MatMulSchemes.Scheme2x3x4R20Int` | 585,448 | 1.93 |
+| `MatMulSchemes.Scheme3x3x3R23F2` | 725,392 | 2.63 |
+| `MatMulSchemes.Scheme3x3x3R23Int` | 711,168 | 2.53 |
+| `MatMulSchemes.Scheme3x3x4R29Int` | 1,216,940 | 5.53 |
+| `MatMulSchemes.Scheme4x4x4R47F2` | 1,840,440 | 25.94 |
+| `Sqrt2` | 289,144 | 0.33 |
+| `SumOdds` | 275,880 | 0.23 |
+
+### Final verification
+
+`./scripts/verify_lean.sh` passed in **43.65 s** after the cold build, with
+**915,340 KiB** peak RSS for the complete gate. It checked **5,611 constants**
+and found no placeholders, custom axioms, or non-standard axiom dependencies.
+Cold build plus the subsequent gate took **379.46 s** (6 min 19.46 s), excluding
+the final print-only inspection. The detached wrapper ended with `rc=0`.
+
+Actual Lean output:
+
+```text
+bb3 : BB 3 21
+'SchneewolfMath.BusyBeaver.bb3' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.BusyBeaver.all3_checked' depends on axioms: [propext, Quot.sound]
+```
+
+The split assembly now also uses `Quot.sound` (through the proved assembly
+lemmas); the final `bb3` axiom set is unchanged. No native computation axiom
+is used. The Python cross-check again reproduced the certificate file
+byte-for-byte, covered all 16,777,216 tables, and rejected its negative controls.
+The generated BB3 modules passed `--check`, and both scheduler tests passed.
