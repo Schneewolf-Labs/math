@@ -15,3 +15,4 @@ import SchneewolfMath.BusyBeaver.Champions
 import SchneewolfMath.BusyBeaver.Nonhalting
 import SchneewolfMath.BusyBeaver.FiniteTape
 import SchneewolfMath.BusyBeaver.BB2
+import SchneewolfMath.BusyBeaver.BB3

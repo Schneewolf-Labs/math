@@ -1,8 +1,8 @@
 # Busy Beaver runtimes
 
-**`BB(2) = 6` is kernel-verified**: some two-state, two-symbol machine halts
-after exactly six steps, and every such halting machine stops within six steps.
-The next target is a kernel-only Lean proof of `BB(3) = 21`.
+**`BB(2) = 6` and `BB(3) = 21` are kernel-verified.** In each case a machine
+achieves the stated runtime, and every halting machine with that many states
+stops within the bound. Both claims are `lean-verified` in Lean 4.19.0 without Mathlib.
 
 The trusted definitions are in `SchneewolfMath/BusyBeaver/Defs.lean`.
 The tape is `Int → Bool`; initially it is all zero, with state 0 and head 0.
@@ -47,12 +47,39 @@ There are no unknown cases. The counts are reproduced independently by Python.
 `Enumeration.lean` proves coverage of every `Machine 2`, with no symmetry
 assumptions. `BB2.lean` closes the exhaustive Bool computation with
 `decide +kernel`. The theorem uses only `propext` and `Quot.sound`.
-The three- and four-state results above are lower-bound witnesses only; their
-universal upper bounds are not proved here.
+The three-state upper bound is proved by `SchneewolfMath.BusyBeaver.bb3 : BB 3 21`,
+which also depends only on `propext` and `Quot.sound`. The four-state result
+remains a lower-bound witness only.
+
+The three-state representation has 16 actions per entry and **16^6 = 16,777,216**
+total tables. `TNF.lean` proves complete coverage by branching at the first
+undefined instruction, with no symmetry assumptions. Halting through defined
+instructions transfers to every completion. Nonhalting of the completion that
+fills missing entries with halts also transfers to every completion.
+
+The final TNF pipeline has 106,276 leaves:
+
+| Verdict | Leaves |
+|---|---:|
+| Complete table with no halting targets | 63,360 |
+| Defined halt within 21 steps | 28,340 |
+| Phase-1 abstract invariant | 12,944 |
+| History-augmented 3-gram invariant | 1,632 |
+| Unknown | 0 |
+
+`NGram.lean` checks finite local tape languages carrying two visits of ghost
+state/read-symbol history per cell and proves their projection to the trusted
+bit tape. `BB3Certificates.lean` supplies untrusted certificate data, validated
+inside the kernel computation. The Python generator is not a proof dependency.
+Eight substantial first-transition branches are checked with `decide +kernel`
+in `BB3/First*.lean`; `BB3.lean` assembles all sixteen first-transition cases
+and combines the upper bound with the existing champion witness. See NOTES
+for cold-build timings, the assembly fix, and complete verification evidence.
 
 Run `./scripts/verify_lean.sh` for the kernel/axiom gate and
 `python3 problems/busy-beaver/scripts/verify.py` for the independent Python
-cross-check. The champion proofs use direct kernel reduction of the plain-tape simulator.
+cross-check. Add `--generate-certificates` to reproduce the BB3 data byte-for-byte.
+The champion proofs use direct kernel reduction of the plain-tape simulator.
 The library additionally supports explicit finite-tape traces through
 `checkTrace_sound`. Python and compiled evaluation are not proof dependencies.
 

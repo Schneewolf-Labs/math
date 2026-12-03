@@ -17,7 +17,7 @@ What that means for you as a reader:
 
 | Problem | What it is | Claims (status as written in the claim files) |
 |---------|------------|-----------------------------------------------|
-| [busy-beaver](problems/busy-beaver/README.md) | Maximum halting runtime of two-symbol Turing machines, counting the final halt instruction. | C1 BB(2) = 6: `lean-verified` · C2 BB(3) = 21, next kernel-only upper-bound target: `conjectured`; champion runtimes 6, 21, 107 are `lean-verified` |
+| [busy-beaver](problems/busy-beaver/README.md) | Maximum halting runtime of two-symbol Turing machines, counting the final halt instruction. | C1 BB(2) = 6: `lean-verified` · C2 BB(3) = 21: `lean-verified`; champion runtimes 6, 21, 107 are `lean-verified` |
 | [cubic-prime-factors](problems/cubic-prime-factors/README.md) | Does n³ + n + 1 always have at most two distinct prime factors? No: n = 13 gives 2211 = 3 · 11 · 67. | C1 ω(f(n)) ≤ 2: `refuted` · C2 local divisibility by 2, 3, 5, 7, 9: `informal` · C3 ω(f(n)) is unbounded: `informal` · C4 root counts of x³+x+1 mod p: `tested` · C5 infinitely many n with f(n) prime / ω ≤ 2: `conjectured` |
 | [goldbach-odd-composite](problems/goldbach-odd-composite/README.md) | Goldbach's "other conjecture": every odd composite is p + 2k². False; 5777 and 5993 are the only counterexamples ≤ 10⁶. | *No `claims/` directory; status taken from its README/NOTES.* Computationally `refuted`. The 5777 counterexample is `lean-verified` in `SchneewolfMath/GoldbachOther.lean`. 5993 is not formalized. |
 | [hasse-stepanov](problems/hasse-stepanov/README.md) | Hasse's bound \|a_p\| ≤ 2√p for elliptic curves over F_p, and a toy run of Stepanov's polynomial method (computational phase only). | C1 Hasse bound for 5 ≤ p ≤ 1999: `tested` · C2 Stepanov auxiliary polynomial gives #{f^c = ±1} ≤ p/2 + C√p (81 systems): `tested` · C3 first Lean target, the Stepanov counting lemma (needs Mathlib): `conjectured` |
@@ -31,7 +31,7 @@ All of these are in `SchneewolfMath/`, imported by `SchneewolfMath.lean`, and pa
 
 | Module | Main theorem(s) | Statement |
 |--------|-----------------|-----------|
-| `SchneewolfMath.BusyBeaver.*` | `SchneewolfMath.BusyBeaver.bb2`, `champion2_halts`, `champion3_halts`, `champion4_halts` | BB(2) = 6 by exhaustive kernel checking of 20,736 machines and a sound abstract invariant checker; exact champion runtimes 6, 21, 107 |
+| `SchneewolfMath.BusyBeaver.*` | `SchneewolfMath.BusyBeaver.bb2`, `SchneewolfMath.BusyBeaver.bb3`, `champion2_halts`, `champion3_halts`, `champion4_halts` | C1 BB(2) = 6 and C2 BB(3) = 21: `lean-verified`; exhaustive kernel checks cover 20,736 two-state tables and 106,276 TNF leaves representing all 16,777,216 three-state tables; exact champion runtimes 6, 21, 107 |
 | `SchneewolfMath.Basic` | `SchneewolfMath.add_zero_right` | `n + 0 = n` (toolchain sanity check) |
 | `SchneewolfMath.SumOdds` | `SchneewolfMath.sumOdds_eq_sq` | The sum of the first n odd numbers is n² |
 | `SchneewolfMath.Sqrt2` | `sqrt2_irrational` (root namespace) | `a * a = 2 * (b * b) → a = 0 ∧ b = 0` over `Nat` |
@@ -107,7 +107,7 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
 All scripts use only the Python 3 standard library (3.10+), are deterministic, and exit nonzero if any check fails. Run from the repo root:
 
 ```bash
-python3 problems/busy-beaver/scripts/verify.py                    # champions + all 20,736 two-state machines
+python3 problems/busy-beaver/scripts/verify.py                    # champions + exhaustive BB2 and BB3 TNF coverage
 python3 problems/cubic-prime-factors/scripts/verify.py              # ~3 s; optional arg LIMIT (default 5000)
 python3 problems/goldbach-odd-composite/scripts/verify.py           # <1 s; optional arg LIMIT (default 10^6)
 python3 problems/hasse-stepanov/scripts/hasse_check.py              # ~12 s; args [PMAX] [SAMPLES] [EXHAUSTIVE_MAX]
