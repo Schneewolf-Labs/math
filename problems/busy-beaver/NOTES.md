@@ -1046,3 +1046,26 @@ import only actual dependencies, allowing independent branches to compile in
 parallel. These calibrated budgets remain subject to cold measurement and the
 3,100 MiB guard; successful Part011 measurements above refer to the earlier
 20,000/3,000/128 budgets recorded by commit `3c36500`.
+
+### Calibrated full cold run
+
+The final initial layout has **7,583 generated modules including assembly**:
+1,726 ordinary certificate batches, 78 large-certificate data modules, 1,161
+closure-proof batches, 78 large-certificate completion modules, 3,567 tree
+batches, 570 join batches, and 201 database/201 interface modules. The compact
+per-prefix inventory is `bb4-build-layout.json`; generated sources awaiting
+verification remain in the worktree. A resource-driven repartition can increase
+these counts. The calibrated Part011 now has 39 modules; the largest certificate
+has 131 independently scheduled data/check/completion modules.
+
+The complete cold run starts with Part011 and the 5,419-local certificate, then
+continues to all BB4 modules, the remaining library, the kernel gate, and final
+`#check @bb4` / `#print axioms bb4`. It runs outside the command sandbox, PID
+**511638**, launcher `/tmp/bb4-cold-v3.sh`, log `/tmp/bb4-cold-v3.log`, measurements
+`/tmp/bb4-cold-v3/attempt-NNN/`. Four Lean processes maximum; guard 3,100 MiB.
+The source SHA-256 and whether Lean actually compiled each module are included
+in every measurement row, distinguishing cold results from later cached calls.
+Only successful compiled rows matching the final source hash count as cold
+verification of that source. The launcher's final `rc=` records completion.
+The previous generated sources are retained in
+`/tmp/bb4-profile-v2/previous-bb4-sources` for comparison.

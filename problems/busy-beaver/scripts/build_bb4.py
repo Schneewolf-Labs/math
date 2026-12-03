@@ -17,8 +17,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS_SHA256 = '092da37fa180d60e30369d2e92c083e8915ff4f4070b6615f63e425eff993627'
-DEFAULTS = {'certificate-work': 20000, 'check-work': 3000, 'tree-nodes': 32,
-            'module-nodes': 128, 'join-nodes': 24}
+DEFAULTS = {'certificate-work': 60000, 'check-work': 40000, 'tree-nodes': 32,
+            'module-nodes': 256, 'join-nodes': 24}
 
 
 def verify_defs():
@@ -32,6 +32,7 @@ def main():
     parser.add_argument('--profile', type=Path, required=True)
     parser.add_argument('--certificates', type=Path, required=True)
     parser.add_argument('--cold', action='store_true')
+    parser.add_argument('--preflight-target', action='append', default=[])
     args = parser.parse_args()
     args.profile.mkdir(parents=True, exist_ok=False)
     os.chdir(ROOT)
@@ -43,14 +44,23 @@ def main():
         subprocess.run(['lake', 'clean'], check=True)
     budgets = {}
     attempt = 0
+    targets = args.preflight_target or ['SchneewolfMath.BusyBeaver.BB4']
+    preflight = bool(args.preflight_target)
     while True:
         directory = args.profile/f'attempt-{attempt:03d}'
         command = [sys.executable, 'scripts/build_lean.py', '--jobs', '4', '--profile', str(directory),
-                   '--max-rss-mib', '3100', '--enforce-rss', '--target', 'SchneewolfMath.BusyBeaver.BB4']
-        print('BUILD', attempt, flush=True)
+                   '--max-rss-mib', '3100', '--enforce-rss']
+        for target in targets:
+            command += ['--target', target]
+        print('BUILD', attempt, targets, flush=True)
         proc = subprocess.run(command)
         result = json.loads((directory/'results.json').read_text())
         if proc.returncode == 0:
+            if preflight:
+                preflight = False
+                targets = ['SchneewolfMath.BusyBeaver.BB4']
+                attempt += 1
+                continue
             break
         failed = [r for r in result['results'] if r['rc']]
         if not failed:

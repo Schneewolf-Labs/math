@@ -7,6 +7,7 @@ time -v results; use `lake clean` first for cold module profiles.
 """
 
 import argparse
+import hashlib
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import json
 import os
@@ -127,7 +128,11 @@ def main():
         if out is not None:
             timing = Path(str(out / module) + ".time").read_text()
             rss = re.search(r"Maximum resident set size \(kbytes\): (\d+)", timing)
+        source = ROOT / (module.replace(".", "/") + ".lean")
+        source_hash = hashlib.sha256(source.read_bytes()).hexdigest() if source.exists() else None
+        compiled = bool(re.search(r"(?:Built|Building) " + re.escape(module) + r"(?:\s|$)", output))
         return dict(module=module, rc=proc.returncode, rss_kib=int(rss[1]) if rss else None,
+                    compiled=compiled, source_sha256=source_hash,
                     wall_s=round(time.monotonic() - tick, 2), output=output)
 
     failed = False

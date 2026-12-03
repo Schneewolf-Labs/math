@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Emit split BB4 kernel certificates and slim-tree assembly from untrusted JSONL.
+"""Emit packed BB4 certificates and cost-partitioned kernel proofs.
 
-Every ghost certificate is checked independently. Tree reductions only compare
-live table entries against already proved nonhalters. Prefix modules use separate
-fourth-action checks; large certificate closures are split into <=64-local checks.
+Certificate closure, bounded tree reductions, and partition assembly have
+separate file budgets. Large certificates share packed data and import only
+the closure facts each proof batch needs. No generated verdict is trusted.
 """
 import argparse
 import gzip
 import json
 from pathlib import Path
-import time
 import re
 import bb4_survey as survey
 import bb4_tnf2 as tnf
@@ -163,10 +162,10 @@ def main():
     parser.add_argument('--certificates',type=Path,required=True)
     parser.add_argument('--output',type=Path,default=ROOT/'SchneewolfMath/BusyBeaver/BB4')
     parser.add_argument('--only',type=int)
-    parser.add_argument('--certificate-work',type=int,default=20000)
-    parser.add_argument('--check-work',type=int,default=3000)
+    parser.add_argument('--certificate-work',type=int,default=60000)
+    parser.add_argument('--check-work',type=int,default=40000)
     parser.add_argument('--tree-nodes',type=int,default=32)
-    parser.add_argument('--module-nodes',type=int,default=128)
+    parser.add_argument('--module-nodes',type=int,default=256)
     parser.add_argument('--join-nodes',type=int,default=24)
     args=parser.parse_args();args.output.mkdir(parents=True,exist_ok=True)
     records={}
@@ -226,25 +225,32 @@ def main():
                 continue
             flush()
             # Large certificates share one data module; proof batches release
-            # kernel reduction caches between modules. The import chain keeps
-            # all earlier closure facts available for parent-node assembly.
+            # kernel reduction caches between modules. Import only actual proof
+            # dependencies, so independent branches can compile concurrently.
             lines=[];emit_certificate(j,row,lines,chunk=8)
             source=''.join(lines);at=source.index('theorem ')
             final=source.index(f'noncomputable def {name} :')
             data=write(f'C{j:05d}Data',[source[:at]])
             blocks=re.split(r'(?=^theorem )',source[at:final],flags=re.M)
             c=row['certificate'];unit=(len(c['left'])+len(c['right'])+2)*c['width']
-            checks=[];cost=0;ci=0;previous=data
+            checks=[];cost=0;ci=0;owners={}
+            def check_flush():
+                nonlocal checks,cost,ci
+                if not checks:return
+                names={re.match(r'theorem (\w+)',b)[1] for b in checks}
+                references=set(re.findall(r'\b(c\d+t[lr]*_closed)\b',''.join(checks)))
+                imports=[data]+[owners[r] for r in references-names]
+                mod=write(f'C{j:05d}Check{ci:03d}',checks,imports)
+                for name in names:owners[name]=mod
+                ci+=1;checks=[];cost=0
             for block in blocks:
                 if not block:continue
-                # A terminal chunk contains at most eight locals; an internal
-                # node adds just one primitive check plus proof composition.
+                # Bound primitive reduction work; proof composition is cheap.
                 amount=unit*(1 if 'exact ghost_closed_node' in block else 8)
-                if checks and cost+amount>args.check_work:
-                    previous=write(f'C{j:05d}Check{ci:03d}',checks,[previous]);ci+=1;checks=[];cost=0
+                if checks and cost+amount>args.check_work:check_flush()
                 checks.append(block);cost+=amount
-            if checks:previous=write(f'C{j:05d}Check{ci:03d}',checks,[previous])
-            certificate_modules.append(write(f'C{j:05d}Done',[source[final:]],[previous]))
+            check_flush()
+            certificate_modules.append(write(f'C{j:05d}Done',[source[final:]],[owners[name+'t_closed']]))
         flush()
         dbmodule=write('DB',['noncomputable def db : CertificateDB4 := '+database(sorted(entries))+'\n'],certificate_modules)
         # Choose bounded Boolean reductions first, then pack several disjoint
