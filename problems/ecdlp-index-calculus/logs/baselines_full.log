@@ -1,0 +1,13 @@
+r=20-adding walk, DP bits = bitlen(n)//4 - 1, seed 20261203, 8 curves x 4 targets per size
+bits solves mean log2 n      rho ops rho/sqrt(n)     sd   rho s     bsgs ops bsgs/sqrt(n)
+  20     32       20.00         1728       1.678  0.795    0.00         1573        1.531
+  24     32       23.98         4756       1.177  0.554    0.01         5949        1.455
+  28     32       28.06        22063       1.313  0.662    0.05        24592        1.467
+  32     32       31.94        80088       1.236  0.620    0.20       100456        1.561
+  36     32       36.01       317110       1.195  0.693    0.83       379049        1.433
+  40     32       39.87      1377053       1.354  0.652    3.04      1437216        1.439
+  44     32       44.01      6041083       1.431  0.774   11.52 
+rho: fitted exponent log2(mean ops) ~ 0.4968 log2(n) + 0.524  (7 sizes, 224 solves)
+rho: pooled mean ops/sqrt(n) = 1.341 +- 0.046 (s.e.);  sqrt(pi/2) = 1.253
+bsgs: fitted exponent 0.4967 (+0.669); expected mean ~1.5 sqrt(n)
+all 224 solves verified k*P == Q: True   wall 57.6s

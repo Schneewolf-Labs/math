@@ -1,0 +1,28 @@
+  bits=16: E(p=73327, a=66343, b=34935), n=72973 (prime), n*R=O for 5 random R
+  bits=24: E(p=17913881, a=2064868, b=11015291), n=17910617 (prime), n*R=O for 5 random R
+  bits=32: E(p=5320276081, a=4715354704, b=3811275357), n=5320202383 (prime), n*R=O for 5 random R
+  bits=40: E(p=1044086702143, a=882083150907, b=451237212761), n=1044088235819 (prime), n*R=O for 5 random R
+  bits=48: E(p=272978551702117, a=42969506155841, b=163285143885793), n=272978534063093 (prime), n*R=O for 5 random R
+  prime_order agreed with brute-force count on 18 prime-order curves
+[PASS] ec: prime-order counting vs brute force, n*R = O, group law
+  E(p=944609, a=442182, b=41111) n=946133: S3 vanishes 500/500, S4 vanishes 1000/1000, S3 roots = x(P1+-P2) 500/500; zeros on random tuples: S3 0/500, S4 0/500, S3 on non-summing points 0/500 -> ok
+  E(p=896660112707, a=600245832495, b=70943972769) n=896660933867: S3 vanishes 500/500, S4 vanishes 1000/1000, S3 roots = x(P1+-P2) 500/500; zeros on random tuples: S3 0/500, S4 0/500, S3 on non-summing points 0/500 -> ok
+[PASS] semaev: S3 and S4 vanishing / non-vanishing
+  E(p=18113663, a=11299516, b=11354679) n=18113119: k=17346764 bsgs=17346764 (8331 ops) rho=17346764 (927 ops)
+[PASS] BSGS 2^24 DLP #0
+[PASS] rho 2^24 DLP #0
+  E(p=18113663, a=11299516, b=11354679) n=18113119: k=3673757 bsgs=3673757 (5119 ops) rho=3673757 (8035 ops)
+[PASS] BSGS 2^24 DLP #1
+[PASS] rho 2^24 DLP #1
+  E(p=18113663, a=11299516, b=11354679) n=18113119: k=4509816 bsgs=4509816 (5315 ops) rho=4509816 (15120 ops)
+[PASS] BSGS 2^24 DLP #2
+[PASS] rho 2^24 DLP #2
+  E(p=51787, a=35596, b=21652) n=51803 B=128 semaev: |F|=61 trials=199 rels=35 k=31890 (true 31890)
+[PASS] index calculus (semaev) 2^16 DLP
+  E(p=51787, a=35596, b=21652) n=51803 B=128 table: |F|=61 trials=357 rels=58 k=9236 (true 9236)
+[PASS] index calculus (table) 2^16 DLP
+  E(p=310361, a=15775, b=144187) n=309599 B=256 semaev: |F|=135 trials=1879 rels=249 k=51976 (true 51976)
+[PASS] index calculus (semaev) 2^18 DLP
+  E(p=310361, a=15775, b=144187) n=309599 B=256 table: |F|=135 trials=1044 rels=117 k=197225 (true 197225)
+[PASS] index calculus (table) 2^18 DLP
+selftest: 0 failure(s), 13.1s

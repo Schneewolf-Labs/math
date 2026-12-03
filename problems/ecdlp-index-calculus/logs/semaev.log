@@ -1,0 +1,7 @@
+  E(p=944609, a=442182, b=41111) n=946133: S3 vanishes 2000/2000, S4 vanishes 4000/4000, S3 roots = x(P1+-P2) 2000/2000; zeros on random tuples: S3 0/2000, S4 0/2000, S3 on non-summing points 0/2000 -> ok
+  E(p=3504839903, a=2133612297, b=1489174729) n=3504937571: S3 vanishes 2000/2000, S4 vanishes 4000/4000, S3 roots = x(P1+-P2) 2000/2000; zeros on random tuples: S3 0/2000, S4 0/2000, S3 on non-summing points 0/2000 -> ok
+  E(p=241938136748981, a=141278969438300, b=191804501885628) n=241938127216199: S3 vanishes 2000/2000, S4 vanishes 4000/4000, S3 roots = x(P1+-P2) 2000/2000; zeros on random tuples: S3 0/2000, S4 0/2000, S3 on non-summing points 0/2000 -> ok
+  sympy S4: 540 terms, degree in each x_i = [4, 4, 4, 4], total degree 12
+  symmetric under x1<->x3: True
+  closed-form resultant == sympy.resultant at 50/50 random points mod 1000003
+semaev.py: PASS
