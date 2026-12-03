@@ -1,0 +1,93 @@
+@haltsFrom_sameLive : ∀ {n : Nat} (M N : Machine n),
+  (∀ (q : Fin n) (b : Bool), (M q b).snd.snd = none ↔ (N q b).snd.snd = none) →
+    (∀ (q : Fin n) (b : Bool), (M q b).snd.snd ≠ none → M q b = N q b) →
+      ∀ (k : Nat) (c : Config n), HaltsFrom M k c ↔ HaltsFrom N k c
+'SchneewolfMath.BusyBeaver.haltsFrom_sameLive' depends on axioms: [propext, Quot.sound]
+@haltsIn_sameLive : ∀ {n : Nat} [inst : NeZero n] (M N : Machine n),
+  (∀ (q : Fin n) (b : Bool), (M q b).snd.snd = none ↔ (N q b).snd.snd = none) →
+    (∀ (q : Fin n) (b : Bool), (M q b).snd.snd ≠ none → M q b = N q b) → ∀ (k : Nat), HaltsIn M k ↔ HaltsIn N k
+'SchneewolfMath.BusyBeaver.haltsIn_sameLive' depends on axioms: [propext, Quot.sound]
+@canonicalHalt_haltsIn : ∀ {n : Nat} [inst : NeZero n] (M : Machine n) (k : Nat),
+  HaltsIn (canonicalHalt M) k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.canonicalHalt_haltsIn' depends on axioms: [propext, Quot.sound]
+@allLive_neverHaltsFrom : ∀ {n : Nat} (M : Machine n),
+  (∀ (q : Fin n) (b : Bool), (M q b).snd.snd ≠ none) → ∀ (c : Config n), c.state ≠ none → ∀ (k : Nat), ¬HaltsFrom M k c
+'SchneewolfMath.BusyBeaver.allLive_neverHaltsFrom' does not depend on any axioms
+@allLive_neverHalts : ∀ {n : Nat} [inst : NeZero n] (M : Machine n),
+  (∀ (q : Fin n) (b : Bool), (M q b).snd.snd ≠ none) → ∀ (k : Nat), ¬HaltsIn M k
+'SchneewolfMath.BusyBeaver.allLive_neverHalts' depends on axioms: [propext]
+@haltsFrom_map : ∀ {n m : Nat} (M : Machine n) (N : Machine m) (f : Config n → Config m),
+  (∀ (c : Config n), (f c).state = none ↔ c.state = none) →
+    (∀ (c : Config n), step N (f c) = Option.map f (step M c)) →
+      ∀ (k : Nat) (c : Config n), HaltsFrom N k (f c) ↔ HaltsFrom M k c
+'SchneewolfMath.BusyBeaver.haltsFrom_map' does not depend on any axioms
+reflect_move : ∀ (d : Dir) (p : Int), move (reflectDir d) (-p) = -move d p
+'SchneewolfMath.BusyBeaver.reflect_move' depends on axioms: [propext, Quot.sound]
+@reflect_step : ∀ {n : Nat} (M : Machine n) (c : Config n),
+  step (reflectMachine M) (reflectConfig c) = Option.map reflectConfig (step M c)
+'SchneewolfMath.BusyBeaver.reflect_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@reflectConfig_initial : ∀ {n : Nat} [inst : NeZero n], reflectConfig initial = initial
+'SchneewolfMath.BusyBeaver.reflectConfig_initial' does not depend on any axioms
+@reflect_haltsFrom : ∀ {n : Nat} (M : Machine n) (k : Nat) (c : Config n),
+  HaltsFrom (reflectMachine M) k (reflectConfig c) ↔ HaltsFrom M k c
+'SchneewolfMath.BusyBeaver.reflect_haltsFrom' depends on axioms: [propext, Classical.choice, Quot.sound]
+@reflect_haltsIn : ∀ {n : Nat} [inst : NeZero n] (M : Machine n) (k : Nat), HaltsIn (reflectMachine M) k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.reflect_haltsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rename_step : ∀ {n : Nat} (σ : StatePerm n) (M : Machine n) (c : Config n),
+  step (renameMachine σ M) (renameConfig σ c) = Option.map (renameConfig σ) (step M c)
+'SchneewolfMath.BusyBeaver.rename_step' depends on axioms: [propext, Quot.sound]
+@rename_haltsFrom : ∀ {n : Nat} (σ : StatePerm n) (M : Machine n) (k : Nat) (c : Config n),
+  HaltsFrom (renameMachine σ M) k (renameConfig σ c) ↔ HaltsFrom M k c
+'SchneewolfMath.BusyBeaver.rename_haltsFrom' depends on axioms: [propext, Quot.sound]
+@renameConfig_initial : ∀ {n : Nat} [inst : NeZero n] (σ : StatePerm n),
+  σ.toFun 0 = 0 → renameConfig σ initial = initial
+'SchneewolfMath.BusyBeaver.renameConfig_initial' depends on axioms: [propext]
+@rename_haltsIn : ∀ {n : Nat} [inst : NeZero n] (σ : StatePerm n),
+  σ.toFun 0 = 0 → ∀ (M : Machine n) (k : Nat), HaltsIn (renameMachine σ M) k ↔ HaltsIn M k
+'SchneewolfMath.BusyBeaver.rename_haltsIn' depends on axioms: [propext, Quot.sound]
+@swapState_involution : ∀ {n : Nat} (a b q : Fin n), swapState a b (swapState a b q) = q
+'SchneewolfMath.BusyBeaver.swapState_involution' depends on axioms: [propext]
+@StatePerm.inv_eq_of_fixed : ∀ {n : Nat} (σ : StatePerm n) (q : Fin n), σ.toFun q = q → σ.invFun q = q
+'SchneewolfMath.BusyBeaver.StatePerm.inv_eq_of_fixed' does not depend on any axioms
+@exists_introductionPerm : ∀ {n : Nat} (introduced : Nat) (target : Fin n),
+  ∃ σ, (∀ (q : Fin n), ↑q < introduced → σ.toFun q = q) ∧ ↑(σ.toFun target) ≤ introduced
+'SchneewolfMath.BusyBeaver.exists_introductionPerm' depends on axioms: [propext, Quot.sound]
+@renameMachine_then : ∀ {n : Nat} (σ τ : StatePerm n) (M : Machine n),
+  renameMachine τ (renameMachine σ M) = renameMachine (σ.then τ) M
+'SchneewolfMath.BusyBeaver.renameMachine_then' depends on axioms: [propext, Quot.sound]
+@usesStates_empty : ∀ {n : Nat} (introduced : Nat), UsesStates emptyPartial introduced
+'SchneewolfMath.BusyBeaver.usesStates_empty' does not depend on any axioms
+@rename_extends : ∀ {n : Nat} (P : PartialMachine n) (introduced : Nat),
+  UsesStates P introduced →
+    ∀ (σ : StatePerm n),
+      (∀ (q : Fin n), ↑q < introduced → σ.toFun q = q) → ∀ (M : Machine n), Extends M P → Extends (renameMachine σ M) P
+'SchneewolfMath.BusyBeaver.rename_extends' depends on axioms: [propext]
+@usesStates_defineAction : ∀ {n : Nat} (P : PartialMachine n) (introduced next : Nat),
+  UsesStates P introduced →
+    introduced ≤ next →
+      ∀ (q : Fin n) (b : Bool) (a : Action n),
+        ↑q < next → (∀ (r : Fin n), a.snd.snd = some r → ↑r < next) → UsesStates (defineAction P q b a) next
+'SchneewolfMath.BusyBeaver.usesStates_defineAction' does not depend on any axioms
+@firstQuery_usesStates : ∀ {n : Nat} (P : PartialMachine n) (introduced : Nat),
+  UsesStates P introduced →
+    ∀ (fuel : Nat) (c : Config n),
+      (∀ (r : Fin n), c.state = some r → ↑r < introduced) →
+        ∀ (q : Fin n) (b : Bool), firstQuery P fuel c = some (q, b) → ↑q < introduced ∧ P q b = none
+'SchneewolfMath.BusyBeaver.firstQuery_usesStates' depends on axioms: [propext]
+@tnf_introduce : ∀ {n : Nat} [inst : NeZero n] (P : PartialMachine n) (introduced : Nat),
+  0 < introduced →
+    UsesStates P introduced →
+      ∀ (M : Machine n),
+        Extends M P →
+          ∀ (q : Fin n) (b : Bool),
+            ↑q < introduced →
+              ∀ (w : Bool) (d : Dir) (target : Fin n),
+                M q b = (w, d, some target) →
+                  ∃ σ,
+                    (∀ (r : Fin n), ↑r < introduced → σ.toFun r = r) ∧
+                      ↑(σ.toFun target) ≤ introduced ∧
+                        (∀ (k : Nat), HaltsIn (renameMachine σ M) k ↔ HaltsIn M k) ∧
+                          Extends (renameMachine σ M) (defineAction P q b (w, d, some (σ.toFun target))) ∧
+                            UsesStates (defineAction P q b (w, d, some (σ.toFun target)))
+                              (max introduced (↑(σ.toFun target) + 1))
+'SchneewolfMath.BusyBeaver.tnf_introduce' depends on axioms: [propext, Quot.sound]

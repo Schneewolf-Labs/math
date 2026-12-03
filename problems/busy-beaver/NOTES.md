@@ -671,3 +671,37 @@ setsid nohup sh -c 'python3 -u problems/busy-beaver/scripts/bb4_tnf2.py; echo rc
 source hash agrees. `--workers` accepts only 1 through 4. The optional
 `--coq-csv` comparison is skipped explicitly in the report if the file is absent;
 it is not required to perform any enumeration or local certificate check.
+
+
+## 2026-12-03: generic Lean reductions and evolving state introduction
+
+`Reductions.lean` proves canonical halting-action equivalence, all-live
+nonhalting from any live configuration, tape/head reflection, and state
+permutation invariance, all generic in the state count. It imports only the
+unchanged trusted `Defs.lean`. `StatePerm` explicitly stores a map, its inverse,
+and both inverse laws; a blank-start renaming must fix state 0.
+
+`TNFReductions.lean` proves the evolving step (`tnf_introduce`): whenever a
+partial table uses only labels below `introduced`, a completion's queried live
+target can be moved into `0..introduced` by a permutation fixing every prior
+label. The renamed completion still extends the old table and the selected
+child, with identical `HaltsIn` for every time. The new state count is exactly
+`max introduced (renamedTarget.val + 1)`, so an old target does not introduce a
+state. Each witness is already a full permutation; `renameMachine_then`
+allows their composition, with no deferred finite-extension assumption.
+`firstQuery_usesStates` proves the selected source is introduced and undefined.
+
+The exact `#check` statements and `#print axioms` output for every new theorem
+are in `reductions-checks.txt`, reproduced by
+`lake env lean problems/busy-beaver/scripts/inspect_reductions.lean`.
+The detached gate `/tmp/bb4-sym-generic-gate3.log` passed with `rc=0`, checking
+5,737 constants. All dependencies are among `propext`, `Classical.choice`, and
+`Quot.sound`; several core lemmas have no axioms. No native computation axiom
+is used. Definitions that generated compiler-only auxiliary axioms were made
+`noncomputable`; their bodies still reduce in the kernel.
+
+Trusted `Defs.lean` SHA-256 remains
+`092da37fa180d60e30369d2e92c083e8915ff4f4070b6615f63e425eff993627`.
+These are reduction lemmas, not a claim of `BB 4 107`. The slim-tree coverage
+and leaf checking/assembly are separate obligations. The two REPWL machines'
+nonhalting proofs are being supplied on another branch and are not duplicated.
