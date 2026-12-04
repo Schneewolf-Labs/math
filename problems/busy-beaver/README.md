@@ -4,6 +4,22 @@
 achieves the stated runtime, and every halting machine with that many states
 stops within the bound. Both claims are `lean-verified` in Lean 4.19.0 without Mathlib.
 
+## Prior work and attribution
+
+These Busy Beaver values are classical: `BB(2) = 6`, `BB(3) = 21` (Lin–Radó
+1965) and `BB(4) = 107` (Brady 1983). The modern machine-checked reference is
+**Coq-BB5** (bbchallenge collaboration, *Determination of the fifth Busy Beaver
+value*, arXiv:2509.12337), which proves `BB(5)` and, along the way, `BB(2..4)`
+in Rocq/Coq. A **Lean** formalization of `BB(4)` was shared by **Marcelo Fornet
+in June 2026** (bbchallenge wiki, TMBR June 2026).
+
+This project is therefore an **independent re-derivation, not a first**. What it
+contributes is a second, separate Lean 4 development that (a) uses only the
+kernel — no `native_decide` or other trusted compiled code — and (b) reproduces
+Coq-BB5's four-state enumeration leaf-for-leaf (858,909 leaves). We have not
+audited whether earlier Lean proofs are kernel-only, so we make no "first
+kernel-only" claim. Independent replication is the point.
+
 The trusted definitions are in `SchneewolfMath/BusyBeaver/Defs.lean`.
 The tape is `Int → Bool`; initially it is all zero, with state 0 and head 0.
 Each instruction writes a bit, moves left or right, and enters an optional
