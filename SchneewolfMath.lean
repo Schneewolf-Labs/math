@@ -21,3 +21,4 @@ import SchneewolfMath.BusyBeaver.BB2
 import SchneewolfMath.BusyBeaver.BB3
 import SchneewolfMath.BusyBeaver.BB4Hard
 import SchneewolfMath.BusyBeaver.BB4Check
+import SchneewolfMath.BusyBeaver.BB4

@@ -1,0 +1,43 @@
+import SchneewolfMath.BusyBeaver.BB4.Part099Tree007
+import SchneewolfMath.BusyBeaver.BB4.Part099Tree008
+import SchneewolfMath.BusyBeaver.BB4.Part099Tree009
+import SchneewolfMath.BusyBeaver.BB4.Part099Tree010
+import SchneewolfMath.BusyBeaver.BB4Partition
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+namespace SchneewolfMath.BusyBeaver.BB4.Part099
+noncomputable def p1905 : PartialMachine 4 := unpackPartial4 175460247
+noncomputable def d1905 : SubtreeDB4 := (.node 175460499 ⟨2,4,false,p1914,b1914⟩ (.node 175460394 ⟨2,4,false,p1910,b1910⟩ (.node 175460331 ⟨2,4,false,p1908,b1908⟩ (.node 175460310 ⟨2,4,false,p1907,b1907⟩ (.node 175460289 ⟨2,4,false,p1906,b1906⟩ .empty .empty) .empty) (.node 175460352 ⟨2,4,false,p1909,b1909⟩ .empty .empty)) (.node 175460436 ⟨2,4,false,p1912,b1912⟩ (.node 175460415 ⟨2,4,false,p1911,b1911⟩ .empty .empty) (.node 175460457 ⟨2,4,false,p1913,b1913⟩ .empty .empty))) (.node 175460604 ⟨2,4,false,p1950,b1950⟩ (.node 175460541 ⟨2,4,false,p1932,b1932⟩ (.node 175460520 ⟨2,4,false,p1931,b1931⟩ .empty .empty) (.node 175460562 ⟨2,4,false,p1949,b1949⟩ .empty .empty)) (.node 175460646 ⟨2,4,false,p1968,b1968⟩ (.node 175460625 ⟨2,4,false,p1967,b1967⟩ .empty .empty) (.node 175460667 ⟨2,4,false,p1969,b1969⟩ .empty .empty))))
+theorem b1905 : SubtreeBound4 3 4 false p1905 :=
+  checkPartition4_sound d1905 _ _ _ _ (by decide +kernel)
+noncomputable def p1971 : PartialMachine 4 := unpackPartial4 346992489
+noncomputable def d1971 : SubtreeDB4 := (.node 396001701 ⟨2,4,false,p1980,b1980⟩ (.node 375581196 ⟨2,4,false,p1976,b1976⟩ (.node 363328893 ⟨2,4,false,p1974,b1974⟩ (.node 359244792 ⟨2,4,false,p1973,b1973⟩ (.node 355160691 ⟨2,4,false,p1972,b1972⟩ .empty .empty) .empty) (.node 367412994 ⟨2,4,false,p1975,b1975⟩ .empty .empty)) (.node 383749398 ⟨2,4,false,p1978,b1978⟩ (.node 379665297 ⟨2,4,false,p1977,b1977⟩ .empty .empty) (.node 387833499 ⟨2,4,false,p1979,b1979⟩ .empty .empty))) (.node 416422206 ⟨2,4,false,p2000,b2000⟩ (.node 404169903 ⟨2,4,false,p1982,b1982⟩ (.node 400085802 ⟨2,4,false,p1981,b1981⟩ .empty .empty) (.node 408254004 ⟨2,4,false,p1999,b1999⟩ .empty .empty)) (.node 424590408 ⟨2,4,false,p2002,b2002⟩ (.node 420506307 ⟨2,4,false,p2001,b2001⟩ .empty .empty) (.node 428674509 ⟨2,4,false,p2003,b2003⟩ .empty .empty))))
+theorem b1971 : SubtreeBound4 3 4 false p1971 :=
+  checkPartition4_sound d1971 _ _ _ _ (by decide +kernel)
+noncomputable def p2004 : PartialMachine 4 := unpackPartial4 432758610
+noncomputable def d2004 : SubtreeDB4 := (.node 22045821102 ⟨2,4,false,p2013,b2013⟩ (.node 13040378397 ⟨2,4,false,p2009,b2009⟩ (.node 7637112774 ⟨2,4,false,p2007,b2007⟩ (.node 5836024233 ⟨2,4,false,p2006,b2006⟩ (.node 4034935692 ⟨2,4,false,p2005,b2005⟩ .empty .empty) .empty) (.node 9438201315 ⟨2,4,false,p2008,b2008⟩ .empty .empty)) (.node 16642555479 ⟨2,4,false,p2011,b2011⟩ (.node 14841466938 ⟨2,4,false,p2010,b2010⟩ .empty .empty) (.node 18443644020 ⟨2,4,false,p2012,b2012⟩ .empty .empty))) (.node 31051263807 ⟨2,4,false,p2049,b2049⟩ (.node 25647998184 ⟨2,4,false,p2031,b2031⟩ (.node 23846909643 ⟨2,4,false,p2030,b2030⟩ .empty .empty) (.node 27449086725 ⟨2,4,false,p2048,b2048⟩ .empty .empty)) (.node 34653440889 ⟨2,4,false,p2067,b2067⟩ (.node 32852352348 ⟨2,4,false,p2066,b2066⟩ .empty .empty) (.node 36454529430 ⟨2,4,false,p2068,b2068⟩ .empty .empty))))
+theorem b2004 : SubtreeBound4 3 4 false p2004 :=
+  checkPartition4_sound d2004 _ _ _ _ (by decide +kernel)
+noncomputable def p2073 : PartialMachine 4 := unpackPartial4 1033121457
+noncomputable def d2073 : SubtreeDB4 := (.node 1033121709 ⟨2,4,false,p2130,b2130⟩ (.node 1033121604 ⟨2,4,false,p2094,b2094⟩ (.node 1033121541 ⟨2,4,false,p2076,b2076⟩ (.node 1033121520 ⟨2,4,false,p2075,b2075⟩ (.node 1033121499 ⟨2,4,false,p2074,b2074⟩ .empty .empty) .empty) (.node 1033121562 ⟨2,4,false,p2077,b2077⟩ .empty .empty)) (.node 1033121646 ⟨2,4,false,p2096,b2096⟩ (.node 1033121625 ⟨2,4,false,p2095,b2095⟩ .empty .empty) (.node 1033121667 ⟨2,4,false,p2113,b2113⟩ .empty .empty))) (.node 1033121814 ⟨2,4,false,p2182,b2182⟩ (.node 1033121751 ⟨2,4,false,p2148,b2148⟩ (.node 1033121730 ⟨2,4,false,p2147,b2147⟩ .empty .empty) (.node 1033121772 ⟨2,4,false,p2165,b2165⟩ .empty .empty)) (.node 1033121856 ⟨2,4,false,p2216,b2216⟩ (.node 1033121835 ⟨2,4,false,p2199,b2199⟩ .empty .empty) (.node 1033121877 ⟨2,4,false,p2233,b2233⟩ .empty .empty))))
+theorem b2073 : SubtreeBound4 3 4 false p2073 :=
+  checkPartition4_sound d2073 _ _ _ _ (by decide +kernel)
+noncomputable def p2251 : PartialMachine 4 := unpackPartial4 1204653699
+noncomputable def d2251 : SubtreeDB4 := (.node 1253662911 ⟨2,4,false,p2308,b2308⟩ (.node 1233242406 ⟨2,4,false,p2272,b2272⟩ (.node 1220990103 ⟨2,4,false,p2254,b2254⟩ (.node 1216906002 ⟨2,4,false,p2253,b2253⟩ (.node 1212821901 ⟨2,4,false,p2252,b2252⟩ .empty .empty) .empty) (.node 1225074204 ⟨2,4,false,p2255,b2255⟩ .empty .empty)) (.node 1241410608 ⟨2,4,false,p2290,b2290⟩ (.node 1237326507 ⟨2,4,false,p2289,b2289⟩ .empty .empty) (.node 1245494709 ⟨2,4,false,p2291,b2291⟩ .empty .empty))) (.node 1274083416 ⟨2,4,false,p2344,b2344⟩ (.node 1261831113 ⟨2,4,false,p2310,b2310⟩ (.node 1257747012 ⟨2,4,false,p2309,b2309⟩ .empty .empty) (.node 1265915214 ⟨2,4,false,p2327,b2327⟩ .empty .empty)) (.node 1282251618 ⟨2,4,false,p2362,b2362⟩ (.node 1278167517 ⟨2,4,false,p2361,b2361⟩ .empty .empty) (.node 1286335719 ⟨2,4,false,p2363,b2363⟩ .empty .empty))))
+theorem b2251 : SubtreeBound4 3 4 false p2251 :=
+  checkPartition4_sound d2251 _ _ _ _ (by decide +kernel)
+noncomputable def p2380 : PartialMachine 4 := unpackPartial4 1290419820
+noncomputable def d2380 : SubtreeDB4 := (.node 22903482312 ⟨2,4,false,p2421,b2421⟩ (.node 13898039607 ⟨2,4,false,p2385,b2385⟩ (.node 8494773984 ⟨2,4,false,p2383,b2383⟩ (.node 6693685443 ⟨2,4,false,p2382,b2382⟩ (.node 4892596902 ⟨2,4,false,p2381,b2381⟩ .empty .empty) .empty) (.node 10295862525 ⟨2,4,false,p2384,b2384⟩ .empty .empty)) (.node 17500216689 ⟨2,4,false,p2403,b2403⟩ (.node 15699128148 ⟨2,4,false,p2402,b2402⟩ .empty .empty) (.node 19301305230 ⟨2,4,false,p2420,b2420⟩ .empty .empty))) (.node 31908925017 ⟨2,4,false,p2457,b2457⟩ (.node 26505659394 ⟨2,4,false,p2439,b2439⟩ (.node 24704570853 ⟨2,4,false,p2438,b2438⟩ .empty .empty) (.node 28306747935 ⟨2,4,false,p2456,b2456⟩ .empty .empty)) (.node 35511102099 ⟨2,4,false,p2491,b2491⟩ (.node 33710013558 ⟨2,4,false,p2474,b2474⟩ .empty .empty) (.node 37312190640 ⟨2,4,false,p2508,b2508⟩ .empty .empty))))
+theorem b2380 : SubtreeBound4 3 4 false p2380 :=
+  checkPartition4_sound d2380 _ _ _ _ (by decide +kernel)
+noncomputable def p2509 : PartialMachine 4 := unpackPartial4 1461952062
+noncomputable def d2509 : SubtreeDB4 := (.node 1510961274 ⟨2,4,false,p2550,b2550⟩ (.node 1490540769 ⟨2,4,false,p2546,b2546⟩ (.node 1478288466 ⟨2,4,false,p2528,b2528⟩ (.node 1474204365 ⟨2,4,false,p2527,b2527⟩ (.node 1470120264 ⟨2,4,false,p2510,b2510⟩ .empty .empty) .empty) (.node 1482372567 ⟨2,4,false,p2529,b2529⟩ .empty .empty)) (.node 1498708971 ⟨2,4,false,p2548,b2548⟩ (.node 1494624870 ⟨2,4,false,p2547,b2547⟩ .empty .empty) (.node 1502793072 ⟨2,4,false,p2549,b2549⟩ .empty .empty))) (.node 1531381779 ⟨2,4,false,p2618,b2618⟩ (.node 1519129476 ⟨2,4,false,p2584,b2584⟩ (.node 1515045375 ⟨2,4,false,p2567,b2567⟩ .empty .empty) (.node 1523213577 ⟨2,4,false,p2601,b2601⟩ .empty .empty)) (.node 1539549981 ⟨2,4,false,p2620,b2620⟩ (.node 1535465880 ⟨2,4,false,p2619,b2619⟩ .empty .empty) (.node 1543634082 ⟨2,4,false,p2621,b2621⟩ .empty .empty))))
+theorem b2509 : SubtreeBound4 3 4 false p2509 :=
+  checkPartition4_sound d2509 _ _ _ _ (by decide +kernel)
+noncomputable def p2622 : PartialMachine 4 := unpackPartial4 1547718183
+noncomputable def d2622 : SubtreeDB4 := (.node 1596727395 ⟨2,4,false,p2631,b2631⟩ (.node 1576306890 ⟨2,4,false,p2627,b2627⟩ (.node 1564054587 ⟨2,4,false,p2625,b2625⟩ (.node 1559970486 ⟨2,4,false,p2624,b2624⟩ (.node 1555886385 ⟨2,4,false,p2623,b2623⟩ .empty .empty) .empty) (.node 1568138688 ⟨2,4,false,p2626,b2626⟩ .empty .empty)) (.node 1584475092 ⟨2,4,false,p2629,b2629⟩ (.node 1580390991 ⟨2,4,false,p2628,b2628⟩ .empty .empty) (.node 1588559193 ⟨2,4,false,p2630,b2630⟩ .empty .empty))) (.node 1617147900 ⟨2,4,false,p2651,b2651⟩ (.node 1604895597 ⟨2,4,false,p2633,b2633⟩ (.node 1600811496 ⟨2,4,false,p2632,b2632⟩ .empty .empty) (.node 1608979698 ⟨2,4,false,p2650,b2650⟩ .empty .empty)) (.node 1625316102 ⟨2,4,false,p2653,b2653⟩ (.node 1621232001 ⟨2,4,false,p2652,b2652⟩ .empty .empty) (.node 1629400203 ⟨2,4,false,p2654,b2654⟩ .empty .empty))))
+theorem b2622 : SubtreeBound4 3 4 false p2622 :=
+  checkPartition4_sound d2622 _ _ _ _ (by decide +kernel)
+end SchneewolfMath.BusyBeaver.BB4.Part099

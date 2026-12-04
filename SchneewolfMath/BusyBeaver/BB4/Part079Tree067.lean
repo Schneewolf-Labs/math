@@ -1,0 +1,152 @@
+import SchneewolfMath.BusyBeaver.BB4.Part079DB
+import SchneewolfMath.BusyBeaver.BB4Partition
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+namespace SchneewolfMath.BusyBeaver.BB4.Part079
+noncomputable def p16888 : PartialMachine 4 := unpackPartial4 36196228853
+theorem b16888 : SubtreeBound4 2 4 false p16888 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16905 : PartialMachine 4 := unpackPartial4 36196228874
+theorem b16905 : SubtreeBound4 2 4 false p16905 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16906 : PartialMachine 4 := unpackPartial4 36196228916
+theorem b16906 : SubtreeBound4 2 4 false p16906 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16923 : PartialMachine 4 := unpackPartial4 36196228937
+theorem b16923 : SubtreeBound4 2 4 false p16923 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16940 : PartialMachine 4 := unpackPartial4 36196228958
+theorem b16940 : SubtreeBound4 2 4 false p16940 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16957 : PartialMachine 4 := unpackPartial4 36196228979
+theorem b16957 : SubtreeBound4 2 4 false p16957 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16958 : PartialMachine 4 := unpackPartial4 36196229021
+theorem b16958 : SubtreeBound4 2 4 false p16958 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16959 : PartialMachine 4 := unpackPartial4 36196229042
+theorem b16959 : SubtreeBound4 2 4 false p16959 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16960 : PartialMachine 4 := unpackPartial4 36196229063
+theorem b16960 : SubtreeBound4 2 4 false p16960 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16961 : PartialMachine 4 := unpackPartial4 36196229084
+theorem b16961 : SubtreeBound4 2 4 false p16961 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16963 : PartialMachine 4 := unpackPartial4 36282013307
+theorem b16963 : SubtreeBound4 2 4 false p16963 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16980 : PartialMachine 4 := unpackPartial4 36282022568
+theorem b16980 : SubtreeBound4 2 4 false p16980 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16981 : PartialMachine 4 := unpackPartial4 36282031829
+theorem b16981 : SubtreeBound4 2 4 false p16981 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16998 : PartialMachine 4 := unpackPartial4 36282041090
+theorem b16998 : SubtreeBound4 2 4 false p16998 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p16999 : PartialMachine 4 := unpackPartial4 36282059612
+theorem b16999 : SubtreeBound4 2 4 false p16999 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17000 : PartialMachine 4 := unpackPartial4 36282068873
+theorem b17000 : SubtreeBound4 2 4 false p17000 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17001 : PartialMachine 4 := unpackPartial4 36282078134
+theorem b17001 : SubtreeBound4 2 4 false p17001 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17002 : PartialMachine 4 := unpackPartial4 36282087395
+theorem b17002 : SubtreeBound4 2 4 false p17002 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17003 : PartialMachine 4 := unpackPartial4 36282105917
+theorem b17003 : SubtreeBound4 2 4 false p17003 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17020 : PartialMachine 4 := unpackPartial4 36282115178
+theorem b17020 : SubtreeBound4 2 4 false p17020 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17037 : PartialMachine 4 := unpackPartial4 36282124439
+theorem b17037 : SubtreeBound4 2 4 false p17037 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17054 : PartialMachine 4 := unpackPartial4 36282133700
+theorem b17054 : SubtreeBound4 2 4 false p17054 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17055 : PartialMachine 4 := unpackPartial4 36282152222
+theorem b17055 : SubtreeBound4 2 4 false p17055 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17056 : PartialMachine 4 := unpackPartial4 36282161483
+theorem b17056 : SubtreeBound4 2 4 false p17056 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17057 : PartialMachine 4 := unpackPartial4 36282170744
+theorem b17057 : SubtreeBound4 2 4 false p17057 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17058 : PartialMachine 4 := unpackPartial4 36282180005
+theorem b17058 : SubtreeBound4 2 4 false p17058 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17060 : PartialMachine 4 := unpackPartial4 36375929108
+theorem b17060 : SubtreeBound4 2 4 false p17060 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17077 : PartialMachine 4 := unpackPartial4 36380013209
+theorem b17077 : SubtreeBound4 2 4 false p17077 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17094 : PartialMachine 4 := unpackPartial4 36384097310
+theorem b17094 : SubtreeBound4 2 4 false p17094 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17095 : PartialMachine 4 := unpackPartial4 36388181411
+theorem b17095 : SubtreeBound4 2 4 false p17095 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17096 : PartialMachine 4 := unpackPartial4 36396349613
+theorem b17096 : SubtreeBound4 2 4 false p17096 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17097 : PartialMachine 4 := unpackPartial4 36400433714
+theorem b17097 : SubtreeBound4 2 4 false p17097 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17098 : PartialMachine 4 := unpackPartial4 36404517815
+theorem b17098 : SubtreeBound4 2 4 false p17098 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17099 : PartialMachine 4 := unpackPartial4 36408601916
+theorem b17099 : SubtreeBound4 2 4 false p17099 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17100 : PartialMachine 4 := unpackPartial4 36416770118
+theorem b17100 : SubtreeBound4 2 4 false p17100 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17117 : PartialMachine 4 := unpackPartial4 36420854219
+theorem b17117 : SubtreeBound4 2 4 false p17117 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17134 : PartialMachine 4 := unpackPartial4 36424938320
+theorem b17134 : SubtreeBound4 2 4 false p17134 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17135 : PartialMachine 4 := unpackPartial4 36429022421
+theorem b17135 : SubtreeBound4 2 4 false p17135 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17136 : PartialMachine 4 := unpackPartial4 36437190623
+theorem b17136 : SubtreeBound4 2 4 false p17136 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17137 : PartialMachine 4 := unpackPartial4 36441274724
+theorem b17137 : SubtreeBound4 2 4 false p17137 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17138 : PartialMachine 4 := unpackPartial4 36445358825
+theorem b17138 : SubtreeBound4 2 4 false p17138 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17139 : PartialMachine 4 := unpackPartial4 36449442926
+theorem b17139 : SubtreeBound4 2 4 false p17139 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17140 : PartialMachine 4 := unpackPartial4 36453527027
+theorem b17140 : SubtreeBound4 3 4 false p17140 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17141 : PartialMachine 4 := unpackPartial4 36625059269
+theorem b17141 : SubtreeBound4 3 4 false p17141 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17142 : PartialMachine 4 := unpackPartial4 36710825390
+theorem b17142 : SubtreeBound4 3 4 false p17142 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17144 : PartialMachine 4 := unpackPartial4 36804759713
+theorem b17144 : SubtreeBound4 2 4 false p17144 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17145 : PartialMachine 4 := unpackPartial4 36808843814
+theorem b17145 : SubtreeBound4 2 4 false p17145 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+noncomputable def p17146 : PartialMachine 4 := unpackPartial4 36812927915
+theorem b17146 : SubtreeBound4 2 4 false p17146 :=
+  checkLiveTree4_sound db _ _ _ _ (by decide +kernel)
+end SchneewolfMath.BusyBeaver.BB4.Part079
