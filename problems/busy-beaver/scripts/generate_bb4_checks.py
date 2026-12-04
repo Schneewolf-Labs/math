@@ -167,7 +167,10 @@ def main():
     parser.add_argument('--tree-nodes',type=int,default=32)
     parser.add_argument('--module-nodes',type=int,default=256)
     parser.add_argument('--join-nodes',type=int,default=24)
-    args=parser.parse_args();args.output.mkdir(parents=True,exist_ok=True)
+    args=parser.parse_args()
+    if (args.output/'merged-manifest.json').exists():
+        parser.error('merged layout: generate split sources into a separate --output directory, then use merge_bb4_modules.py')
+    args.output.mkdir(parents=True,exist_ok=True)
     records={}
     for file in sorted(args.certificates.glob('*.jsonl.gz')):
         for line in gzip.open(file,'rt'):

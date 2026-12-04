@@ -1135,3 +1135,82 @@ checked 47 explicit headline theorems
 This is the axiom phase measurement, not a new end-to-end gate time. The complete
 updated gate follows the merged cold build below. `Defs.lean` SHA-256 remains
 `092da37fa180d60e30369d2e92c083e8915ff4f4070b6615f63e425eff993627`.
+
+### Lossless BB4 module merging and cold validation (2026-12-04)
+
+The candidate layout reduces **7,583 → 601 BB4 modules** (including assembly),
+and **7,755 → 773 whole-library modules**. This is a 92.1% reduction in BB4 module
+count. `merge_bb4_modules.py` uses the original source-hashed cold timings to pack
+at most approximately 180 seconds of old work or 1.5 MB of source per group.
+Dependencies are grouped within TNF prefixes; small independent prefixes can
+share a module. The resulting import graph is checked for cycles. The manifest
+`SchneewolfMath/BusyBeaver/BB4/merged-manifest.json` records every original module,
+its hash, owner group, and the concatenated body hash. The original generation
+`manifest.json` remains provenance for the underlying split certificates.
+
+Every one of the **7,582 original generated bodies is preserved byte-for-byte,
+exactly once**; only imports, file boundaries, and the new frontend option
+`set_option Elab.async false` change. The assembly's body, including `bb4 : BB 4
+107`, is identical. Synchronous elaboration checks declarations immediately with
+the same kernel, avoiding retained asynchronous task state; it does not skip
+kernel checking or rewrite any supplied proof. The merger's round-trip and stale-profile
+regression tests pass, as does a real resource split of Part011 in a scratch
+copy. The old certificate generator now refuses to overwrite a merged layout;
+regenerate split sources into a separate `--output` before merging.
+
+Detached cold pilots (fresh output artifacts, existing core imports; at most
+three pilot workers, plus the separate axiom audit):
+
+| Sample | Original files | Elaboration | Peak RSS (KiB) | Wall seconds | Result |
+| --- | ---: | --- | ---: | ---: | --- |
+| Part011 certificate batch | 8 | async | 1,271,788 | 149.38 | pass |
+| Same certificate batch | 8 | synchronous | 958,036 | 152.22 | pass |
+| Part011 tree batch | 8 | async | 2,877,128 | 24.10 | RSS guard |
+| Same tree batch | 8 | synchronous | 548,628 | 64.94 | pass |
+| Part014 tree batch | 16 | synchronous | 623,716 | 119.97 | pass |
+| Largest certificate, 5,419 locals | 131 | synchronous | 701,644 | 300.51 | pass |
+
+`bb4-merge-pilots.json` records these measurements and source membership/body
+hashes. The old separate-file wall sums for the same four samples were 156.60,
+69.94, 121.50, and 372.57 seconds, respectively. This supports the memory
+optimization and lower module overhead, but **does not establish the requested
+two-hour total cold time**. That remains an empirical target for the full run.
+
+The full cold build is detached as launcher **PID 3145879**, script
+`/tmp/bb4-merged-cold.sh`, log **`/tmp/bb4-merged-cold.log`**, profiles
+**`/tmp/bb4-merged-cold/attempt-NNN/`**. It began after all pilots passed and runs
+`lake clean`, then `build_lean.py --jobs 4 --profile ...` with a **2,800 MiB
+(2.936 GB decimal)** guard. Resource failures split the affected group and retry;
+other failures stop. Successful cold measurements must match current source
+hashes. The wrapper then profiles the remaining library (including pre-existing
+BB3, without applying BB4's tighter guard), runs the **full** `verify_lean.sh`
+with output in **`/tmp/bb4-gate2.log`**, and records a separate final BB4 axiom
+report. No more than four heavy Lean processes run. Nothing is pushed.
+
+At this milestone the full cold build is **running**, not yet verified complete.
+The final module count, cold maximum RSS, cold elapsed time, and end-to-end gate
+time must be taken from `summary.json` after completion, not extrapolated from
+the pilots. `modules.csv` gives the per-module measurements; individual `.time`
+and `.log` files and continuously updated `results.json` are also retained.
+BB4-only and complete-library cold times are recorded separately. The gate must
+end with `OK: lake build passed ...` and return zero before this layout is called
+fully verified. The already verified baseline axiom report is recorded above.
+
+To reproduce the layout, extract the BB4 sources from commit `0c8eccb` to a
+separate directory, then run (paths below are examples):
+
+```sh
+python3 problems/busy-beaver/scripts/merge_bb4_modules.py \
+  --input /tmp/bb4-original/BB4 --assembly /tmp/bb4-original/BB4.lean \
+  --profile problems/busy-beaver/bb4-cold-before-merge.json \
+  --output SchneewolfMath/BusyBeaver/BB4
+setsid nohup python3 problems/busy-beaver/scripts/build_bb4_merged.py \
+  --original /tmp/bb4-original --profile /tmp/bb4-new-cold --cold \
+  --gate-log /tmp/bb4-new-gate.log > /tmp/bb4-new-cold.log 2>&1 < /dev/null &
+echo "pid=$!"
+```
+
+The original source-hashed cold table is committed as
+`bb4-cold-before-merge.json`, so packing is reproducible without the old `/tmp`
+profiles. When a guarded build splits groups, preserve its updated manifest and
+modules as well as the final measurement table in the verification commit.
