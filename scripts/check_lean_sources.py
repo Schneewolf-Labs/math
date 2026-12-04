@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Source policy and explicit headline audit generation; no proof computation."""
+import argparse
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+FORBIDDEN = re.compile(r'(?<!\w)(axiom|sorry|sorryAx|admit|native_decide|ofReduceBool|ofReduceNat|implemented_by|extern)(?!\w)')
+COMMENT_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|/-|-/|--[^\n]*', re.S)
+BLOCK_TOKEN = re.compile(r'/-|-/')
+THEOREM = re.compile(r'\b(?:theorem|lemma)\s+([\w.\u00ab\u00bb]+)')
+IDENTIFIER = re.compile(r'[\w]+(?:\.[\w]+)*')
+
+
+def strip_comments(source):
+    """Preserve newlines and strings, handling nested block comments."""
+    output = []
+    pos = 0
+    while match := COMMENT_TOKEN.search(source, pos):
+        output.append(source[pos:match.start()])
+        token = match[0]
+        pos = match.end()
+        if token == '/-':
+            depth = 1
+            start = match.start()
+            while depth and (end := BLOCK_TOKEN.search(source, pos)):
+                depth += 1 if end[0] == '/-' else -1
+                pos = end.end()
+            if depth:
+                pos = len(source)
+            output.append('\n' * source[start:pos].count('\n') + ' ')
+        elif token.startswith('--'):
+            output.append(' ')
+        else:
+            output.append(token)
+    output.append(source[pos:])
+    return ''.join(output)
+
+
+def violations(source):
+    # Preserve the historical conservative sorry/admit scan, even in comments.
+    raw = re.search(r'\b(sorry|admit)\b', source)
+    if raw:
+        return raw
+    if not FORBIDDEN.search(source):
+        return None
+    return FORBIDDEN.search(strip_comments(source))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--emit', type=Path, required=True)
+    args = parser.parse_args()
+    files = [ROOT / 'SchneewolfMath.lean', *sorted((ROOT / 'SchneewolfMath').rglob('*.lean'))]
+    declarations = set()
+    for path in files:
+        source = path.read_text()
+        bad = violations(source)
+        if bad:
+            raise SystemExit(f'ERROR: forbidden Lean source token {bad[0]!r}: {path.relative_to(ROOT)}')
+        declarations.update(n.rsplit('.', 1)[-1] for n in THEOREM.findall(source))
+    names = [line.strip() for line in (ROOT / 'scripts/axiom_headlines.txt').read_text().splitlines()
+             if line.strip() and not line.startswith('#')]
+    if len(names) != len(set(names)) or not all(re.fullmatch(r'\w+(?:\.\w+)*', n) for n in names):
+        raise SystemExit('ERROR: malformed or duplicate headline name')
+    covered = {n.rsplit('.', 1)[-1] for n in names}
+    for claim in sorted((ROOT / 'problems').glob('*/claims/*.md')):
+        code = ' '.join(re.findall(r'`+([^`]+)`+', claim.read_text()))
+        mentioned = {n.rsplit('.', 1)[-1] for n in IDENTIFIER.findall(code)}
+        missing = (mentioned & declarations) - covered
+        if missing:
+            raise SystemExit(f'ERROR: {claim.relative_to(ROOT)} references unaudited theorems: {sorted(missing)}')
+    imports = ['import Lean'] + ['import ' + str(p.relative_to(ROOT).with_suffix('')).replace('/', '.') for p in files]
+    roots = ',\n    '.join('``' + n for n in names)
+    args.emit.write_text('\n'.join(imports) + '''
+
+open Lean Elab Command in
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let std : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  -- Linear declaration census only: NEVER recursively collect for every constant.
+  for (c, info) in env.constants.toList do
+    unless info matches .axiomInfo _ do continue
+    let some idx := env.getModuleIdxFor? c | continue
+    if (`SchneewolfMath).isPrefixOf env.header.moduleNames[idx.toNat]! then
+      logError m!"custom axiom declared: {c}"
+  let headlines : List Name := [
+    ''' + roots + ''']
+  for c in headlines do
+    unless (env.find? c).any (fun info => info matches .thmInfo _) do
+      logError m!"headline is not a theorem: {c}"
+    let axs ← collectAxioms c
+    let extra := axs.filter (fun a => !std.contains a)
+    unless extra.isEmpty do
+      logError m!"{c} depends on non-standard axioms: {extra.toList}"
+    logInfo m!"{c}: {axs.toList}"
+  logInfo m!"checked {headlines.length} explicit headline theorems"
+
+#check @SchneewolfMath.BusyBeaver.bb4
+#print axioms SchneewolfMath.BusyBeaver.bb4
+''')
+    print(f'OK: source policy ({len(files)} modules); claims covered by {len(names)} explicit headlines.')
+
+
+if __name__ == '__main__':
+    main()

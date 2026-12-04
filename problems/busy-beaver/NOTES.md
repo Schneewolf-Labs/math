@@ -1091,3 +1091,47 @@ snapshot is `bb4-cold-progress.json`. The full run remains detached as PID
 511638, with no budget-triggered repartitions so far. Remaining work is to finish
 all modules and the unconditional `bb4` assembly, pass `verify_lean.sh`, obtain
 the final axiom report, and commit the remaining verified generated sources.
+
+### Build scaling: explicit headline axiom audit (2026-12-04)
+
+The baseline proof was completed and committed as `0c8eccb`. Its BB4 cold stages
+finished in **15,021.37 s (4 h 10 m 21 s)**, with **7,583 BB4 modules including
+assembly** (**7,755 library modules**). Maximum BB4 RSS was **2,754,292 KiB** in
+the assembly. The old full gate's recursive whole-environment axiom census was
+subsequently stopped after more than an hour; that was not a proof failure.
+
+The gate now imports every module once, rejects local axiom declarations with a
+linear environment scan, and runs `collectAxioms` on an explicit list of **47
+headline theorems** in `scripts/axiom_headlines.txt`. The list covers every locally
+named Lean theorem in `problems/*/claims/*.md`, all eight matrix multiplication
+schemes (correctness, certificate checks, ranks), Strassen and negative controls,
+Goldbach, the basic examples, BB2/BB3/BB4, all three champions, and both REPWL
+nonhalting results. A source-based claims cross-check rejects missing named
+roots; Lean additionally verifies every registered name denotes a theorem.
+
+The whole-library textual policy remains in place: `sorry`/`admit` (including
+comments, as before), and comment-aware rejection of `axiom`, `native_decide`,
+`ofReduceBool`, `ofReduceNat`, `sorryAx`, `implemented_by`, and `extern`. Nested
+comments and strings are handled explicitly. Four Python regression tests include
+negative controls for declarations, compiled shortcuts, direct axiom references,
+and comment boundaries. Under these repository proof mechanisms, a forbidden
+axiom dependency must originate in a declared axiom, admission, or compiled/foreign
+shortcut, all rejected at source. The linear census also catches generated local
+axiom declarations; the explicit roots independently check the transitive axioms
+of the actual results. This retains that coverage without traversing shared proof
+DAGs once per generated constant. It is a repository source policy, not a sandbox
+for adversarial metaprograms or dependencies.
+
+The revised single Lean audit passed in **57.23 s**, peak **3,390,956 KiB** (run
+alone as the fourth process beside three bounded benchmark workers). Log:
+`/tmp/bb4-audit-A.log`; GNU time: `/tmp/bb4-audit-A.time`. It reports:
+
+```text
+SchneewolfMath.BusyBeaver.bb4 : SchneewolfMath.BusyBeaver.BB 4 107
+'SchneewolfMath.BusyBeaver.bb4' depends on axioms: [propext, Classical.choice, Quot.sound]
+checked 47 explicit headline theorems
+```
+
+This is the axiom phase measurement, not a new end-to-end gate time. The complete
+updated gate follows the merged cold build below. `Defs.lean` SHA-256 remains
+`092da37fa180d60e30369d2e92c083e8915ff4f4070b6615f63e425eff993627`.
