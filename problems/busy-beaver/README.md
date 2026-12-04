@@ -1,8 +1,12 @@
 # Busy Beaver runtimes
 
-**`BB(2) = 6` and `BB(3) = 21` are kernel-verified.** In each case a machine
-achieves the stated runtime, and every halting machine with that many states
-stops within the bound. Both claims are `lean-verified` in Lean 4.19.0 without Mathlib.
+**`BB(2) = 6`, `BB(3) = 21` and `BB(4) = 107` are kernel-verified.** In each case
+a machine achieves the stated runtime, and every halting machine with that many
+states stops within the bound. All three claims are `lean-verified` in Lean
+4.19.0 without Mathlib, by the Lean kernel alone (no `native_decide`). See
+[Prior work and attribution](#prior-work-and-attribution): these are classical
+values and a Lean `BB(4)` already existed, so this is an independent replication,
+not a first.
 
 ## Prior work and attribution
 
@@ -64,8 +68,15 @@ There are no unknown cases. The counts are reproduced independently by Python.
 assumptions. `BB2.lean` closes the exhaustive Bool computation with
 `decide +kernel`. The theorem uses only `propext` and `Quot.sound`.
 The three-state upper bound is proved by `SchneewolfMath.BusyBeaver.bb3 : BB 3 21`,
-which also depends only on `propext` and `Quot.sound`. The four-state result
-remains a lower-bound witness only.
+which also depends only on `propext` and `Quot.sound`. The four-state upper
+bound is proved by `SchneewolfMath.BusyBeaver.bb4 : BB 4 107` (axioms
+`propext`, `Classical.choice`, `Quot.sound`): the slim TNF tree of 858,909
+leaves (matching the Coq-BB5 release leaf-for-leaf) is covered by generic
+reduction lemmas and `tnf4_coverage`, every leaf is discharged by the
+kernel-checked halting / abstract / n-gram deciders, and the two REPWL
+holdouts are proved nonhalting individually (`BB4Hard.m1_nonhalting`,
+`BB4Hard.m2_nonhalting`). The build is split into memory-bounded modules
+(≤ ~1.2 GB peak RSS each) so it fits a 16 GB CI runner.
 
 The Python phase-3 survey now covers 56,927,744 unreduced four-state TNF leaves.
 The reduced tree has 858,909 leaves, exactly matching the Coq-BB5 release.

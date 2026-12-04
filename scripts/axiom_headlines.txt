@@ -51,3 +51,4 @@ SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_correct
 SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_rank
 SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_ok
 SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_correct
+SchneewolfMath.BusyBeaver.tnf4_coverage
