@@ -50,7 +50,7 @@ Each item says how confident we are. "Read" means we opened the source itself; "
 
 - `python3 scripts/graceful.py --selftest`: PASSED in about 0.2 s.
 - `python3 scripts/graceful.py --run 1 20 --jobs 22 --cert-max 14 --cert-out certificates_n1-14.json` → `logs/run_n1-20.log` (+ `logs/run_n1-20.time`, `/usr/bin/time -v`): ALL TREES GRACEFUL, 49.6 s wall, 140 MB max RSS.
-- `python3 scripts/graceful.py --run 21 24 --jobs 22` → `logs/run_n21-24.log` (+ `.time`): ALL TREES GRACEFUL for n = 21, 22, 23 (0 fails, counts = A000055); n = 24 (39,299,897 trees) still running when this was committed. It was run detached under `setsid nohup`.
+- `python3 scripts/graceful.py --run 21 24 --jobs 22` → `logs/run_n21-24.log` (+ `.time`): ALL TREES GRACEFUL for n = 21, 22, 23, 24 (0 fails, counts = A000055; n = 24 = 39,299,897 trees, 2261.5 s wall, rc=0). It was run detached under `setsid nohup`.
 - `python3 scripts/graceful.py --verify-certs certificates_n1-14.json`: 5447 labelings over n=1..14, ALL OK.
 
 The machine has 24 cores and 187 GB RAM; 22 worker processes were used.
@@ -62,12 +62,12 @@ The machine has 24 cores and 187 GB RAM; 22 worker processes were used.
 | 21 | 2,144,505 | 2,144,505 | 0 | 507,381,401 | 31,241 | 91.5 |
 | 22 | 5,623,756 | 5,623,756 | 0 | 1,385,462,683 | 91,230 | 246.6 |
 | 23 | 14,828,074 | 14,828,074 | 0 | 3,966,416,367 | 119,968 | 790.6 |
-| 24 | 39,299,897 | — | — | — | — | running |
+| 24 | 39,299,897 | 39,299,897 | 0 | 11,454,133,217 | 87,294 | 2261.5 |
 
 **Where it slows:**
 - Wall time grows about ×3 per vertex. That is the tree count (≈ ×2.6) times a slowly growing per-tree cost.
-- The single-threaded estimate is about 0.6 ms per tree at n = 20, rising to about __MSPERTREE__ ms at n = 24.
-- n ≤ 20 is effectively instant, and n = 24 is about __T24__ on 22 cores.
+- The single-threaded estimate is about 0.6 ms per tree at n = 20, rising to about 1.3 ms at n = 24 (0.058 ms wall per tree on 22 cores).
+- n ≤ 20 is effectively instant, and n = 24 is about 38 min on 22 cores.
 - n = 25 (104.6M trees) would take roughly 2.5–3 h with this code. Beyond that, pure Python is the bottleneck, not the search.
 
 ### Search design and what mattered

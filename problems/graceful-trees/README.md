@@ -36,7 +36,7 @@ Example: the path P5 with vertex labels 0–4–1–3–2 has edge labels 4, 3, 
 
 ## Current status (2026-12-06)
 
-- `scripts/graceful.py --run 1 24 --jobs 22`: __SUMMARY__
+- `scripts/graceful.py --run 1 24 --jobs 22`: all trees on n = 1..24 are graceful (counts = A000055, 0 fails); n = 24 has 39,299,897 trees.
 - Every tree count matches OEIS A000055, and the trees are pairwise non-isomorphic (canonical-form check).
 - `certificates_n1-14.json`: 5,447 labelings, one per isomorphism class for n = 1..14. `--verify-certs` re-checks them: ALL OK.
 - `scripts/graceful.py --selftest` (< 1 s on this machine) checks:
@@ -51,7 +51,7 @@ Example: the path P5 with vertex labels 0–4–1–3–2 has edge labels 4, 3, 
 cd problems/graceful-trees
 python3 scripts/graceful.py --selftest                       # < 60 s (≈ 0.2 s here)
 python3 scripts/graceful.py --run 1 20 --jobs 22 --cert-max 14 --cert-out certificates_n1-14.json   # ≈ 50 s
-python3 scripts/graceful.py --run 21 24 --jobs 22            # ≈ __T2124__
+python3 scripts/graceful.py --run 21 24 --jobs 22            # ≈ 57 min on 22 cores (n=24 alone ≈ 38 min)
 python3 scripts/graceful.py --verify-certs certificates_n1-14.json
 ```
 
@@ -73,5 +73,5 @@ The script uses the standard library only and is deterministic: the WROM order i
 
 | ID | Statement | Status | Artifact |
 |----|-----------|--------|----------|
-| C1 | Every tree on ≤ N vertices is graceful; tree counts match A000055 | `tested` (N = 23) | `claims/c1-small-trees-graceful.md` |
+| C1 | Every tree on ≤ N vertices is graceful; tree counts match A000055 | `tested` (N = 24) | `claims/c1-small-trees-graceful.md` |
 | C2 | Graceful Tree Conjecture (all trees), open since 1964 and **not claimed** | `conjectured` | `claims/c2-ringel-kotzig.md` |
