@@ -1,0 +1,120 @@
+# Lab Notebook: Graceful Tree Conjecture
+
+## 2026-12-06: computational phase (Python 3.10.12, stdlib only, no Lean)
+
+### Prior work (2026-12-06)
+
+A web search was done before any code. **Bottom line:**
+- The computational record is ≤ 35 vertices (Fang 2010).
+- **No kernel-checked exhaustive verification exists for any n**, so there is no reason to pivot.
+- The full conjecture exists formally only as a `sorry` statement.
+
+Each item says how confident we are. "Read" means we opened the source itself; "snippet" means we saw only a search result or abstract.
+
+**(a) Exhaustive computational verification (all trees up to n vertices).**
+- **Record: n ≤ 35.** W. Fang, "A computational approach to the graceful tree conjecture", arXiv:1003.3045 (2010), https://arxiv.org/abs/1003.3045. It uses a deterministic backtracking search.
+  - J. Gallian, *A Dynamic Survey of Graph Labeling*, Electron. J. Combin. DS6, **29th ed. (Nov 6, 2026)**, https://www.combinatorics.org/files/Surveys/ds6/ds6v29-2026.pdf. It still states 35 and mentions nothing higher (read, high confidence). Wikipedia (https://en.wikipedia.org/wiki/Graceful_labeling) agrees.
+- **Earlier records:**
+  - Aldred–McKay 1998: ≤ 27.
+  - Horton 2003 (thesis): ≤ 29.
+  - Rosa's historical ≤ 16, which Knuth cites in TAOCP §7.2.2.3. We did not read Knuth's text.
+- **"39 vertices":** MathWorld (https://mathworld.wolfram.com/GracefulTreeConjecture.html) mentions an *unpublished* verification through 39 (Fang 2012). Gallian does not repeat it. We treat it as unconfirmed.
+- **"22 vertices" on MathWorld is a different statement.** It is Weisstein's Aug 2026 check that every *rooted* tree up to order 22 has a one-leaf "gap extension". It is not an "all trees are graceful" record.
+- Knuth–Elkies (2021) extended the *counts* of gracefully labelled trees to n = 31. That is enumeration, not a coverage record.
+- We found no new published exhaustive record from 2015–2026 (medium-high confidence). ProofAtlas (https://www.proofatlas.ai/collaboration/graceful-tree-conjecture/) says it has not re-run Fang.
+
+**(b) Formal (proof-assistant) work.** We found **no kernel-checked exhaustive small-n verification in Lean, Coq/Rocq, Isabelle or HOL.**
+- **google-deepmind/formal-conjectures**, `FormalConjectures/Wikipedia/GracefulLabeling.lean` (PR #4189, 2026-06-26). It is the statement `graceful_tree_conjecture` with `sorry`, tagged *research open*. Its only proved lemmas are trivial 1- and 2-vertex sanity checks (read).
+- **lefttosolve.com** lists that same formal-conjectures theorem as "Open: find a proof". It is a statement only (read).
+- **vibemathed.com** lists two AI-generated, "lean-checked", unreviewed results. Neither the site nor we rebuilt them.
+  1. Every lobster of max degree ≤ 3 is graceful (Zenodo 23932907). The site says there is no `sorry`/`axiom`, but three checks use **`native_decide`**, so they trust the compiler rather than only the kernel.
+  2. Every tree with ≥ 3,955,201·h⁷ edges is graceful, where h is the number of internal vertices (https://github.com/Aky-lab/graceful-leaf-threshold-preprint, 165 Lean files).
+
+  MathWorld attributes these to "Younso 2026".
+- **conjectures.io:** its search page is rendered by JavaScript, so we could not determine what it lists. Unknown.
+- **BrettKnox/open-problems-lab** (GitHub) has Lean proofs that paths and stars are graceful (README says `sorry`-free). Its "all trees ≤ 18 vertices" result is a **Python** computation, not a Lean check (read the README / RESULTS.md).
+- **prideout.net, "Graceful Lean"** (https://prideout.net/blog/graceful-lean/) is an educational post on paths and caterpillars. Its key steps are *axioms*, so it is not a proof.
+- **arXiv:2610.34877**, "Rainbow maps and the number of graceful labelings of trees" (Oct 2026), counts labelings asymptotically. It has a Lean 4 formalization of the combinatorial half. It does not verify the conjecture (abstract only).
+- **Gnang:** snippets mention a Lean 4 project aimed at the full conjecture (FAU talk abstract). The PDF returned 404, so it is unverified. Gallian lists Gnang's arXiv "proofs" (1811.07614, 2202.03178) without endorsing them.
+- Isabelle AFP has no "graceful" entries (topic/index search). Lean Zulip was not searched directly.
+
+**(c) Related results, as context.**
+- **Ringel's tree-packing conjecture**, which is related but *different*, was proved by Montgomery–Pokrovskiy–Sudakov (2020) and by Keevash–Staden (2020).
+- Every tree is almost-harmonious (MPS 2018).
+- Letzter–Pokrovskiy–Williams, "On the gracesize of trees", arXiv:2511.11331: every large tree has gracesize ≥ (1 − ε)n.
+- Adamaszek et al., "almost all trees are almost graceful", arXiv:1608.01577 (not re-read).
+
+**Implication for us.** The computational frontier (35) is far beyond anything a kernel can reach exhaustively. The open, unclaimed niche is a **kernel-only** (no `native_decide`) exhaustive check for small N, together with a *formal coverage argument*: a verified enumerator or canonical form, so that the certificate list provably contains every tree up to isomorphism. The Python "≤ 18" result is the closest existing work, and it is not formal.
+
+### Runs (logs committed as receipts)
+
+- `python3 scripts/graceful.py --selftest`: PASSED in about 0.2 s.
+- `python3 scripts/graceful.py --run 1 20 --jobs 22 --cert-max 14 --cert-out certificates_n1-14.json` → `logs/run_n1-20.log` (+ `logs/run_n1-20.time`, `/usr/bin/time -v`): ALL TREES GRACEFUL, 49.6 s wall, 140 MB max RSS.
+- `python3 scripts/graceful.py --run 21 24 --jobs 22` → `logs/run_n21-24.log` (+ `.time`): ALL TREES GRACEFUL for n = 21, 22, 23 (0 fails, counts = A000055); n = 24 (39,299,897 trees) still running when this was committed. It was run detached under `setsid nohup`.
+- `python3 scripts/graceful.py --verify-certs certificates_n1-14.json`: 5447 labelings over n=1..14, ALL OK.
+
+The machine has 24 cores and 187 GB RAM; 22 worker processes were used.
+
+| n | trees | A000055 | fails | search nodes | max nodes / tree | wall s |
+|---|---|---|---|---|---|---|
+| 1–19 | match | match | 0 | 0 → 53.6M | ≤ 22,549 | (part of 49.6 s) |
+| 20 | 823,065 | 823,065 | 0 | 164,871,693 | 26,012 | (part of 49.6 s) |
+| 21 | 2,144,505 | 2,144,505 | 0 | 507,381,401 | 31,241 | 91.5 |
+| 22 | 5,623,756 | 5,623,756 | 0 | 1,385,462,683 | 91,230 | 246.6 |
+| 23 | 14,828,074 | 14,828,074 | 0 | 3,966,416,367 | 119,968 | 790.6 |
+| 24 | 39,299,897 | — | — | — | — | running |
+
+**Where it slows:**
+- Wall time grows about ×3 per vertex. That is the tree count (≈ ×2.6) times a slowly growing per-tree cost.
+- The single-threaded estimate is about 0.6 ms per tree at n = 20, rising to about __MSPERTREE__ ms at n = 24.
+- n ≤ 20 is effectively instant, and n = 24 is about __T24__ on 22 cores.
+- n = 25 (104.6M trees) would take roughly 2.5–3 h with this code. Beyond that, pure Python is the bottleneck, not the search.
+
+### Search design and what mattered
+
+1. **First version: complete difference-driven search, no tricks.** Fine up to n ≈ 11, then the cost exploded:
+   - n = 12 needed 5.29M nodes and 8.3 s;
+   - the hardest tree was K_{1,10} with one edge subdivided (spider S(2,1,…,1)), at 1.97M nodes.
+
+   The cause: with 0 on the centre, the search tries m−1, m−2, … on each of the interchangeable leaves.
+2. **Twin-leaf symmetry breaking.** Unlabelled leaves of the same vertex are interchangeable: swapping them is an automorphism that fixes every labelled vertex, so trying one is complete. With this, n = 12 dropped to 66.8k nodes (×80) and n = 15 took 14.8 s single-threaded.
+3. **Seeded restarts of a connected-only search.** The connected-only search grows labelled vertices only from already-labelled ones. It is incomplete. Each attempt has a node budget (100, then ×1.5 per attempt) and a seeded shuffle of the adjacency and first-edge order; there are up to 40 attempts.
+   - n = 15 went from 14.8 s to 1.2 s single-threaded.
+   - The worst tree ever needed 26k nodes at n = 20.
+   - The behaviour is a classic heavy tail: one bad ordering is expensive, and a fresh ordering usually succeeds quickly.
+   - **The complete fallback was never triggered for any tree with n ≤ 24.**
+4. **Completeness is still guaranteed.** If all 40 attempts fail, the full search runs. The full search adds "fresh edge" placements (both endpoints unlabelled), and only its "none" answer would count. The selftest checks the full search:
+   - against brute force over all (m+1)! labelings, for every tree with n ≤ 7;
+   - alone, without heuristics, on every tree with n ≤ 10;
+   - on cycles C3..C9, where it correctly returns None for C5, C6 and C9 (Rosa: C_n is graceful iff n ≡ 0, 3 mod 4).
+
+### Surprises / observations
+
+- **The hardest trees are symmetric "firecracker / banana"-like trees, not long or irregular ones.** For example:
+  - n = 17 worst (15,000 nodes): a root with five children that each carry two leaves, plus one pendant leaf. This is a diameter-4 tree, a class that is already *proved* graceful (diameter ≤ 5).
+  - n = 19 and n = 20 worst trees: also a root or hub with many isomorphic depth-2 branches.
+
+  Twin-leaf pruning handles identical leaves but not identical *subtrees*. A natural next step is twin-subtree pruning: identical, fully unlabelled branches at the same vertex are interchangeable.
+- **Every tree is labelled by the connected-only heuristic.** The labelled set can always be grown as a connected subtree in decreasing-difference order. This was observed for every tree with n ≤ 24; it is not proved. Labelings that are built "connected from the 0–m edge" are exactly the kind a constructive proof would produce, so this may be worth recording as an observation (it is not a claim).
+- **The generator was not the bottleneck.** WROM in the main process kept up with 22 workers through n = 24 (batches of 500 level sequences).
+
+### Certificate format (`certificates_n1-14.json`)
+
+- The top level has `{"format": …, "trees": {"<n>": [[parents, labels], …]}}`.
+- `parents` has length n−1: `parents[i-1]` is the parent of vertex i, and vertex 0 is the root.
+- `labels[v]` = f(v).
+- There is one entry per isomorphism class, in WROM order: 5,447 entries, 355 KB.
+- `--verify-certs` checks the following without using the search code:
+  - every entry is a tree;
+  - every labeling is graceful;
+  - per n, the number of entries and the number of distinct canonical forms both equal A000055.
+
+## Current frontier / next
+
+- **Lean phase, step 1:** define `isGraceful : List (ℕ × ℕ) → List ℕ → Bool` and prove it sound against a `SimpleGraph`/`Fin n` definition. Then kernel-check (`decide`, no `native_decide`) the n ≤ 14 certificate list, generated as Lean by a `to_lean.py` in the style of matmul-small-rank.
+- **Lean phase, step 2 (the real content):** coverage. Every tree on `Fin n` is isomorphic to one listed parent array. Candidate routes:
+  - a verified WROM / level-sequence enumerator;
+  - a verified canonical form plus Cayley/Prüfer counting.
+
+  This decides how far N can go in the kernel.
+- **Optional:** twin-subtree pruning, and a C/Rust port to reach n ≈ 26–28. That is not needed for the Lean niche.
