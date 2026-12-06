@@ -21,4 +21,6 @@ import SchneewolfMath.BusyBeaver.BB2
 import SchneewolfMath.BusyBeaver.BB3
 import SchneewolfMath.BusyBeaver.BB4Hard
 import SchneewolfMath.BusyBeaver.BB4Check
-import SchneewolfMath.BusyBeaver.BB4
+import SchneewolfMath.BusyBeaver.BB4Partition
+
+-- The exhaustive BB(4) assembly is available through SchneewolfMathBB4.

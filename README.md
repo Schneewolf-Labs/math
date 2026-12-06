@@ -2,6 +2,13 @@
 
 [![verify](https://github.com/Schneewolf-Labs/math/actions/workflows/verify.yml/badge.svg)](https://github.com/Schneewolf-Labs/math/actions/workflows/verify.yml)
 
+**CI coverage:** GitHub-hosted CI verifies BB(2), BB(3), all other Lean results,
+and the BB(4) infrastructure (including `tnf4_coverage` and both REPWL nonhalting
+proofs). It does **not** compile the exhaustive BB(4) leaf proof or audit `bb4`.
+The 601-module BB(4) build takes about 20 hours cold, beyond the hosted runner's
+6-hour limit. BB(4) = 107 is kernel-verified offline on a large machine; see
+[Reproduce / verify](#reproduce--verify) for the full gate and receipt.
+
 This repo is Schneewolf Labs' open notebook for research on open problems and for formal verification in Lean 4 (v4.19.0, no Mathlib). The workflow is: **falsify computationally first, then formalize.** A claim is first attacked with small, deterministic scripts that look for counterexamples. Only claims that survive get a proof sketch and, if feasible, a Lean formalization. **Nothing counts as proved until the Lean kernel accepts it.**
 
 ## How this repo is made (AI disclosure)
@@ -17,7 +24,7 @@ What that means for you as a reader:
 
 | Problem | What it is | Claims (status as written in the claim files) |
 |---------|------------|-----------------------------------------------|
-| [busy-beaver](problems/busy-beaver/README.md) | Maximum halting runtime of two-symbol Turing machines, counting the final halt instruction. Independent kernel-only replication (prior Lean BB(4): Fornet 2026; Coq-BB5). | C1 BB(2) = 6: `lean-verified` · C2 BB(3) = 21: `lean-verified` · C4 BB(4) = 107: `lean-verified`; champion runtimes 6, 21, 107 `lean-verified` (C3 is the computational survey) |
+| [busy-beaver](problems/busy-beaver/README.md) | Maximum halting runtime of two-symbol Turing machines, counting the final halt instruction. Independent kernel-only replication (prior Lean BB(4): Fornet 2026; Coq-BB5). | C1 BB(2) = 6: `lean-verified` · C2 BB(3) = 21: `lean-verified` · C4 BB(4) = 107: `lean-verified` **offline; exhaustive proof excluded from hosted CI**; champion runtimes 6, 21, 107 `lean-verified` (C3 is the computational survey) |
 | [cubic-prime-factors](problems/cubic-prime-factors/README.md) | Does n³ + n + 1 always have at most two distinct prime factors? No: n = 13 gives 2211 = 3 · 11 · 67. | C1 ω(f(n)) ≤ 2: `refuted` · C2 local divisibility by 2, 3, 5, 7, 9: `informal` · C3 ω(f(n)) is unbounded: `informal` · C4 root counts of x³+x+1 mod p: `tested` · C5 infinitely many n with f(n) prime / ω ≤ 2: `conjectured` |
 | [goldbach-odd-composite](problems/goldbach-odd-composite/README.md) | Goldbach's "other conjecture": every odd composite is p + 2k². False; 5777 and 5993 are the only counterexamples ≤ 10⁶. | *No `claims/` directory; status taken from its README/NOTES.* Computationally `refuted`. The 5777 counterexample is `lean-verified` in `SchneewolfMath/GoldbachOther.lean`. 5993 is not formalized. |
 | [hasse-stepanov](problems/hasse-stepanov/README.md) | Hasse's bound \|a_p\| ≤ 2√p for elliptic curves over F_p, and a toy run of Stepanov's polynomial method (computational phase only). | C1 Hasse bound for 5 ≤ p ≤ 1999: `tested` · C2 Stepanov auxiliary polynomial gives #{f^c = ±1} ≤ p/2 + C√p (81 systems): `tested` · C3 first Lean target, the Stepanov counting lemma (needs Mathlib): `conjectured` |
@@ -27,7 +34,10 @@ What that means for you as a reader:
 
 ### Lean modules
 
-All of these are in `SchneewolfMath/`, imported by `SchneewolfMath.lean`, and pass `./scripts/verify_lean.sh`.
+All of these are in `SchneewolfMath/` and pass the full `./scripts/verify_lean.sh`.
+The default root, `SchneewolfMath.lean`, imports everything except the exhaustive
+BB(4) assembly and its generated leaf modules. `SchneewolfMathBB4.lean` imports
+that root plus `SchneewolfMath.BusyBeaver.BB4`, exposing the full proof of `bb4`.
 
 | Module | Main theorem(s) | Statement |
 |--------|-----------------|-----------|
@@ -57,7 +67,8 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
 ├── lean-toolchain              # Pinned Lean 4 version (v4.19.0)
 ├── lakefile.toml               # Lake project config (SchneewolfMath, no dependencies)
 ├── lake-manifest.json
-├── SchneewolfMath.lean         # Root Lean library module
+├── SchneewolfMath.lean         # Default / CI root, including BB4 infrastructure
+├── SchneewolfMathBB4.lean      # Full root, including exhaustive BB4 and bb4
 ├── SchneewolfMath/             # Formalized Lean 4 modules
 │   ├── Basic.lean
 │   ├── SumOdds.lean
@@ -72,10 +83,12 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
 │   ├── hasse-stepanov/         # README, NOTES, claims/, scripts/, run logs
 │   └── matmul-small-rank/      # README, NOTES, claims/, scripts/ (flip-graph search, lifting, Lean export), engine/ (C search), runs/
 ├── scripts/
-│   └── verify_lean.sh          # Ground-truth gate: lake build + sorry/admit/axiom checks
+│   ├── verify_lean.sh          # Full gate by default; --ci excludes exhaustive BB4
+│   ├── axiom_headlines.txt     # Full kernel audit, including bb4
+│   └── axiom_headlines_ci.txt  # Same headlines except bb4
 └── .github/
     └── workflows/
-        └── verify.yml          # CI: Lean gate + Python checks
+        └── verify.yml          # Hosted CI: Lean --ci gate + Python checks
 ```
 
 ## Reproduce / verify
@@ -86,11 +99,43 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
    ```bash
    curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
    ```
-2. Run the gate:
+2. Run the **full offline / large-machine gate** (the default):
    ```bash
    ./scripts/verify_lean.sh
    ```
-   It builds every module under `SchneewolfMath/`, fails on any `sorry`/`admit` or source-level `axiom` declaration, and then runs a kernel-level check. That check imports the whole library and fails if any constant declared in a `SchneewolfMath` module is an axiom or depends on an axiom other than `propext`, `Classical.choice` and `Quot.sound` (this catches `sorryAx` and `native_decide`'s `Lean.ofReduceBool`).
+   It builds both roots and every module under `SchneewolfMath/`, including
+   `bb4`. The source scan rejects `sorry`/`admit`, declared axioms, and native or
+   foreign proof shortcuts across **all** sources. The kernel audit rejects local
+   axiom declarations and checks the transitive dependencies of every theorem in
+   `scripts/axiom_headlines.txt` against `propext`, `Classical.choice`, and
+   `Quot.sound`. Claim-file theorem references must be covered by that full list.
+
+   GitHub-hosted CI instead runs:
+   ```bash
+   ./scripts/verify_lean.sh --ci
+   ```
+   This builds all modules except the exhaustive BB(4) assembly, its generated
+   leaves, and the full root. It uses `scripts/axiom_headlines_ci.txt`, enforced
+   to be exactly the full list minus `SchneewolfMath.BusyBeaver.bb4`. The source
+   scan still includes every BB(4) file. BB(2), BB(3), all other Lean results,
+   `tnf4_coverage`, and both `BB4Hard` nonhalting proofs remain in the CI audit.
+
+   `lake build` (or `lake build SchneewolfMath`) selects the CI library;
+   `lake build SchneewolfMathBB4` selects the full library. Use the verification
+   scripts for builds with at most four compiler processes plus policy/axiom checks.
+   BB(3) fits hosted CI in about 2.5 hours. The 601-module exhaustive BB(4) build
+   (including assembly) takes about 20 hours cold: the hosted 4-core / 16 GB
+   runner timed out at 6 hours after only about 150 modules. Full BB(4)
+   verification therefore runs offline on a large machine (or a suitably sized
+   self-hosted runner), not in the push/PR workflow.
+
+   Local full-gate receipt from the completed BB(4) verification (Dec. 4, 2026):
+   ```text
+   ./scripts/verify_lean.sh
+   bb4 : BB 4 107
+   'SchneewolfMath.BusyBeaver.bb4' depends on axioms: [propext, Classical.choice, Quot.sound]
+   OK: lake build passed with zero sorry/admit and no custom or non-standard axioms.
+   ```
 3. To inspect a single theorem's axioms yourself, make a scratch file outside the library, e.g. `/tmp/Axioms.lean`:
    ```lean
    import SchneewolfMath
@@ -101,6 +146,8 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
    lake env lean /tmp/Axioms.lean
    # 'SchneewolfMath.goldbach_other_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
    ```
+   To inspect `bb4`, use `import SchneewolfMathBB4` and
+   `#print axioms SchneewolfMath.BusyBeaver.bb4` after building the full target.
 
 ### Python scripts
 

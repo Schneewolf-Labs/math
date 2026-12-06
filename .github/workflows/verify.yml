@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lean:
-    name: Lean (lake build + axiom gate)
+    name: Lean (CI gate; exhaustive BB4 verified offline)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +29,11 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Run verification gate
-        run: ./scripts/verify_lean.sh
+      - name: Test verification scope and source policy
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+
+      - name: Run CI gate (all source policy; excludes exhaustive BB4 build)
+        run: ./scripts/verify_lean.sh --ci
 
   python:
     name: Python checks (stdlib only)

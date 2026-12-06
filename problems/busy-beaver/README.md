@@ -8,6 +8,14 @@ states stops within the bound. All three claims are `lean-verified` in Lean
 values and a Lean `BB(4)` already existed, so this is an independent replication,
 not a first.
 
+**Hosted CI coverage:** BB(2), BB(3), all other Lean results, and the BB(4)
+infrastructure are verified by GitHub-hosted CI. C4, BB(4) = 107, remains
+**`lean-verified` offline**: its exhaustive leaf build and `bb4` axiom audit do
+**not** run on hosted CI. The 601-module exhaustive build (including assembly)
+takes about 20 hours cold, beyond the hosted 4-core / 16 GB runner's 6-hour
+limit; the attempted hosted build timed out after only about 150 modules.
+The full proof is verified offline on a large machine.
+
 ## Prior work and attribution
 
 These Busy Beaver values are classical: `BB(2) = 6`, `BB(3) = 21` (Lin–Radó
@@ -76,16 +84,18 @@ reduction lemmas and `tnf4_coverage`, every leaf is discharged by the
 kernel-checked halting / abstract / n-gram deciders, and the two REPWL
 holdouts are proved nonhalting individually (`BB4Hard.m1_nonhalting`,
 `BB4Hard.m2_nonhalting`). The build is split into memory-bounded modules
-(≤ ~1.2 GB peak RSS each) so it fits a 16 GB CI runner.
+(≤ ~1.2 GB peak RSS each). This addresses memory use, but the full exhaustive
+build exceeds GitHub-hosted CI's time limit.
 
 The Python phase-3 survey now covers 56,927,744 unreduced four-state TNF leaves.
 The reduced tree has 858,909 leaves, exactly matching the Coq-BB5 release.
 Tuned Python deciders leave two unresolved REPWL cases; the maximum observed
-halting time is 107. This remains computational evidence (`tested`), with no
-new Lean upper-bound theorem. See [C3](claims/c3-bb4-survey.md) and [NOTES](NOTES.md).
-Those two REPWL machines are now individually proved nonhalting in Lean
+halting time is 107. The survey itself remains computational evidence
+(`tested`); the separate kernel proof of the complete upper bound is recorded
+in [C4](claims/c4-bb4.md). See [C3](claims/c3-bb4-survey.md) and [NOTES](NOTES.md).
+The two REPWL machines are individually proved nonhalting in Lean
 (`BB4Hard.m1_nonhalting`, `BB4Hard.m2_nonhalting`, kernel-only) via explicit
-bouncer invariants; the rest of the four-state tree is not yet in Lean.
+bouncer invariants, both included in hosted CI.
 
 The three-state representation has 16 actions per entry and **16^6 = 16,777,216**
 total tables. `TNF.lean` proves complete coverage by branching at the first
@@ -112,12 +122,41 @@ in `BB3/First*.lean`; `BB3.lean` assembles all sixteen first-transition cases
 and combines the upper bound with the existing champion witness. See NOTES
 for cold-build timings, the assembly fix, and complete verification evidence.
 
-Run `./scripts/verify_lean.sh` for the kernel/axiom gate and
+Run `./scripts/verify_lean.sh` for the **full offline kernel/axiom gate** and
 `python3 problems/busy-beaver/scripts/verify.py` for the independent Python
 cross-check. Add `--generate-certificates` to reproduce the BB3 data byte-for-byte.
 The champion proofs use direct kernel reduction of the plain-tape simulator.
 The library additionally supports explicit finite-tape traces through
 `checkTrace_sound`. Python and compiled evaluation are not proof dependencies.
+
+GitHub-hosted CI runs `./scripts/verify_lean.sh --ci`. The default library/root,
+`SchneewolfMath` (`lake build`), includes BB(2), BB(3), `Reductions`,
+`TNFReductions`, `SlimTNF` (`tnf4_coverage`), `BB4Check`, `BB4Hard` (both REPWL
+proofs), `Champions`, and the remaining infrastructure. It excludes only the
+exhaustive `BusyBeaver.BB4` assembly and its generated leaf modules.
+`SchneewolfMathBB4` imports that CI root plus the exhaustive assembly;
+`lake build SchneewolfMathBB4` builds the full target. The default verification
+gate builds every source module and checks every headline, including `bb4`.
+
+Both gate modes scan **all** Lean sources, including the unbuilt BB(4) leaves,
+for forbidden proof shortcuts. The CI kernel audit uses
+`scripts/axiom_headlines_ci.txt`, required to be exactly the full
+`scripts/axiom_headlines.txt` minus `bb4`. This CI exclusion changes neither the
+theorem nor its trusted definitions in `Defs.lean`.
+
+Local full-gate receipt from the completed offline verification (Dec. 4, 2026):
+
+```text
+./scripts/verify_lean.sh
+bb4 : BB 4 107
+'SchneewolfMath.BusyBeaver.bb4' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK: lake build passed with zero sorry/admit and no custom or non-standard axioms.
+```
+
+After the full build, a scratch Lean file with `import SchneewolfMathBB4` and
+`#print axioms SchneewolfMath.BusyBeaver.bb4`, run using `lake env lean`,
+reproduces the theorem's axiom receipt. A suitably sized self-hosted runner can
+run the full gate; the hosted push/PR workflow runs only `--ci`.
 
 References:
 - [bbchallenge](https://bbchallenge.org/): machine notation and runtime convention.

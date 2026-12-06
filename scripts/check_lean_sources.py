@@ -4,7 +4,9 @@ import argparse
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1]
+from lean_modules import ROOT, local_modules, source_files
+
+BB4_HEADLINE = 'SchneewolfMath.BusyBeaver.bb4'
 FORBIDDEN = re.compile(r'(?<!\w)(axiom|sorry|sorryAx|admit|native_decide|ofReduceBool|ofReduceNat|implemented_by|extern)(?!\w)')
 COMMENT_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|/-|-/|--[^\n]*', re.S)
 BLOCK_TOKEN = re.compile(r'/-|-/')
@@ -47,11 +49,20 @@ def violations(source):
     return FORBIDDEN.search(strip_comments(source))
 
 
+def read_headlines(path):
+    names = [line.strip() for line in path.read_text().splitlines()
+             if line.strip() and not line.lstrip().startswith('#')]
+    if len(names) != len(set(names)) or not all(re.fullmatch(r'\w+(?:\.\w+)*', n) for n in names):
+        raise SystemExit(f'ERROR: malformed or duplicate headline name in {path}')
+    return names
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--emit', type=Path, required=True)
+    parser.add_argument('--ci', action='store_true', help='audit all headlines except bb4; still scan ALL sources')
     args = parser.parse_args()
-    files = [ROOT / 'SchneewolfMath.lean', *sorted((ROOT / 'SchneewolfMath').rglob('*.lean'))]
+    files = source_files()
     declarations = set()
     for path in files:
         source = path.read_text()
@@ -59,18 +70,23 @@ def main():
         if bad:
             raise SystemExit(f'ERROR: forbidden Lean source token {bad[0]!r}: {path.relative_to(ROOT)}')
         declarations.update(n.rsplit('.', 1)[-1] for n in THEOREM.findall(source))
-    names = [line.strip() for line in (ROOT / 'scripts/axiom_headlines.txt').read_text().splitlines()
-             if line.strip() and not line.startswith('#')]
-    if len(names) != len(set(names)) or not all(re.fullmatch(r'\w+(?:\.\w+)*', n) for n in names):
-        raise SystemExit('ERROR: malformed or duplicate headline name')
-    covered = {n.rsplit('.', 1)[-1] for n in names}
+    full_names = read_headlines(ROOT / 'scripts/axiom_headlines.txt')
+    ci_names = read_headlines(ROOT / 'scripts/axiom_headlines_ci.txt')
+    if BB4_HEADLINE not in full_names:
+        raise SystemExit('ERROR: full headline list must include bb4')
+    if set(ci_names) != set(full_names) - {BB4_HEADLINE}:
+        raise SystemExit('ERROR: CI headlines must be exactly the full list minus bb4')
+    # Claim coverage always uses the FULL list, even when CI cannot compile bb4.
+    covered = {n.rsplit('.', 1)[-1] for n in full_names}
     for claim in sorted((ROOT / 'problems').glob('*/claims/*.md')):
         code = ' '.join(re.findall(r'`+([^`]+)`+', claim.read_text()))
         mentioned = {n.rsplit('.', 1)[-1] for n in IDENTIFIER.findall(code)}
         missing = (mentioned & declarations) - covered
         if missing:
             raise SystemExit(f'ERROR: {claim.relative_to(ROOT)} references unaudited theorems: {sorted(missing)}')
-    imports = ['import Lean'] + ['import ' + str(p.relative_to(ROOT).with_suffix('')).replace('/', '.') for p in files]
+    names = ci_names if args.ci else full_names
+    modules = local_modules(ci=args.ci)
+    imports = ['import Lean'] + ['import ' + name for name in modules]
     roots = ',\n    '.join('``' + n for n in names)
     args.emit.write_text('\n'.join(imports) + '''
 
@@ -82,7 +98,8 @@ open Lean Elab Command in
   for (c, info) in env.constants.toList do
     unless info matches .axiomInfo _ do continue
     let some idx := env.getModuleIdxFor? c | continue
-    if (`SchneewolfMath).isPrefixOf env.header.moduleNames[idx.toNat]! then
+    let mod := env.header.moduleNames[idx.toNat]!
+    if (`SchneewolfMath).isPrefixOf mod || (`SchneewolfMathBB4).isPrefixOf mod then
       logError m!"custom axiom declared: {c}"
   let headlines : List Name := [
     ''' + roots + ''']
@@ -96,10 +113,11 @@ open Lean Elab Command in
     logInfo m!"{c}: {axs.toList}"
   logInfo m!"checked {headlines.length} explicit headline theorems"
 
-#check @SchneewolfMath.BusyBeaver.bb4
+''' + ('' if args.ci else '''#check @SchneewolfMath.BusyBeaver.bb4
 #print axioms SchneewolfMath.BusyBeaver.bb4
-''')
-    print(f'OK: source policy ({len(files)} modules); claims covered by {len(names)} explicit headlines.')
+'''))
+    print(f'OK: source policy (ALL {len(files)} modules); claims covered by {len(full_names)} full headlines.')
+    print(f"Emitted {'CI' if args.ci else 'full'} axiom check: {len(modules)} modules, {len(names)} headlines.")
 
 
 if __name__ == '__main__':

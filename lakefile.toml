@@ -4,6 +4,14 @@ defaultTargets = ["SchneewolfMath"]
 
 [[lean_lib]]
 name = "SchneewolfMath"
+# Only the root and its imports; do not glob the exhaustive BB4 directory.
+globs = ["SchneewolfMath"]
+moreLeanArgs = ["-j1", "-s65536"]
+
+# Full offline / large-machine target, including the exhaustive BB(4) proof.
+[[lean_lib]]
+name = "SchneewolfMathBB4"
+globs = ["SchneewolfMathBB4"]
 moreLeanArgs = ["-j1", "-s65536"]
 
 # Uncomment when ready to pull in Mathlib (match the tag to lean-toolchain):

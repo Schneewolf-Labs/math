@@ -17,18 +17,7 @@ import signal
 import subprocess
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def local_modules():
-    files = [ROOT / "SchneewolfMath.lean", *sorted((ROOT / "SchneewolfMath").rglob("*.lean"))]
-    sources = {str(f.relative_to(ROOT).with_suffix("")).replace(os.sep, "."): f for f in files}
-    deps = {}
-    for name, file in sources.items():
-        # All repository imports are ordinary single-line Lean 4.19 imports.
-        imports = re.findall(r"^import\s+([^\n]+)", file.read_text(), re.MULTILINE)
-        deps[name] = {m for line in imports for m in line.split("--", 1)[0].split() if m in sources}
-    return deps
+from lean_modules import ROOT, local_modules
 
 
 def process_tree_rss(pid):
@@ -80,6 +69,7 @@ def main():
     parser.add_argument("--enforce-rss", action="store_true",
                         help="stop compiler processes exceeding --max-rss-mib (Linux /proc)")
     parser.add_argument("--target", action="append", help="build only this module and its local imports")
+    parser.add_argument("--ci", action="store_true", help="exclude only the exhaustive BB4 build and full root")
     args = parser.parse_args()
     out = args.profile.resolve() if args.profile else None
     if args.enforce_rss and (args.max_rss_mib is None or out is None):
@@ -91,7 +81,7 @@ def main():
     os.chdir(ROOT)
     os.environ["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + os.environ["PATH"]
     os.environ["LEAN_NUM_THREADS"] = "1"
-    pending = local_modules()
+    pending = local_modules(ci=args.ci)
     if args.target:
         selected = set()
         todo = list(args.target)
@@ -106,6 +96,7 @@ def main():
     done = set()
     results = []
     start = time.monotonic()
+    print(f"Building {len(pending)} modules ({'CI: excludes exhaustive BB4' if args.ci else 'full'}).", flush=True)
 
     def build(module):
         tick = time.monotonic()

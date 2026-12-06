@@ -1,0 +1,55 @@
+# GitHub-hosted CI: exactly axiom_headlines.txt minus bb4.
+# The full offline gate still checks bb4; both modes scan ALL Lean sources.
+# Explicit kernel-audit roots. Add new formal claims here; the gate checks claims
+# for references to locally declared theorem names to detect list drift.
+# Basic examples (also retained when not mentioned in a problem claim).
+SchneewolfMath.add_zero_right
+SchneewolfMath.sumOdds_eq_sq
+sqrt2_irrational
+SchneewolfMath.goldbach_other_counterexample_5777
+SchneewolfMath.goldbach_other_conjecture_false
+# problems/busy-beaver/claims/c1-bb2.md, c2-bb3.md; BB4 witnesses/infrastructure only.
+SchneewolfMath.BusyBeaver.bb2
+SchneewolfMath.BusyBeaver.bb3
+SchneewolfMath.BusyBeaver.champion2_halts
+SchneewolfMath.BusyBeaver.champion3_halts
+SchneewolfMath.BusyBeaver.champion4_halts
+SchneewolfMath.BusyBeaver.BB4Hard.m1_nonhalting
+SchneewolfMath.BusyBeaver.BB4Hard.m2_nonhalting
+# problems/matmul-small-rank/claims/c1-strassen-correct.md (including controls).
+SchneewolfMath.MatMul.checkBrent_sound
+SchneewolfMath.MatMul.checkBrentMod_sound
+SchneewolfMath.MatMul.strassen_rank
+SchneewolfMath.MatMul.strassen_checkBrent
+SchneewolfMath.MatMul.strassen_correct
+SchneewolfMath.MatMul.strassenBad_rejected
+SchneewolfMath.MatMul.strassenBad_wrong
+SchneewolfMath.MatMul.strassen_checkBrentMod2
+SchneewolfMath.MatMul.strassenBad_checkBrentMod2
+SchneewolfMath.MatMul.strassenBad_correct_mod2
+# c3-found-schemes-lean-verified.md: all eight results, checks, and ranks.
+SchneewolfMath.MatMulSchemes.scheme_2x2x2_r7_int_rank
+SchneewolfMath.MatMulSchemes.scheme_2x2x2_r7_int_ok
+SchneewolfMath.MatMulSchemes.scheme_2x2x2_r7_int_correct
+SchneewolfMath.MatMulSchemes.scheme_2x2x3_r11_int_rank
+SchneewolfMath.MatMulSchemes.scheme_2x2x3_r11_int_ok
+SchneewolfMath.MatMulSchemes.scheme_2x2x3_r11_int_correct
+SchneewolfMath.MatMulSchemes.scheme_2x3x3_r15_int_rank
+SchneewolfMath.MatMulSchemes.scheme_2x3x3_r15_int_ok
+SchneewolfMath.MatMulSchemes.scheme_2x3x3_r15_int_correct
+SchneewolfMath.MatMulSchemes.scheme_2x3x4_r20_int_rank
+SchneewolfMath.MatMulSchemes.scheme_2x3x4_r20_int_ok
+SchneewolfMath.MatMulSchemes.scheme_2x3x4_r20_int_correct
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_f2_rank
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_f2_ok
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_f2_correct
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_int_rank
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_int_ok
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_int_correct
+SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_rank
+SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_ok
+SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_correct
+SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_rank
+SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_ok
+SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_correct
+SchneewolfMath.BusyBeaver.tnf4_coverage
