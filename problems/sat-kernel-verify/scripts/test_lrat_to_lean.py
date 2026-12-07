@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from lrat_to_lean import emit, read_cnf, read_lrat
-from generate_vdw import vdw23
+from generate_vdw import vdw23, vdw24
 
 
 class EmitterTests(unittest.TestCase):
@@ -68,6 +68,28 @@ class EmitterTests(unittest.TestCase):
             with self.subTest(n=n):
                 self.assertEqual(set(map(tuple, actual)), expected)
                 self.assertEqual(len(actual), len(expected))
+
+    def test_vdw4_generator_matches_all_increasing_quadruples(self):
+        for n in [*range(12), 34, 35]:
+            expected = set()
+            for a, b, c, d in combinations(range(1, n + 1), 4):
+                if b - a == c - b == d - c:
+                    expected.update([(a, b, c, d), (-a, -b, -c, -d)])
+            actual = vdw24(n)
+            with self.subTest(n=n):
+                self.assertEqual(set(map(tuple, actual)), expected)
+                self.assertEqual(len(actual), len(expected))
+
+    def test_embedded_vdw35_is_reproducible(self):
+        problem = Path(__file__).resolve().parents[1]
+        root = problem.parents[1]
+        cnf = problem / "certificates/vdw_35_4.cnf"
+        lrat = problem / "certificates/vdw_35_4.lrat"
+        variables, clauses = read_cnf(cnf)
+        self.assertEqual((variables, clauses), (35, vdw24(35)))
+        self.assertEqual(len(read_lrat(lrat, variables, clauses)), 477)
+        actual = emit(cnf, lrat, "vdw35")
+        self.assertEqual(actual, (root / "SchneewolfMath/Sat/Certificates/VdW35.lean").read_text())
 
 
 if __name__ == "__main__":
