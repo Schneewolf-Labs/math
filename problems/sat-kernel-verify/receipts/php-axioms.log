@@ -1,0 +1,4 @@
+SchneewolfMath.Sat.checkRup_sound (c : SchneewolfMath.Sat.Cnf) (proof : SchneewolfMath.Sat.RupProof) :
+  SchneewolfMath.Sat.checkRup c proof = true → c.Unsat
+'SchneewolfMath.Sat.checkRup_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.php43_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]

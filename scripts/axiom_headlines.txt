@@ -52,3 +52,6 @@ SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_rank
 SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_ok
 SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_correct
 SchneewolfMath.BusyBeaver.tnf4_coverage
+# problems/sat-kernel-verify: pure-Lean RUP soundness and first kernel certificate.
+SchneewolfMath.Sat.checkRup_sound
+SchneewolfMath.Sat.php43_unsat
