@@ -69,3 +69,9 @@ SchneewolfMath.Sat.encodeVdW2_4_sound
 SchneewolfMath.Sat.vdw35_cnf_eq
 SchneewolfMath.Sat.vdw2_4_35_unsat
 SchneewolfMath.Sat.vdw2_4_upper
+SchneewolfMath.Sat.vdw2_4_lower
+SchneewolfMath.Sat.forcesMonoAP4_mono
+SchneewolfMath.Sat.vdw2_4_least
+SchneewolfMath.Sat.W2_4_spec
+SchneewolfMath.Sat.vdw2_4_ge
+SchneewolfMath.Sat.vdw2_4

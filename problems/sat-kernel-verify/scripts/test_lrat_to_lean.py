@@ -91,6 +91,16 @@ class EmitterTests(unittest.TestCase):
         actual = emit(cnf, lrat, "vdw35")
         self.assertEqual(actual, (root / "SchneewolfMath/Sat/Certificates/VdW35.lean").read_text())
 
+    def test_lower_witness_satisfies_vdw34(self):
+        problem = Path(__file__).resolve().parents[1]
+        variables, clauses = read_cnf(problem / "certificates/vdw_34_4.cnf")
+        self.assertEqual((variables, clauses), (34, vdw24(34)))
+        bits = "1010001110100100011101101000111011"
+        self.assertEqual(len(bits), variables)
+        for clause in clauses:
+            self.assertTrue(any((bits[abs(lit) - 1] == "1") == (lit > 0)
+                                for lit in clause))
+
 
 if __name__ == "__main__":
     unittest.main()

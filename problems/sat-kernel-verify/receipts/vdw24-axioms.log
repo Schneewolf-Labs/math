@@ -1,0 +1,6 @@
+'SchneewolfMath.Sat.encodeVdW2_4_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw35_cnf_eq' does not depend on any axioms
+'SchneewolfMath.Sat.vdw2_4_35_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw2_4_lower' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Sat.vdw2_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw2_4 : SchneewolfMath.Sat.W2_4 = 35

@@ -1,0 +1,11 @@
+Building 8 modules (full).
+{"module": "SchneewolfMath.Sat.Cnf", "rc": 0, "rss_kib": 68124, "compiled": false, "source_sha256": "f2730e44b3b212cdf4df2ef7b65a7f22bf7ec80edf13fec609b84eb38efe10e9", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.RupChecker", "rc": 0, "rss_kib": 68904, "compiled": false, "source_sha256": "aeb916557327460f21bc9c4f2a081f7cca1620fd08ac0d69e5d6ee8bdc6fac5d", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.Certificates.VdW35", "rc": 0, "rss_kib": 69044, "compiled": false, "source_sha256": "29b69a781461c0086556574017a95201ade60766771d3f307467e347a34aa094", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW4Defs", "rc": 0, "rss_kib": 68648, "compiled": false, "source_sha256": "913c1e2bf1e34309090051064666761173324878cb28748b0a39ba85118f9a90", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdWDefs", "rc": 0, "rss_kib": 68896, "compiled": false, "source_sha256": "1792943820a151411ce68d44ff97cf7216c7b5c63be37c1df2fac95653f7410c", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdWEncoding", "rc": 0, "rss_kib": 68292, "compiled": false, "source_sha256": "4700a015d2f9e38a35508cd6c1a57775e57b9f52bc553b6e8e5767aae8c684a0", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW4Encoding", "rc": 0, "rss_kib": 68524, "compiled": false, "source_sha256": "b74936e886e8530babff39bbc5ef826277b67871686c0b9b77253a8165bb045f", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW4Upper", "rc": 0, "rss_kib": 3628280, "compiled": true, "source_sha256": "416bac045a4166a233ac25c97d5effc4d33ccdeabc491148343201bacf12bd7a", "wall_s": 35.21}
+Total module build wall time: 36.63 s
+MONOLITHIC_EXIT=0

@@ -1,0 +1,20 @@
+Building 8 modules (full).
+{"module": "SchneewolfMath.Sat.Cnf", "rc": 0, "rss_kib": 68388, "compiled": false, "source_sha256": "f2730e44b3b212cdf4df2ef7b65a7f22bf7ec80edf13fec609b84eb38efe10e9", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.RupChecker", "rc": 0, "rss_kib": 68704, "compiled": false, "source_sha256": "aeb916557327460f21bc9c4f2a081f7cca1620fd08ac0d69e5d6ee8bdc6fac5d", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.Certificates.VdW35", "rc": 0, "rss_kib": 527860, "compiled": true, "source_sha256": "29b69a781461c0086556574017a95201ade60766771d3f307467e347a34aa094", "wall_s": 8.65}
+{"module": "SchneewolfMath.Sat.VdW4Defs", "rc": 0, "rss_kib": 67552, "compiled": false, "source_sha256": "913c1e2bf1e34309090051064666761173324878cb28748b0a39ba85118f9a90", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdWDefs", "rc": 0, "rss_kib": 68616, "compiled": false, "source_sha256": "1792943820a151411ce68d44ff97cf7216c7b5c63be37c1df2fac95653f7410c", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdWEncoding", "rc": 0, "rss_kib": 68608, "compiled": false, "source_sha256": "4700a015d2f9e38a35508cd6c1a57775e57b9f52bc553b6e8e5767aae8c684a0", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW4Encoding", "rc": 0, "rss_kib": 68772, "compiled": false, "source_sha256": "b74936e886e8530babff39bbc5ef826277b67871686c0b9b77253a8165bb045f", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW4Upper", "rc": 1, "rss_kib": 3628760, "compiled": true, "source_sha256": "5ba75addeca763451ef4970a5e5866e1652660b3f195afb3ef5167e9912d3b53", "wall_s": 35.41}
+✖ [9/9] Building SchneewolfMath.Sat.VdW4Upper
+trace: .> LEAN_PATH=././.lake/build/lib/lean /home/nbeerbower/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean -j1 -s65536 ././././SchneewolfMath/Sat/VdW4Upper.lean -R ./././. -o ././.lake/build/lib/lean/SchneewolfMath/Sat/VdW4Upper.olean -i ././.lake/build/lib/lean/SchneewolfMath/Sat/VdW4Upper.ilean -c ././.lake/build/ir/SchneewolfMath/Sat/VdW4Upper.c --json
+error: ././././SchneewolfMath/Sat/VdW4Upper.lean:14:2: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+Use `set_option maxHeartbeats <num>` to set the limit.
+
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Lean exited with code 1
+Some required builds logged failures:
+- SchneewolfMath.Sat.VdW4Upper
+error: build failed
+Total module build wall time: 45.28 s
