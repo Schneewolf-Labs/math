@@ -1,0 +1,8 @@
+
+RSS guard: PID 503071 reached 29363008 KiB (limit 29360128)
+✖ [7/7] Building SchneewolfMath.Sat.VdW3Upper
+trace: .> LEAN_PATH=././.lake/build/lib/lean /home/nbeerbower/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean -j1 -s65536 ././././SchneewolfMath/Sat/VdW3Upper.lean -R ./././. -o ././.lake/build/lib/lean/SchneewolfMath/Sat/VdW3Upper.olean -i ././.lake/build/lib/lean/SchneewolfMath/Sat/VdW3Upper.ilean -c ././.lake/build/ir/SchneewolfMath/Sat/VdW3Upper.c --json
+error: Lean exited with code 143
+Some required builds logged failures:
+- SchneewolfMath.Sat.VdW3Upper
+error: build failed

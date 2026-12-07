@@ -1,0 +1,13 @@
+SchneewolfMath.Sat.vdw3_3 : SchneewolfMath.Sat.W3_3 = 27
+'SchneewolfMath.Sat.vdw3_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.w33_27_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.encodeVdW3_3_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.w33_cnf_eq: []
+SchneewolfMath.Sat.w33Chunks_unsat: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.w33_27_unsat: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.vdw3_3_upper: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw3_3_least: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.W3_3_spec: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw3_3_ge: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw3_3: [Classical.choice, propext, Quot.sound]
+checked 8 offline W(3,3) headlines and declaration census

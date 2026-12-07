@@ -144,3 +144,64 @@ theorem checkRup_sound (c : Cnf) (proof : RupProof) :
       · exact ha d hd
 
 end SchneewolfMath.Sat
+
+namespace SchneewolfMath.Sat
+
+/-- Unlike a refutation, a prefix may finish without deriving the empty clause. -/
+def checkRupPrefix (db : Cnf) : RupProof → Bool
+  | [] => true
+  | (c, hints) :: steps => propagate db c hints && checkRupPrefix (c :: db) steps
+
+def rupResult (db : Cnf) : RupProof → Cnf
+  | [] => db
+  | (c, _) :: steps => rupResult (c :: db) steps
+
+/-- A structural deletion mask; missing mask entries discard the remaining DB. -/
+def retainClauses : Cnf → List Bool → Cnf
+  | [], _ => []
+  | _ :: _, [] => []
+  | c :: cs, keep :: mask =>
+    if keep then c :: retainClauses cs mask else retainClauses cs mask
+
+theorem checkRupPrefix_sound (db : Cnf) (proof : RupProof)
+    (h : checkRupPrefix db proof = true) (a : Assignment) (ha : satisfies a db) :
+    satisfies a (rupResult db proof) := by
+  induction proof generalizing db with
+  | nil => exact ha
+  | cons step steps ih =>
+    rcases step with ⟨c, hints⟩
+    simp only [checkRupPrefix, Bool.and_eq_true] at h
+    apply ih (c :: db) h.2
+    intro d hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · exact rup_entails db d hints h.1 a ha
+    · exact ha d hd
+
+theorem retainClauses_sound (db : Cnf) (mask : List Bool)
+    (a : Assignment) (ha : satisfies a db) : satisfies a (retainClauses db mask) := by
+  induction db generalizing mask with
+  | nil => simp [retainClauses, satisfies]
+  | cons c cs ih =>
+    cases mask with
+    | nil => simp [retainClauses, satisfies]
+    | cons keep mask =>
+      have hs := ih mask (fun d hd => ha d (List.mem_cons_of_mem c hd))
+      cases keep with
+      | false => exact hs
+      | true =>
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact ha d List.mem_cons_self
+        · exact hs d hd
+
+/-- Kernel-checked prefixes and deletion checkpoints compose backwards on UNSAT.
+The target database is literal data whose equality is checked independently. -/
+theorem checkRupChunk_sound (db : Cnf) (proof : RupProof) (mask : List Bool)
+    (target : Cnf) (hc : checkRupPrefix db proof = true)
+    (he : retainClauses (rupResult db proof) mask = target) : target.Unsat → db.Unsat := by
+  intro hu a ha
+  apply hu a
+  rw [← he]
+  exact retainClauses_sound _ _ a (checkRupPrefix_sound db proof hc a ha)
+
+end SchneewolfMath.Sat

@@ -2,9 +2,13 @@
 
 [![verify](https://github.com/Schneewolf-Labs/math/actions/workflows/verify.yml/badge.svg)](https://github.com/Schneewolf-Labs/math/actions/workflows/verify.yml)
 
-**CI coverage:** GitHub-hosted CI verifies BB(2), BB(3), all other Lean results,
+**CI coverage:** GitHub-hosted CI verifies BB(2), BB(3), the SAT checker and
+encodings, W(2,3), W(2,4), the W(3,3) lower bound, other small Lean results,
 and the BB(4) infrastructure (including `tnf4_coverage` and both REPWL nonhalting
 proofs). It does **not** compile the exhaustive BB(4) leaf proof or audit `bb4`.
+It also excludes the W(3,3) upper bound and final assembly: the monolithic
+attempt hit 28 GiB, and the result is checked offline using 132 RUP chunks
+(2.29 GiB maximum per checking module).
 The 601-module BB(4) build takes about 20 hours cold, beyond the hosted runner's
 6-hour limit. BB(4) = 107 is kernel-verified offline on a large machine; see
 [Reproduce / verify](#reproduce--verify) for the full gate and receipt.
@@ -31,16 +35,19 @@ What that means for you as a reader:
 | [graceful-trees](problems/graceful-trees/README.md) | Graceful Tree Conjecture (Ringel–Kotzig): is every finite tree graceful? Computational phase; aiming at a kernel-only exhaustive small-case foundation (no such formal verification exists yet). | C1 every tree on ≤ 24 vertices is graceful (exhaustive search, counts = A000055): `tested` · C2 the full conjecture (open; published record ≤ 35 vertices): `conjectured` |
 | [hasse-stepanov](problems/hasse-stepanov/README.md) | Hasse's bound \|a_p\| ≤ 2√p for elliptic curves over F_p, and a toy run of Stepanov's polynomial method (computational phase only). | C1 Hasse bound for 5 ≤ p ≤ 1999: `tested` · C2 Stepanov auxiliary polynomial gives #{f^c = ±1} ≤ p/2 + C√p (81 systems): `tested` · C3 first Lean target, the Stepanov counting lemma (needs Mathlib): `conjectured` |
 | [matmul-small-rank](problems/matmul-small-rank/README.md) | Fewest multiplications (tensor rank) for small matrix-multiplication formats; Lean verifier for bilinear schemes via the Brent equations. | C1 Strassen's ⟨2,2,2⟩ rank-7 scheme is correct over Int: `lean-verified` · C2 a flip-graph search reproduces the known ranks ⟨2,2,2⟩ = 7, ⟨2,2,3⟩ = 11, ⟨2,3,3⟩ = 15, ⟨3,3,3⟩ = 23, ⟨2,3,4⟩ = 20, ⟨3,3,4⟩ = 29, and ⟨4,4,4⟩ = 47 over F₂ (matches AlphaTensor; not a new record): `tested` · C3.1–C3.8 eight found schemes are kernel-checked (six over Int; ⟨3,3,3⟩ r23 and ⟨4,4,4⟩ r47 over F₂ only): `lean-verified` · C4 record-minus-one flip-graph walks from the catalogue records for ⟨2,5,5⟩, ⟨3,4,5⟩, ⟨3,5,5⟩, ⟨4,4,5⟩, ⟨4,5,5⟩, ⟨5,5,5⟩ found no improvement (24 runs, ~5×10¹¹ flips; not an optimality claim): `tested` |
-| [sat-kernel-verify](problems/sat-kernel-verify/README.md) | Independent Mathlib-free RUP checker, evaluated by Lean kernel reduction. | C1 checker soundness + PHP(4,3) UNSAT: `lean-verified`; C2 W(2,3)=9 and **W(2,4)=35**: `lean-verified`; C3 monolithic 34 KB W(2,4) certificate: **35.30 s, 3.46 GiB**, no splitting (`tested` resource use) |
+| [sat-kernel-verify](problems/sat-kernel-verify/README.md) | Independent Mathlib-free RUP checker, evaluated by Lean kernel reduction. | C1 checker soundness + PHP(4,3) UNSAT: `lean-verified`; C2 W(2,3)=9 and **W(2,4)=35**: `lean-verified`; C4 **W(3,3)=27**: `lean-verified` **offline** via 132 RUP chunks; C3 W(2,4) monolithic: **35.30 s, 3.46 GiB**; W(3,3) monolithic hit **28 GiB at 644.54 s** (`tested` resource use) |
 
 `problems/TEMPLATE/` is the starter layout for new problems.
 
 ### Lean modules
 
-All of these are in `SchneewolfMath/` and pass the full `./scripts/verify_lean.sh`.
+All of these are in `SchneewolfMath/` and are covered by the full
+`./scripts/verify_lean.sh`. Problem notes record which offline and CI checks
+were run for each milestone.
 The default root, `SchneewolfMath.lean`, imports everything except the exhaustive
-BB(4) assembly and its generated leaf modules. `SchneewolfMathBB4.lean` imports
-that root plus `SchneewolfMath.BusyBeaver.BB4`, exposing the full proof of `bb4`.
+BB(4) assembly/leaves and W(3,3) certificate/upper-bound assembly.
+`SchneewolfMathBB4.lean` imports that root plus both offline results, exposing
+`bb4` and `SchneewolfMath.Sat.vdw3_3`.
 
 | Module | Main theorem(s) | Statement |
 |--------|-----------------|-----------|
@@ -49,7 +56,7 @@ that root plus `SchneewolfMath.BusyBeaver.BB4`, exposing the full proof of `bb4`
 | `SchneewolfMath.SumOdds` | `SchneewolfMath.sumOdds_eq_sq` | The sum of the first n odd numbers is n² |
 | `SchneewolfMath.Sqrt2` | `sqrt2_irrational` (root namespace) | `a * a = 2 * (b * b) → a = 0 ∧ b = 0` over `Nat` |
 | `SchneewolfMath.GoldbachOther` | `SchneewolfMath.goldbach_other_counterexample_5777`, `SchneewolfMath.goldbach_other_conjecture_false` | 5777 is an odd composite that is not p + 2k², so the conjecture is false (kernel `decide`, no `native_decide`) |
-| `SchneewolfMath.Sat.*` | `SchneewolfMath.Sat.checkRup_sound`, `vdw_2_3`, `vdw2_4_35_unsat`, `vdw2_4` | W(2,3) = 9 and W(2,4) = 35, kernel-only with proved encodings and AP-free witnesses. The complete W(2,4) refutation checks monolithically in 35.30 s / 3.46 GiB; no splitting or Mathlib. |
+| `SchneewolfMath.Sat.*` | `SchneewolfMath.Sat.checkRup_sound`, `vdw_2_3`, `vdw2_4_35_unsat`, `vdw2_4`, `w33_27_unsat`, `vdw3_3` | W(2,3) = 9, W(2,4) = 35, and W(3,3) = 27, kernel-only with proved encodings and AP-free witnesses. W(2,4) checks monolithically in 35.30 s / 3.46 GiB. W(3,3) uses 132 checked RUP chunks after a monolithic 28 GiB limit; its upper bound and final theorem are offline-only. No Mathlib. |
 | `SchneewolfMath.MatMul` | `SchneewolfMath.MatMul.checkBrent_sound`, `SchneewolfMath.MatMul.strassen_correct` | A kernel-decidable Brent-equation checker is sound: `checkBrent s = true → runScheme s A B = matMul A B` for all integer A, B; hence Strassen's 7-multiplication scheme is correct (plus a mod-q variant and a rejected corrupted scheme) |
 | `SchneewolfMath.MatMulSchemes.*` (8 generated files) | `scheme_2x2x2_r7_int_correct`, `scheme_2x2x3_r11_int_correct`, `scheme_2x3x3_r15_int_correct`, `scheme_3x3x3_r23_int_correct`, `scheme_2x3x4_r20_int_correct`, `scheme_3x3x4_r29_int_correct`, `scheme_3x3x3_r23_f2_correct`, `scheme_4x4x4_r47_f2_correct` | Flip-graph-found schemes compute A·B for all integer A, B; the two `_f2` ones (including ⟨4,4,4⟩ rank 47) compute it mod 2. Generated by `to_lean.py`, not hand-written |
 
@@ -72,7 +79,7 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
 ├── lakefile.toml               # Lake project config (SchneewolfMath, no dependencies)
 ├── lake-manifest.json
 ├── SchneewolfMath.lean         # Default / CI root, including BB4 infrastructure
-├── SchneewolfMathBB4.lean      # Full root, including exhaustive BB4 and bb4
+├── SchneewolfMathBB4.lean      # Offline root, including exhaustive BB4 and W(3,3)
 ├── SchneewolfMath/             # Formalized Lean 4 modules
 │   ├── Basic.lean
 │   ├── SumOdds.lean
@@ -87,9 +94,9 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
 │   ├── hasse-stepanov/         # README, NOTES, claims/, scripts/, run logs
 │   └── matmul-small-rank/      # README, NOTES, claims/, scripts/ (flip-graph search, lifting, Lean export), engine/ (C search), runs/
 ├── scripts/
-│   ├── verify_lean.sh          # Full gate by default; --ci excludes exhaustive BB4
+│   ├── verify_lean.sh          # Full gate; --ci excludes exhaustive BB4 and W(3,3) proof
 │   ├── axiom_headlines.txt     # Full kernel audit, including bb4
-│   └── axiom_headlines_ci.txt  # Same headlines except bb4
+│   └── axiom_headlines_ci.txt  # Full list minus explicit offline headlines
 └── .github/
     └── workflows/
         └── verify.yml          # Hosted CI: Lean --ci gate + Python checks
@@ -118,11 +125,16 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
    ```bash
    ./scripts/verify_lean.sh --ci
    ```
-   This builds all modules except the exhaustive BB(4) assembly, its generated
-   leaves, and the full root. It uses `scripts/axiom_headlines_ci.txt`, enforced
-   to be exactly the full list minus `SchneewolfMath.BusyBeaver.bb4`. The source
-   scan still includes every BB(4) file. BB(2), BB(3), all other Lean results,
-   `tnf4_coverage`, and both `BB4Hard` nonhalting proofs remain in the CI audit.
+   This builds all modules except exhaustive BB(4), W(3,3)'s certificate and
+   upper-bound/final assembly, and the full root. It uses
+   `scripts/axiom_headlines_ci.txt`, enforced to be exactly the full list minus
+   an explicit offline allowlist. The source scan still includes every file.
+   BB(2), BB(3), W(2,3), W(2,4), the three-color encoding and lower bound,
+   generic RUP/chunk soundness, `tnf4_coverage`, and both `BB4Hard` nonhalting
+   proofs remain in the CI audit. The W(3,3) monolithic attempt hit 28 GiB;
+   its final proof uses 132 independent chunks, each checked under a 3 GiB
+   RSS guard. See the [SAT experiment](problems/sat-kernel-verify/README.md)
+   for its detached build commands and receipts.
 
    `lake build` (or `lake build SchneewolfMath`) selects the CI library;
    `lake build SchneewolfMathBB4` selects the full library. Use the verification
@@ -150,6 +162,8 @@ Every claim in `problems/<slug>/claims/` carries an explicit status tag:
    lake env lean /tmp/Axioms.lean
    # 'SchneewolfMath.goldbach_other_conjecture_false' depends on axioms: [propext, Classical.choice, Quot.sound]
    ```
+   To inspect W(3,3), build `+SchneewolfMath.Sat.VdW3` offline, import
+   `SchneewolfMath.Sat.VdW3`, and print axioms of `SchneewolfMath.Sat.vdw3_3`.
    To inspect `bb4`, use `import SchneewolfMathBB4` and
    `#print axioms SchneewolfMath.BusyBeaver.bb4` after building the full target.
 

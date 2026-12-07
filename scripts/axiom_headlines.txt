@@ -75,3 +75,20 @@ SchneewolfMath.Sat.vdw2_4_least
 SchneewolfMath.Sat.W2_4_spec
 SchneewolfMath.Sat.vdw2_4_ge
 SchneewolfMath.Sat.vdw2_4
+
+# Three-color encoding; expensive W(3,3) upper bound is offline-only.
+SchneewolfMath.Sat.encodeVdW3_3_model
+SchneewolfMath.Sat.encodeVdW3_3_sound
+SchneewolfMath.Sat.w33_cnf_eq
+SchneewolfMath.Sat.w33_27_unsat
+SchneewolfMath.Sat.vdw3_3_upper
+SchneewolfMath.Sat.checkRupPrefix_sound
+SchneewolfMath.Sat.retainClauses_sound
+SchneewolfMath.Sat.checkRupChunk_sound
+SchneewolfMath.Sat.w33Chunks_unsat
+SchneewolfMath.Sat.vdw3_3_lower
+SchneewolfMath.Sat.forcesMonoAP3_mono
+SchneewolfMath.Sat.vdw3_3_least
+SchneewolfMath.Sat.W3_3_spec
+SchneewolfMath.Sat.vdw3_3_ge
+SchneewolfMath.Sat.vdw3_3

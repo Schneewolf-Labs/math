@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lean:
-    name: Lean (CI gate; exhaustive BB4 verified offline)
+    name: Lean (CI gate; BB4 and W(3,3) verified offline)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Test verification scope and source policy
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
-      - name: Run CI gate (all source policy; excludes exhaustive BB4 build)
+      - name: Run CI gate (all source policy; excludes exhaustive BB4 and W(3,3) proofs)
         run: ./scripts/verify_lean.sh --ci
 
   python:
@@ -74,3 +74,6 @@ jobs:
 
       - name: matmul-small-rank (lift committed <2,2,2> F2 scheme to Z)
         run: python3 problems/matmul-small-rank/scripts/lift.py problems/matmul-small-rank/runs/2x2x2_r7_f2.json --out /tmp/lift_222.json
+
+      - name: sat-kernel-verify (generators, witnesses, RUP and checkpoint emitters)
+        run: python3 -m unittest discover -s problems/sat-kernel-verify/scripts -p 'test_*.py'

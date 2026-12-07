@@ -1,16 +1,21 @@
 # SAT certificates checked in the Lean kernel
 
-**Status:** W(2,3) = 9 and **W(2,4) = 35 are kernel-verified**, Mathlib-free,
-in Lean 4.19.0. Our small structural RUP checker verifies the complete 34 KB
+**Status:** W(2,3) = 9, W(2,4) = 35, and **W(3,3) = 27 are kernel-verified**,
+Mathlib-free, in Lean 4.19.0. W(3,3) is **offline-only**: its monolithic attempt
+hit the 28 GiB guard after 644.54 s; 132 checked RUP chunks establish the result
+with **2.29 GiB maximum per checking module** (624.00 s for the chunk build).
+Our small structural RUP checker verifies the complete 34 KB
 W(2,4) certificate using one `decide +kernel`: **35.30 s, 3.46 GiB peak RSS**.
-No certificate splitting was needed. These are known combinatorial values;
+W(2,4) needed no splitting; W(3,3) needed splitting. These are known
+combinatorial values;
 the result concerns feasibility of kernel-only certificate checking.
 
 | Claim | Statement | Status |
 |---|---|---|
 | [C1](claims/c1-rup-php43.md) | RUP soundness and PHP(4,3) UNSAT, kernel-only | `lean-verified` |
 | [C2](claims/c2-vdw.md) | W(2,3) = 9 and W(2,4) = 35 with verified encodings and witnesses | `lean-verified` |
-| [C3](claims/c3-scaling.md) | Monolithic W(2,4) checking: 34 KB, 35.30 s, 3.46 GiB | `tested` resource use; instance theorem `lean-verified` |
+| [C3](claims/c3-scaling.md) | W(2,4) monolithic success; W(3,3) monolithic memory limit and chunked checking | `tested` resource use; instance theorems `lean-verified` |
+| [C4](claims/c4-vdw33.md) | W(3,3) = 27 with a proved three-color encoding and witness | `lean-verified`, **offline-only upper bound/assembly** |
 
 ## Prior work and scope
 
@@ -27,10 +32,11 @@ axioms. The companion [PBLean](https://github.com/leansolving/pblean) concerns
 pseudo-Boolean/VeriPB certificates, rather than being another LRAT checker.
 
 Our niche is modest: an independent Mathlib-free RUP implementation with a
-soundness theorem, evaluated wholly by kernel reduction. Phase 2 succeeds on
-W(2,4) monolithically, below the planned 30 GB budget. Cost-partitioned module
-splitting, as used for this repository's BB(4) verification, remains future work
-for larger certificates. Different instances and Lean versions preclude a
+soundness theorem, evaluated wholly by kernel reduction. W(2,4) succeeds
+monolithically below the planned 30 GB budget. W(3,3)
+requires cost-partitioned RUP-prefix checks with literal database checkpoints
+and proved deletion transitions, using the repository's bounded build scheduler.
+Different instances and Lean versions preclude a
 controlled performance comparison with the cited experiments.
 
 ## Trust boundary and pipeline
@@ -58,6 +64,17 @@ controlled performance comparison with the cited experiments.
   477 RUP additions and 160 deletion records; there are no RAT steps.
   `VdW4.lean` kernel-checks the 34-position witness and proves minimality and
   `SchneewolfMath.Sat.vdw2_4 : W2_4 = 35`.
+
+For W(3,3), `VdW3Encoding.lean` uses variables `3*i+c+1` for positions
+`i : Fin n` and colors `c : Fin 3`. It emits occupancy clauses followed by
+three negative clauses per AP, with no symmetry cuts. `w33_cnf_eq` kernel-checks
+exact agreement with the 81-variable, 534-clause input. The 821,461-byte LRAT
+contains 7,634 additions and 1,646 deletion records. `checkRupPrefix_sound` and
+`retainClauses_sound` prove the checkpoint transitions used by
+`checkRupChunk_sound`; the final database is exactly `[[]]`. Each of 132
+checking modules is measured with a 3 GiB RSS guard. The 26-position witness
+is checked separately in `VdW3Lower.lean`; `vdw3_3 : W3_3 = 27` proves the
+least-number property. See [NOTES](NOTES.md) for the full measurements.
 
 The soundness invariant is elementary: in any hypothetical model of the
 database, every literal in the false-assumption list is false. Removing such
@@ -124,3 +141,42 @@ The upper theorem locally sets `maxHeartbeats 0`; no recursion-depth increase
 or change to the phase-1 checker is required. The soundness proof, CNF equality,
 UNSAT result, witness, monotonicity, least-number specification, and final value
 are included in both headline lists and the CI gate.
+
+## W(3,3): offline reproduction and hosted CI boundary
+
+The monolithic experiment failed at **644.54 s wall / 29,361,628 KiB RSS**
+(28.00 GiB); it did not establish UNSAT. Its attempted source is preserved in
+`experiments/W33Monolithic.lean`. The successful proof uses 132 chunks, with
+both RUP-prefix acceptance and exact checkpoint equality reduced in the kernel.
+
+```bash
+python3 "$P/scripts/generate_vdw3.py" 27 "$P/certificates/w33_27.cnf"
+python3 "$P/scripts/generate_vdw3.py" 26 "$P/certificates/w33_26.cnf"
+"$CADICAL" --lrat --no-binary "$P/certificates/w33_27.cnf" "$P/certificates/w33_27.lrat"
+# Exit 20 is expected. CNF and LRAT match the supplied recon byte-for-byte.
+python3 "$P/scripts/lrat_to_lean.py" "$P/certificates/w33_27.cnf" \
+  "$P/certificates/w33_27.lrat" SchneewolfMath/Sat/Certificates/W33.lean --prefix w33 \
+  --cnf-module SchneewolfMath.Sat.Certificates.W33Input \
+  --cnf-output SchneewolfMath/Sat/Certificates/W33Input.lean
+python3 "$P/scripts/chunk_w33.py"
+setsid nohup python3 scripts/build_lean.py --jobs 4 \
+  --target SchneewolfMath.Sat.VdW3 --profile /tmp/w33-verify-profile \
+  --max-rss-mib 3072 --enforce-rss > /tmp/w33-verify.log 2>&1 < /dev/null &
+```
+
+Use fresh profile directories. Poll the log in short calls. The final target
+imports only the small input literal and checked chunks, not the full monolithic
+proof data. To reproduce the deliberately expensive monolithic experiment,
+first build `+SchneewolfMath.Sat.Certificates.W33` detached, then run
+`lake env lean -j1 -s65536 problems/sat-kernel-verify/experiments/W33Monolithic.lean`
+detached under `/usr/bin/time -v` and a suitable RSS guard.
+
+Hosted CI includes encoding soundness, generic chunk soundness, the lower-bound
+witness, and monotonicity. It excludes `Certificates.W33`, `W33Chunks.*`,
+`VdW3Upper`, and `VdW3`; their headlines remain in the full offline list.
+The source-policy scan still covers every library source. `SchneewolfMathBB4`
+imports the completed W(3,3) theorem as well as exhaustive BB(4). The complete
+BB(4) gate was not rerun for phase 3; the W(3,3) modules and their axiom
+dependencies were checked separately, and `verify_lean.sh --ci` passed.
+The cached CI gate took **17.30 s**, checked 76 headlines, and scanned all
+1,061 library sources; all 31 Python tests also passed.

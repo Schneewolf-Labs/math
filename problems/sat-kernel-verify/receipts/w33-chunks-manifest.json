@@ -1,0 +1,8 @@
+{
+  "chunks": 132,
+  "additions": 7634,
+  "budget": 400000,
+  "max_lookup_cells": 399927,
+  "max_checkpoint_clauses": 1032,
+  "total_lookup_cells": 48967414
+}

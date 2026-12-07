@@ -1,0 +1,142 @@
+c --- [ banner ] -------------------------------------------------------------
+c
+c CaDiCaL SAT Solver
+c Copyright (c) 2016-2024
+c A. Biere, M. Fleury, N. Froleyks, K. Fazekas, F. Pollitt, T. Faller
+c JKU Linz, University of Freiburg, TU Wien
+c
+c Version 2.1.3
+c x86_64-unknown-linux-musl-g++ (GCC) 14.2.1 20241116 -Wall -Wextra -O3 -DNDEBUG -DNCLOSEFROM
+c Thu May 1 07:10:16 UTC 2025 Linux localhost 6.7.12 x86_64
+c
+c --- [ proof tracing ] ------------------------------------------------------
+c
+c opening file to write 'problems/sat-kernel-verify/certificates/w33_27.lrat'
+c writing non-binary proof trace to 'problems/sat-kernel-verify/certificates/w33_27.lrat'
+c
+c --- [ parsing input ] ------------------------------------------------------
+c
+c reading DIMACS file from 'problems/sat-kernel-verify/certificates/w33_27.cnf'
+c opening file to read 'problems/sat-kernel-verify/certificates/w33_27.cnf'
+c found 'p cnf 81 534' header
+c parsed 534 clauses in 0.00 seconds process time
+c
+c --- [ options ] ------------------------------------------------------------
+c
+c   --binary=false                 (different from default 'true')
+c   --lrat=true                    (different from default 'false')
+c
+c --- [ solving ] ------------------------------------------------------------
+c
+c time measured in process time since initialization
+c
+c  seconds  reductions  redundant irredundant
+c         MB    restarts       trail    variables
+c          level   conflicts       glue     remaining
+c
+c *  0.00  1  0 0   0    0    0  0% 0  534  81 100%
+c {  0.00  1  0 0   0    0    0  0% 0  534  81 100%
+c -  0.00  1  8 1   0  302  226 70% 5  534  81 100%
+c -  0.01  1  7 2  14  904  581 71% 5  534  81 100%
+c }  0.01  1  7 2  14 1002  635 71% 5  534  81 100%
+c [  0.01  1  0 2  14 1002  635  0% 0  534  81 100%
+c O  0.01  1  8 2  14 1003  636 93% 4  534  81 100%
+c -  0.01  1  8 3  14 1804 1043 68% 5  534  81 100%
+c ]  0.02  2  7 3  15 3002 1933 69% 5  534  81 100%
+c {  0.02  2  7 3  15 3002 1933 71% 5  534  81 100%
+c -  0.02  2  7 4  15 3005 1650 71% 5  534  81 100%
+c F  0.02  2  7 4  15 3006 1651 71% 5  534  81 100%
+c -  0.03  2  7 5 102 4505 2173 69% 5  534  81 100%
+c i  0.03  2  7 5 102 4653 2220 69% 5  534  80 99%
+c p  0.03  2  7 5 102 5000 2515 69% 5  534  80 99%
+c s  0.04  2  7 5 132 5444 2673 69% 5  534  80 99%
+c w  0.04  2  7 5 132 5444 2651 69% 5  511  80 99%
+c e  0.04  2  7 5 132 5444  108 69% 5  484  53 65%
+c s  0.04  2  7 5 132 5444  105 69% 5  484  53 65%
+c i  0.04  2  7 5 134 5982  324 66% 5  484  52 64%
+c
+c  seconds  reductions  redundant irredundant
+c         MB    restarts       trail    variables
+c          level   conflicts       glue     remaining
+c
+c #  0.04  2  7 5 134 6008  340 66% 5  484  52 64%
+c -  0.04  2  7 6 151 6305  260 65% 5  459  52 64%
+c i  0.04  2  7 6 151 6529  353 64% 5  459  51 63%
+c i  0.04  2  7 6 155 6745  449 63% 5  459  50 62%
+c i  0.04  2  7 6 155 6802  471 63% 5  459  49 60%
+c }  0.05  2  7 6 155 7003  580 63% 5  459  49 60%
+c [  0.05  2  7 6 155 7003  580 69% 5  459  49 60%
+c i  0.05  2  7 6 155 7055  582 68% 5  459  45 56%
+c i  0.05  2  7 6 155 7070  585 68% 5  459  44 54%
+c i  0.05  2  7 6 156 7101  598 68% 5  459  39 48%
+c ]  0.05  2  7 6 156 7112  601 68% 5  459  33 41%
+c 0  0.05  2  7 6 156 7112  601 68% 5  459  33 41%
+c
+c --- [ closing proof ] ------------------------------------------------------
+c
+c LRAT proof file 'problems/sat-kernel-verify/certificates/w33_27.lrat' closed
+c LRAT 7634 added clauses 51.86%
+c LRAT 7086 deleted clauses 48.14%
+c LRAT 821461 bytes (0.78 MB)
+c
+c --- [ result ] -------------------------------------------------------------
+c
+s UNSATISFIABLE
+c
+c --- [ run-time profiling ] -------------------------------------------------
+c
+c process time taken by individual solving procedures
+c (percentage relative to process time for solving)
+c
+c         0.04   93.03% search
+c         0.03   65.18% unstable
+c         0.01   27.63% stable
+c         0.00    6.87% simplify
+c         0.00    2.56% vivify
+c         0.00    1.67% subsume
+c         0.00    1.53% elim
+c         0.00    0.54% ternary
+c         0.00    0.47% parse
+c         0.00    0.12% lucky
+c         0.00    0.08% probe
+c   =================================
+c         0.05   98.97% solve
+c
+c last line shows process time for solving
+c (percentage relative to total process time)
+c
+c --- [ statistics ] ---------------------------------------------------------
+c
+c chronological:              1285        18.07 %  of conflicts
+c conflicts:                  7112    155287.23    per second
+c decisions:                  8577    187274.83    per second
+c eliminated:                   27        33.33 %  of all variables
+c fixed:                        21        25.93 %  of all variables
+c learned:                    6955        97.79 %  per conflict
+c learned_lits:              74146       100.00 %  learned literals
+c minimized:                     0         0.00 %  learned literals
+c shrunken:                  16225        21.88 %  learned literals
+c minishrunken:               4063         5.48 %  learned literals
+c otfs:                         63         0.89 %  of conflict
+c propagations:             164215         3.59 M  per second
+c reduced:                     939        13.20 %  per conflict
+c rephased:                      3      2370.67    interval
+c restarts:                    156        45.59    interval
+c stabilizing:                   2        29.65 %  of conflicts
+c subsumed:                   2630        33.00 %  of all clauses
+c strengthened:                168         2.11 %  of all clauses
+c ternary:                      10         0.51 %  of resolved
+c vivified:                     20         0.25 %  of all clauses
+c weakened:                    488         3.90    average size
+c
+c seconds are measured in process time for solving
+c
+c --- [ resources ] ----------------------------------------------------------
+c
+c total process time since initialization:         0.05    seconds
+c total real time since initialization:            0.05    seconds
+c maximum resident set size of process:            1.52    MB
+c
+c --- [ shutting down ] ------------------------------------------------------
+c
+c exit 20

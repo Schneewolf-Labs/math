@@ -7,6 +7,11 @@ import re
 from lean_modules import ROOT, local_modules, source_files
 
 BB4_HEADLINE = 'SchneewolfMath.BusyBeaver.bb4'
+OFFLINE_HEADLINES = {BB4_HEADLINE} | {
+    'SchneewolfMath.Sat.' + name for name in (
+        'w33Chunks_unsat', 'w33_cnf_eq', 'w33_27_unsat', 'vdw3_3_upper', 'vdw3_3_least',
+        'W3_3_spec', 'vdw3_3_ge', 'vdw3_3')}
+
 FORBIDDEN = re.compile(r'(?<!\w)(axiom|sorry|sorryAx|admit|native_decide|ofReduceBool|ofReduceNat|implemented_by|extern)(?!\w)')
 COMMENT_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|/-|-/|--[^\n]*', re.S)
 BLOCK_TOKEN = re.compile(r'/-|-/')
@@ -60,7 +65,7 @@ def read_headlines(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--emit', type=Path, required=True)
-    parser.add_argument('--ci', action='store_true', help='audit all headlines except bb4; still scan ALL sources')
+    parser.add_argument('--ci', action='store_true', help='audit CI headlines; still scan ALL sources')
     args = parser.parse_args()
     files = source_files()
     declarations = set()
@@ -74,8 +79,8 @@ def main():
     ci_names = read_headlines(ROOT / 'scripts/axiom_headlines_ci.txt')
     if BB4_HEADLINE not in full_names:
         raise SystemExit('ERROR: full headline list must include bb4')
-    if set(ci_names) != set(full_names) - {BB4_HEADLINE}:
-        raise SystemExit('ERROR: CI headlines must be exactly the full list minus bb4')
+    if set(ci_names) != set(full_names) - OFFLINE_HEADLINES:
+        raise SystemExit('ERROR: CI headlines must be exactly the full list minus bb4 and offline W(3,3) results')
     # Claim coverage always uses the FULL list, even when CI cannot compile bb4.
     covered = {n.rsplit('.', 1)[-1] for n in full_names}
     for claim in sorted((ROOT / 'problems').glob('*/claims/*.md')):

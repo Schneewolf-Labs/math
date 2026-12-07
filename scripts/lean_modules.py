@@ -7,6 +7,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CI_ROOT = "SchneewolfMath"
 FULL_ROOT = "SchneewolfMathBB4"
 BB4_MODULE = "SchneewolfMath.BusyBeaver.BB4"
+W33_OFFLINE_MODULES = {
+    "SchneewolfMath.Sat.Certificates.W33",
+    "SchneewolfMath.Sat.VdW3Upper",
+    "SchneewolfMath.Sat.VdW3",
+}
+W33_CHUNKS = "SchneewolfMath.Sat.W33Chunks"
 
 
 def source_files():
@@ -19,7 +25,8 @@ def module_name(path):
 
 
 def full_only(name):
-    return name in {FULL_ROOT, BB4_MODULE} or name.startswith(BB4_MODULE + ".")
+    return (name in {FULL_ROOT, BB4_MODULE} or name.startswith(BB4_MODULE + ".")
+            or name in W33_OFFLINE_MODULES or name.startswith(W33_CHUNKS + "."))
 
 
 def local_modules(ci=False):

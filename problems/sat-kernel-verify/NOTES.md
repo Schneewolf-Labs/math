@@ -155,3 +155,131 @@ The measurement is a successful larger instance for this checker, not a
 controlled comparison with LRAT-Catcher: formula, certificate, implementation,
 and Lean-version differences matter. No claim about general large-certificate
 scalability or the unimplemented chunk-composition technique follows.
+
+## W(3,3) phase 3 — encoding and monolithic experiment
+
+`VdW3Defs.lean` uses `Fin n → Fin 3`, with increasing equally spaced triples.
+`encodeVdW3_3` maps zero-based position i and color c to DIMACS variable
+`3*i+c+1`. Occupancy clauses come first, followed by negative AP clauses in
+ascending start, positive step, and color order. There are no symmetry cuts or
+at-most-one clauses. Each proper coloring induces a Boolean assignment;
+`encodeVdW3_3_model` proves AP-free colorings satisfy the formula, and
+`encodeVdW3_3_sound` transfers UNSAT to the mathematical statement.
+
+Clean regeneration gives the recon CNF and LRAT byte-for-byte: 81 variables,
+534 input clauses, **821,461 bytes**, **9,280 LRAT records**, **7,634 RUP
+additions**, and **1,646 deletion records** deleting 7,086 clauses. No RAT.
+The existing checker retains deleted clauses, while the emitter validates
+references against the LRAT active set. Thus the original monolithic attempt
+uses the same soundness theorem and retention policy as W(2,4).
+
+The initial single literal proof declaration was interrupted after 319.43 s
+at 510,048 KiB RSS, before reaching any proof check. To bound list elaboration,
+the emitter now places certificates over 1,024 additions into 128-addition data
+definitions and appends them into one `RupProof`. This is data factoring, not
+splitting the kernel check. The revised data module compiled in **143.63 s,
+4,387,628 KiB (4.18 GiB)**. Earlier certificate output is unchanged. See
+`receipts/w33-data-interrupted.time` and `receipts/w33-data.time`.
+
+The monolithic kernel check **did not finish within the memory budget**.
+GNU time records **644.54 s wall, 630.13 s user, 29,361,628 KiB peak RSS**,
+exit 1 after the 28 GiB guard stopped Lean. The guard sampled 29,363,008 KiB
+against its 29,360,128 KiB limit. This is a failed run, not a proof or a total
+runtime estimate. See `receipts/w33-monolithic.{time,log}`; the exact attempted
+source is retained in `experiments/W33Monolithic.lean`. The command was a
+single-module `lake build`, with certificate data and other imports already
+compiled; `/usr/bin/time -v` wrapped the invocation. All long runs were detached.
+
+The fallback adds a proved RUP-prefix model-preservation theorem and a structural
+Boolean deletion mask. `checkRupChunk_sound` transfers UNSAT backwards from a
+literal checkpoint to its preceding database. The original `checkRup` and its
+soundness theorem are unchanged. Each transition checks both the prefix and
+exact equality of its masked result with the next literal database. No RAT or
+native evaluation is introduced. The untrusted generator retains only active
+clauses referenced again, plus the final empty clause; deleting additional
+unused clauses is sound because it only weakens the database.
+
+`chunk_w33.py` emits 132 checking modules and 133 literal databases, followed by
+an assembly theorem. The estimated lookup budget is 400,000 cells per chunk;
+this is a scheduling heuristic, not a formal resource bound. All 7,634 additions
+are included. The largest checkpoint has 1,032 clauses, and the final checkpoint
+is exactly `[[]]`. See `receipts/w33-chunks-manifest.json`.
+
+`VdW3Lower.lean` checks the supplied witness directly, shifting its colors
+from {1,2,3} to `Fin 3`. The codomain certifies proper colors. Kernel reduction
+checks every start/positive-step pair, and an arithmetic proof covers all triples
+in `HasMonoAP3`. `forcesMonoAP3_mono` restricts larger colorings to their first
+m positions. `VdW3.lean` combines these with the upper bound to establish the
+least-number property, existence, the lower bound 27, and the final value.
+
+The final split proof imports `Certificates.W33Input` and the checked chunks.
+The complete monolithic data in `Certificates.W33` is retained only for the
+experiment; its input literal was extracted after the timing run so final
+assembly need not import that large data module. The original data layout can
+still be emitted by omitting the emitter's new `--cnf-module`/`--cnf-output`
+options. `w33-monolithic-build.json` records source hashes from the measured run.
+
+Hosted CI excludes the monolithic proof data, all 132 checking modules and their
+checkpoints/assembly, `VdW3Upper`, and `VdW3`. Their eight headlines stay in the
+full list, along with BB(4)'s existing offline headline. CI includes the generic
+prefix/deletion soundness proofs, the three-color encoding and its soundness,
+the small input literal, the witness, and monotonicity. The full-source scan
+and claim coverage still include every library file and every full headline;
+regression tests enforce the exact offline exception list and reject CI imports
+of excluded modules. The existing BB(4) full gate was not rerun in this phase.
+
+### Successful chunk build
+
+All **132 checking chunks passed**, with **2,405,384 KiB (2.29 GiB)** maximum
+RSS, attained by `Chunk012`. Every checking chunk, literal-database module,
+and assembly module remained below the 3 GiB guard. The 268-module import-order
+build used four compiler slots and completed in **624.00 s wall**; this includes
+cold compilation of 133 checkpoint literals, all 132 checking chunks, and their
+assembly, with the generic checker/CNF imports warm. All 132 chunk receipts
+report `compiled=true`; the timing is not a cache-only build. The generator's
+400,000-cell estimate is only a partition heuristic, not the measured memory.
+See `receipts/w33-chunks-profile.json` for per-module RSS/time/source hashes and
+`receipts/w33-chunks-times.txt` for every raw GNU-time report.
+
+With those imports compiled, `VdW3Upper` built in **2.03 s / 1,051,704 KiB**,
+and the final `VdW3` assembly built in **0.83 s / 807,360 KiB**. These are
+assembly costs, not fresh certificate-checking times. The separate input literal
+keeps the final proof independent of the large monolithic proof-data module.
+The offline audit checked all eight W(3,3) headlines and scanned imported local
+declarations for generated custom axioms. It passed:
+
+```text
+SchneewolfMath.Sat.vdw3_3 : SchneewolfMath.Sat.W3_3 = 27
+'SchneewolfMath.Sat.vdw3_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.w33_27_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.encodeVdW3_3_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+checked 8 offline W(3,3) headlines and declaration census
+```
+
+The audit source and complete output are retained as
+`receipts/w33-axiom-audit.lean` and `receipts/w33-axioms.log`.
+
+### Final gates
+
+`verify_lean.sh --ci` passed in **55.68 s**, including recompilation of the
+existing W(2,4) certificate after the generic checker module was extended.
+A second, cached gate passed in **17.30 s / 927,580 KiB RSS**. Neither CI run
+compiled or imported the W(3,3) upper bound, checkpoints, or final assembly.
+The build/policy suite passed all 16 tests; the SAT generator/emitter/witness/
+checkpoint suite passed all 15 tests. Thirteen small Lean examples cover the
+original checker and prefix/deletion behavior. All 268 source hashes in the
+chunk profile were rechecked against the final files.
+
+```text
+OK: source policy (ALL 1061 modules); claims covered by 85 full headlines.
+Emitted CI axiom check: 190 modules, 76 headlines.
+checked 76 explicit headline theorems
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+FINAL_GATES_EXIT=0
+```
+
+Complete gate/test output and GNU-time receipts are in `receipts/w33-ci.*`,
+`receipts/w33-ci-warm.*`, and `receipts/w33-final-gates.log`. There is no
+successful monolithic upper-bound milestone: splitting was necessary within
+the measured budget. The split result is verified offline, with only standard
+axiom dependencies and no Mathlib or native proof evaluation.

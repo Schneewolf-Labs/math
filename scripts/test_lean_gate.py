@@ -90,6 +90,33 @@ class GateScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'unaudited theorems.*bound'):
             self.emit(ci=True)
 
+    def test_w33_offline_boundary_and_headline_allowlist(self):
+        self.write('SchneewolfMath/Sat/VdW3Encoding.lean',
+                   'theorem encodeVdW3_3_sound := True.intro\n')
+        self.write('SchneewolfMath/Sat/Certificates/W33.lean', 'def proofData := 0\n')
+        self.write('SchneewolfMath/Sat/VdW3Upper.lean',
+                   'import SchneewolfMath.Sat.Certificates.W33\ntheorem w33_27_unsat := True.intro\n')
+        self.write('SchneewolfMath/Sat/VdW3.lean',
+                   'import SchneewolfMath.Sat.VdW3Upper\ntheorem vdw3_3 := True.intro\n')
+        self.write('SchneewolfMath/Sat/W33Chunks/Chunk000.lean',
+                   'theorem chunk_sound := True.intro\n')
+        new_names = ['SchneewolfMath.Sat.' + n for n in
+                     ('encodeVdW3_3_sound', 'w33_27_unsat', 'vdw3_3')]
+        self.write('scripts/axiom_headlines.txt', '\n'.join(self.full_names + new_names))
+        self.write('scripts/axiom_headlines_ci.txt', '\n'.join([self.full_names[1], new_names[0]]))
+        check = self.emit(ci=True)
+        self.assertIn('import SchneewolfMath.Sat.VdW3Encoding\n', check)
+        self.assertNotIn('import SchneewolfMath.Sat.VdW3Upper\n', check)
+        self.assertNotIn('import SchneewolfMath.Sat.Certificates.W33\n', check)
+        self.assertNotIn('``SchneewolfMath.Sat.vdw3_3', check)
+        self.assertNotIn('import SchneewolfMath.Sat.W33Chunks.', check)
+        full = self.emit()
+        self.assertIn('``SchneewolfMath.Sat.vdw3_3', full)
+        self.write('SchneewolfMath/Sat/VdW3Encoding.lean',
+                   'import SchneewolfMath.Sat.VdW3Upper\n')
+        with self.assertRaisesRegex(ValueError, 'imports full-only modules'):
+            inventory.local_modules(ci=True)
+
     def test_ci_rejects_imports_that_would_pull_in_leaves(self):
         self.write('SchneewolfMath/BusyBeaver/BB4Hard.lean',
                    'import SchneewolfMath.BusyBeaver.BB4.Part000\n')

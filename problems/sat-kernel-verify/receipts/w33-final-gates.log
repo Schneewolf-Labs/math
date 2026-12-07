@@ -1,0 +1,16 @@
+⚠ [272/275] Replayed SchneewolfMath.Sat.W33Chunks.Assembly
+warning: ././././SchneewolfMath/Sat/W33Chunks/Assembly.lean:140:4: try 'simp at h' instead of 'simpa using h'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [275/275] Built SchneewolfMath.Sat.VdW3
+Build completed successfully.
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.464s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 3.765s
+
+OK
+FINAL_GATES_EXIT=0

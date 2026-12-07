@@ -69,7 +69,7 @@ def main():
     parser.add_argument("--enforce-rss", action="store_true",
                         help="stop compiler processes exceeding --max-rss-mib (Linux /proc)")
     parser.add_argument("--target", action="append", help="build only this module and its local imports")
-    parser.add_argument("--ci", action="store_true", help="exclude only the exhaustive BB4 build and full root")
+    parser.add_argument("--ci", action="store_true", help="exclude exhaustive BB4, W(3,3) certificate/assembly, and full root")
     args = parser.parse_args()
     out = args.profile.resolve() if args.profile else None
     if args.enforce_rss and (args.max_rss_mib is None or out is None):
@@ -96,7 +96,7 @@ def main():
     done = set()
     results = []
     start = time.monotonic()
-    print(f"Building {len(pending)} modules ({'CI: excludes exhaustive BB4' if args.ci else 'full'}).", flush=True)
+    print(f"Building {len(pending)} modules ({'CI: excludes exhaustive BB4 and W(3,3)' if args.ci else 'full'}).", flush=True)
 
     def build(module):
         tick = time.monotonic()

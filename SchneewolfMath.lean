@@ -8,6 +8,8 @@ import SchneewolfMath.Sat.CheckerTests
 import SchneewolfMath.Sat.Php43
 import SchneewolfMath.Sat.VdW
 import SchneewolfMath.Sat.VdW4
+import SchneewolfMath.Sat.VdW3Encoding
+import SchneewolfMath.Sat.VdW3Lower
 import SchneewolfMath.MatMul
 import SchneewolfMath.MatMulSchemes.Scheme2x2x2R7Int
 import SchneewolfMath.MatMulSchemes.Scheme2x2x3R11Int
@@ -29,4 +31,4 @@ import SchneewolfMath.BusyBeaver.BB4Hard
 import SchneewolfMath.BusyBeaver.BB4Check
 import SchneewolfMath.BusyBeaver.BB4Partition
 
--- The exhaustive BB(4) assembly is available through SchneewolfMathBB4.
+-- Exhaustive BB(4) and W(3,3) are available through SchneewolfMathBB4.

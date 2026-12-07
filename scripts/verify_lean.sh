@@ -5,7 +5,7 @@ set -euo pipefail
 # Uses Python 3 to schedule at most four independent module builds.
 # Policy: no admitted proofs, declared axioms, or native/foreign proof shortcuts.
 # Default: all modules and headlines, including bb4 (offline / large machine).
-# --ci: skip only the exhaustive BB4 build and bb4 headline; scan ALL sources.
+# --ci: skip exhaustive BB4 and W(3,3) certificate/assembly; scan ALL sources.
 
 MODE=full
 MODE_ARGS=()
@@ -15,7 +15,7 @@ case "${1:-}" in
   --ci) MODE=ci; MODE_ARGS=(--ci); TARGET=SchneewolfMath ;;
   --help|-h)
     echo "Usage: $0 [--ci]"
-    echo "Default: full offline gate including bb4. --ci: exclude exhaustive BB4 compilation/axiom audit."
+    echo "Default: full offline gate including bb4. --ci: exclude exhaustive BB4 and W(3,3) certificate/assembly."
     exit 0 ;;
   *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
 esac
@@ -59,7 +59,7 @@ python3 scripts/check_lean_sources.py "${MODE_ARGS[@]}" --emit "$CHECK_FILE"
 # axiom mechanisms and all claimed results remain covered, without recursively
 # traversing shared proof DAGs once for each of millions of implementation constants.
 # This source policy is not a sandbox for adversarial metaprograms or dependencies.
-# CI uses axiom_headlines_ci.txt, required to be exactly the full list minus bb4.
+# CI uses axiom_headlines_ci.txt, required to be exactly the full list minus explicit offline headlines.
 echo "==> Checking headline axioms in the kernel environment..."
 if ! lake env lean "$CHECK_FILE"; then
   echo "ERROR: kernel-level axiom check failed!" >&2
@@ -68,7 +68,7 @@ fi
 
 if [[ "$MODE" == ci ]]; then
   echo "OK: CI build and headline axiom check passed; ALL sources passed policy scan."
-  echo "CI excludes exhaustive BB4 compilation and the bb4 axiom check; run $0 for the full gate."
+  echo "CI excludes exhaustive BB4 and W(3,3) certificate/assembly audits; run $0 for the full gate."
 else
   echo "OK: lake build passed with zero sorry/admit and no custom or non-standard axioms."
 fi
