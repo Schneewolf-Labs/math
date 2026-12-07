@@ -1,9 +1,11 @@
 """Emitter boundary tests; Lean independently validates every emitted proof."""
 from pathlib import Path
+from itertools import combinations
 import tempfile
 import unittest
 
 from lrat_to_lean import emit, read_cnf, read_lrat
+from generate_vdw import vdw23
 
 
 class EmitterTests(unittest.TestCase):
@@ -48,6 +50,24 @@ class EmitterTests(unittest.TestCase):
         actual = emit(problem / "certificates/php43.cnf",
                       problem / "certificates/php43.lrat", "php")
         self.assertEqual(actual, (root / "SchneewolfMath/Sat/Certificates/Php43.lean").read_text())
+
+    def test_embedded_vdw_is_reproducible(self):
+        problem = Path(__file__).resolve().parents[1]
+        root = problem.parents[1]
+        actual = emit(problem / "certificates/vdw9.cnf",
+                      problem / "certificates/vdw9.lrat", "vdw9")
+        self.assertEqual(actual, (root / "SchneewolfMath/Sat/Certificates/VdW9.lean").read_text())
+
+    def test_vdw_generator_matches_all_increasing_triples(self):
+        for n in range(10):
+            expected = set()
+            for a, b, c in combinations(range(1, n + 1), 3):
+                if a + c == 2 * b:
+                    expected.update([(a, b, c), (-a, -b, -c)])
+            actual = vdw23(n)
+            with self.subTest(n=n):
+                self.assertEqual(set(map(tuple, actual)), expected)
+                self.assertEqual(len(actual), len(expected))
 
 
 if __name__ == "__main__":

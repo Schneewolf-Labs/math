@@ -28,7 +28,7 @@ def residual : Clause → Clause → Clause
 
 /-- The hint list is the fuel. Only an empty residual clause accepts; a unit
 residual adds the opposite literal to the false assumptions and consumes a hint.
-Satisfied/nonunit hints are conservatively rejected unless already conflicting.
+Residuals with two or more literals are conservatively rejected.
 No search, mutation, or well-founded recursion is used. -/
 def propagate (db : Cnf) : Clause → List Nat → Bool
   | _, [] => false

@@ -56,3 +56,12 @@ SchneewolfMath.BusyBeaver.tnf4_coverage
 # problems/sat-kernel-verify: pure-Lean RUP soundness and first kernel certificate.
 SchneewolfMath.Sat.checkRup_sound
 SchneewolfMath.Sat.php43_unsat
+SchneewolfMath.Sat.encodeVdW2_3_model
+SchneewolfMath.Sat.encodeVdW2_3_sound
+SchneewolfMath.Sat.vdw9_cnf_eq
+SchneewolfMath.Sat.vdw9_unsat
+SchneewolfMath.Sat.vdw_2_3_upper
+SchneewolfMath.Sat.vdw_2_3_lower
+SchneewolfMath.Sat.forcesMonoAP_mono
+SchneewolfMath.Sat.vdw_2_3_least
+SchneewolfMath.Sat.vdw_2_3

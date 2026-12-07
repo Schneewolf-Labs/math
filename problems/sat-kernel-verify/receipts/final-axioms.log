@@ -1,0 +1,16 @@
+SchneewolfMath.Sat.checkRup_sound (c : SchneewolfMath.Sat.Cnf) (proof : SchneewolfMath.Sat.RupProof) :
+  SchneewolfMath.Sat.checkRup c proof = true → c.Unsat
+SchneewolfMath.Sat.encodeVdW2_3_sound (n : Nat) :
+  (SchneewolfMath.Sat.encodeVdW2_3 n).Unsat → SchneewolfMath.Sat.ForcesMonoAP n
+SchneewolfMath.Sat.vdw_2_3 : SchneewolfMath.Sat.W2_3 = 9
+'SchneewolfMath.Sat.checkRup_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.php43_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.encodeVdW2_3_model' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Sat.encodeVdW2_3_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw9_cnf_eq' does not depend on any axioms
+'SchneewolfMath.Sat.vdw9_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw_2_3_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw_2_3_lower' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Sat.forcesMonoAP_mono' does not depend on any axioms
+'SchneewolfMath.Sat.vdw_2_3_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw_2_3' depends on axioms: [propext, Classical.choice, Quot.sound]

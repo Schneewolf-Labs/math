@@ -6,6 +6,7 @@ import SchneewolfMath.Sat.Cnf
 import SchneewolfMath.Sat.RupChecker
 import SchneewolfMath.Sat.CheckerTests
 import SchneewolfMath.Sat.Php43
+import SchneewolfMath.Sat.VdW
 import SchneewolfMath.MatMul
 import SchneewolfMath.MatMulSchemes.Scheme2x2x2R7Int
 import SchneewolfMath.MatMulSchemes.Scheme2x2x3R11Int
