@@ -283,3 +283,91 @@ Complete gate/test output and GNU-time receipts are in `receipts/w33-ci.*`,
 successful monolithic upper-bound milestone: splitting was necessary within
 the measured budget. The split result is verified offline, with only standard
 axiom dependencies and no Mathlib or native proof evaluation.
+
+
+## Phase 4a: certified cube-and-conquer — 2026-12-07
+
+`CubeAndConquer.lean` proves `cubeAndConquer_sound` directly from assignment
+semantics: if all `F ++ cubeClauses cube` leaves are UNSAT, and the formula of
+negated cubes is UNSAT, then `F.Unsat`. `negatedCubes_unsat_iff` identifies the
+cover condition with `∀ a, ∃ cube ∈ cubes, Cube.Holds a cube`.
+`cubeAndConquer_checkRup` combines this theorem with `checkRup_sound` for a
+certificate-only interface. No change to the RUP checker was needed.
+
+For W(2,4) at 35, the four cubes are `[1,2]`, `[1,-2]`, `[-1,2]`, `[-1,-2]`.
+Each leaf contains the original 374 clauses followed by two unit clauses.
+The cover contains only four binary clauses, without any base clauses.
+CaDiCaL 2.1.3 was run afresh with `--lrat --no-binary` on all five inputs;
+all returned 20. The driver rejects unsupported RAT hints. The certificates,
+solver logs, and SHA-256 manifest are in `certificates/vdw35_cubes/`.
+
+`vdw2_4_35_unsat_via_cubes : (encodeVdW2_4 35).Unsat` and
+`vdw2_4_upper_via_cubes` are independent of the original monolithic certificate
+and theorem: `VdW4Cubes` imports the encoding and the new assembly only. The
+import graph is regression-tested. The general theorem, all five checked
+inputs/refutations, assembly, input bridge, and mathematical upper bound have
+19 new headlines in both lists. These modules are included in the hosted CI
+root; W(3,3) remains offline-only.
+
+The direct `#print axioms` audit reports exactly
+`[propext, Classical.choice, Quot.sound]` for both composition interfaces,
+every leaf/cover refutation, and both final results. See
+`receipts/cubes-axiom-audit.lean` and `receipts/cubes-axioms.log`.
+The first declaration census found compiler-generated specialization axioms
+from `List.map` in the executable cube definitions. Replacing those definitions
+with structural recursion removed them. The final measurements and gates use
+these corrected definitions; all affected certificate modules were rebuilt.
+
+`cube_and_conquer.py` stages the whole run before publishing artifacts, requires
+exit 20 and structurally valid RUP LRAT for every instance, reuses
+`lrat_to_lean.py`, and emits literal cubes/CNFs/proofs, exact-equality checks,
+leaf/cover refutations, and assembly. `--reuse-certificates` regenerates offline.
+Nine new Python tests cover cube syntax, exact unit/cover construction, cover
+semantics, reproducibility of all modules/artifacts, independence from the old
+proof, solver failures, command flags, and malformed proofs. Six Lean examples
+cover empty, incomplete, contradictory, valid, and corrupted covers. The SAT
+suite now has 24 tests; the build/policy suite has 16. This validates composition
+on a small instance; it does not measure large Schur leaves or prove S(4).
+No S(4) cube run was made.
+
+### Final build measurements
+
+| Check | RUP additions | LRAT bytes | Module build wall | Peak RSS (KiB) |
+|---|---:|---:|---:|---:|
+| Cover | 3 | 38 | 0.40 s | 270,652 |
+| Leaf000 | 441 | 29,455 | 32.84 s | 3,071,140 |
+| Leaf001 | 298 | 21,335 | 26.69 s | 2,488,664 |
+| Leaf002 | 415 | 26,898 | 29.25 s | 2,750,552 |
+| Leaf003 | 300 | 21,743 | 27.22 s | 2,500,740 |
+
+The final detached import-order build took **78.65 s wall with two compiler
+slots**, including fresh compilation of all 13 cube data/check/assembly/bridge
+modules. The common CNF/checker/composition/encoding imports were warm. Maximum
+RSS was **3,071,140 KiB (2.93 GiB) per module**, under the 4 GiB guard; this is
+not aggregate concurrent RSS. Leaf times include exact CNF equality and kernel
+checking with compiled literal imports. The proof-only assembly took
+0.30 s / 285,612 KiB; the encoding bridge and upper-bound module took
+1.61 s / 530,072 KiB. Every source hash in the profile was checked against the
+final files. `receipts/cubes-build-profile.json` records compilation flags and
+costs; `cubes-build-times.txt` retains all raw GNU-time reports. The sandbox's
+first detached launch was terminated before starting; the outside-sandbox
+retry and final rebuild survived. An earlier build before the structural-map
+fix took 67.22 s; the final receipts supersede that preliminary timing.
+
+### Final phase-4a gates
+
+All 40 Python tests passed (24 SAT pipeline tests and 16 build/policy tests).
+`verify_lean.sh --ci` passed in **21.92 s / 951,308 KiB**, with the newly
+measured cube modules cached. The declaration census found no custom axioms.
+The full BB(4)/W(3,3) offline gate was not rerun in this phase.
+
+```text
+OK: source policy (ALL 1076 modules); claims covered by 104 full headlines.
+Emitted CI axiom check: 205 modules, 95 headlines.
+checked 95 explicit headline theorems
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+CUBES_GATES_EXIT=0
+```
+
+Complete outputs are retained in `receipts/cubes-gates.log`, `cubes-ci.log`,
+and `cubes-ci.time`. The cube milestone is committed before Schur groundwork.

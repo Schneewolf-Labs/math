@@ -1,0 +1,22 @@
+Building 20 modules (full).
+{"module": "SchneewolfMath.Sat.VdW4Defs", "rc": 0, "rss_kib": 64212, "compiled": false, "source_sha256": "913c1e2bf1e34309090051064666761173324878cb28748b0a39ba85118f9a90", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.Cnf", "rc": 0, "rss_kib": 64444, "compiled": false, "source_sha256": "f2730e44b3b212cdf4df2ef7b65a7f22bf7ec80edf13fec609b84eb38efe10e9", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdWDefs", "rc": 0, "rss_kib": 68488, "compiled": false, "source_sha256": "1792943820a151411ce68d44ff97cf7216c7b5c63be37c1df2fac95653f7410c", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.RupChecker", "rc": 0, "rss_kib": 68320, "compiled": false, "source_sha256": "4e7d631d4093e011c20c811acde2550f9d78737b77a287f61e2d3dfdc981a688", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdWEncoding", "rc": 0, "rss_kib": 63048, "compiled": false, "source_sha256": "4700a015d2f9e38a35508cd6c1a57775e57b9f52bc553b6e8e5767aae8c684a0", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.CubeAndConquer", "rc": 0, "rss_kib": 63168, "compiled": false, "source_sha256": "9a8086a02ec57dfd4570cd84bc6f8f67117588eef35d89f35117fc6d5eb7da17", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.CoverData", "rc": 0, "rss_kib": 260084, "compiled": true, "source_sha256": "8a9c22f00bbfe38ff6788bc678dd637ea8b9bfccf8486c220371115ceace1267", "wall_s": 0.3}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Input", "rc": 0, "rss_kib": 323304, "compiled": true, "source_sha256": "2108f3e1095e0ae0803961afab0468666771b7f63ac37ca981bb719f3ff317e0", "wall_s": 2.22}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Cover", "rc": 0, "rss_kib": 270652, "compiled": true, "source_sha256": "50eba96c0a9bbcf1db6b09227a393e7089ccbfb1b0bf8fb5e7aac224d2145112", "wall_s": 0.4}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf001Data", "rc": 0, "rss_kib": 442720, "compiled": true, "source_sha256": "e104ceb2c6d71e9aeb15a0abce734bea18020ca847d504c25b83f41b5051a2a4", "wall_s": 8.18}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf000Data", "rc": 0, "rss_kib": 485848, "compiled": true, "source_sha256": "a5dd3c57e792390baa3b8fcd648e2faadfbab5b68c1e751dee73541a4f7c9ea7", "wall_s": 11.01}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf001", "rc": 0, "rss_kib": 2488664, "compiled": true, "source_sha256": "ec75ba899f6edd2026f026e4ef23511574ef03bcbd5cda6ed49a5f6b36d7445f", "wall_s": 26.69}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf000", "rc": 0, "rss_kib": 3071140, "compiled": true, "source_sha256": "ec3103ccd08d4ae9a12da5d6dc98ade990a02f48f5586e545f7d3671bfed30f1", "wall_s": 32.84}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf002Data", "rc": 0, "rss_kib": 476728, "compiled": true, "source_sha256": "fcb9e4ec468b9813e6ce302c8606ddfcf2726651d82e33e7c7f62a0a9ef638b8", "wall_s": 6.86}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf003Data", "rc": 0, "rss_kib": 450980, "compiled": true, "source_sha256": "c7bb89f0a0748b198db0025ef561c1dd41b33f3400f0a964720bd5bd6d51ae4d", "wall_s": 4.75}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf002", "rc": 0, "rss_kib": 2750552, "compiled": true, "source_sha256": "c1c9d3fc3dff3d4dbc6d68de0311cab3a9da1e8c25ac1a9a2cd13f6ecb376cf2", "wall_s": 29.25}
+{"module": "SchneewolfMath.Sat.VdW4Encoding", "rc": 0, "rss_kib": 68424, "compiled": false, "source_sha256": "b74936e886e8530babff39bbc5ef826277b67871686c0b9b77253a8165bb045f", "wall_s": 0.2}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Leaf003", "rc": 0, "rss_kib": 2500740, "compiled": true, "source_sha256": "5a1713e95f425806ee12ffffafc4b2ee7ea75f0608f4ccfe16455f419339536f", "wall_s": 27.22}
+{"module": "SchneewolfMath.Sat.VdW35Cubes.Assembly", "rc": 0, "rss_kib": 285612, "compiled": true, "source_sha256": "0cadc6b23d851a8d06369746e69cb0e41fb53fd9318c5dbeb97a3418d75504d3", "wall_s": 0.3}
+{"module": "SchneewolfMath.Sat.VdW4Cubes", "rc": 0, "rss_kib": 530072, "compiled": true, "source_sha256": "1fe518e07c16c4ea048c749b2722115426be88a28c41244841ebe5155bb75e7d", "wall_s": 1.61}
+Total module build wall time: 78.65 s

@@ -8,6 +8,8 @@ import SchneewolfMath.Sat.CheckerTests
 import SchneewolfMath.Sat.Php43
 import SchneewolfMath.Sat.VdW
 import SchneewolfMath.Sat.VdW4
+import SchneewolfMath.Sat.VdW4Cubes
+import SchneewolfMath.Sat.CubeTests
 import SchneewolfMath.Sat.VdW3Encoding
 import SchneewolfMath.Sat.VdW3Lower
 import SchneewolfMath.MatMul

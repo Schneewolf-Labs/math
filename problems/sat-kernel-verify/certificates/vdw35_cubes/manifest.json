@@ -1,0 +1,68 @@
+{
+  "variables": 35,
+  "base_clauses": 374,
+  "cubes": [
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      -2
+    ],
+    [
+      -1,
+      2
+    ],
+    [
+      -1,
+      -2
+    ]
+  ],
+  "solver_flags": [
+    "--lrat",
+    "--no-binary"
+  ],
+  "instances": [
+    {
+      "name": "cover",
+      "clauses": 4,
+      "additions": 3,
+      "lrat_bytes": 38,
+      "cnf_sha256": "64867dcf127e6040814607574f0d623a0d7e9b3780779924f173bd3349b5619a",
+      "lrat_sha256": "3f65ec6c244b8927fde9fbaf3d374e2dce37e596f39fea316836df149f4a74ed"
+    },
+    {
+      "name": "leaf000",
+      "clauses": 376,
+      "additions": 441,
+      "lrat_bytes": 29455,
+      "cnf_sha256": "58226751a6f03efe9758ded65775da3cfa66a1acd3fc000a4def23cfadd31bca",
+      "lrat_sha256": "cead4e2eddeb7ea15b9ced96c33c617bdf4a9bd63c59bc410504212f9d74ea76"
+    },
+    {
+      "name": "leaf001",
+      "clauses": 376,
+      "additions": 298,
+      "lrat_bytes": 21335,
+      "cnf_sha256": "100c00b2a14c1a383961dc5ee71f5eb9f8fed660f38d2ef6c2dfbeade592ae53",
+      "lrat_sha256": "6ecd6a0a4bb8c30361c29de1c63f25f312dedc8f75cf5f9d2e6ee114fe12b7df"
+    },
+    {
+      "name": "leaf002",
+      "clauses": 376,
+      "additions": 415,
+      "lrat_bytes": 26898,
+      "cnf_sha256": "7a111e80f361c22358d4d2a0c48e351cbb2adecb31f318709e9bb3768718e679",
+      "lrat_sha256": "62021a9b2f215ce03bb9184793f2fbf6792a607d1c21a7e05a80724f895118fc"
+    },
+    {
+      "name": "leaf003",
+      "clauses": 376,
+      "additions": 300,
+      "lrat_bytes": 21743,
+      "cnf_sha256": "c6e076f055c9770fb81ddecab0f5f6a9e31b8ed1de708690046b9b8fee5dfc82",
+      "lrat_sha256": "456abfbdbbde83a749a220ccf57aea3e4438fbfabf9a179e1ca14fd2c0f7eaf6"
+    }
+  ]
+}

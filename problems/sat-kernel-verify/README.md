@@ -10,12 +10,19 @@ W(2,4) needed no splitting; W(3,3) needed splitting. These are known
 combinatorial values;
 the result concerns feasibility of kernel-only certificate checking.
 
+**Phase 4a:** proved cube-and-conquer composition now gives a second independent
+W(2,4) upper-bound proof: four leaf certificates plus a separate cover certificate.
+The new modules build in **78.65 s with two compiler slots**, with **2.93 GiB**
+maximum RSS per module, and are included in hosted CI. This de-risks the
+composition machinery; it does not establish Schur S(4) or its scaling costs.
+
 | Claim | Statement | Status |
 |---|---|---|
 | [C1](claims/c1-rup-php43.md) | RUP soundness and PHP(4,3) UNSAT, kernel-only | `lean-verified` |
 | [C2](claims/c2-vdw.md) | W(2,3) = 9 and W(2,4) = 35 with verified encodings and witnesses | `lean-verified` |
 | [C3](claims/c3-scaling.md) | W(2,4) monolithic success; W(3,3) monolithic memory limit and chunked checking | `tested` resource use; instance theorems `lean-verified` |
 | [C4](claims/c4-vdw33.md) | W(3,3) = 27 with a proved three-color encoding and witness | `lean-verified`, **offline-only upper bound/assembly** |
+| [C5](claims/c5-cube-and-conquer.md) | Certified cube cover + independent leaf refutations imply UNSAT; second W(2,4) proof | `lean-verified`, **hosted CI** |
 
 ## Prior work and scope
 
@@ -180,3 +187,50 @@ BB(4) gate was not rerun for phase 3; the W(3,3) modules and their axiom
 dependencies were checked separately, and `verify_lean.sh --ci` passed.
 The cached CI gate took **17.30 s**, checked 76 headlines, and scanned all
 1,061 library sources; all 31 Python tests also passed.
+
+## Cube-and-conquer validation
+
+`CubeAndConquer.lean` proves the composition from assignment semantics:
+
+```lean
+theorem cubeAndConquer_sound (base : Cnf) (cubes : List Cube)
+    (leaves : ∀ cube ∈ cubes, (base ++ cubeClauses cube).Unsat)
+    (cover : (negatedCubes cubes).Unsat) : base.Unsat
+```
+
+`cubeClauses` turns each literal into a unit clause. `negatedCubes` contains
+one disjunction of opposite literals per cube. Its UNSAT means every assignment
+satisfies some cube, so a hypothetical base model would satisfy a refuted leaf.
+The cover is checked by the same RUP checker as the leaves; the Python script's
+choice of cubes is outside the trust boundary.
+
+The committed W(2,4) run splits on positions 1 and 2, using cubes `[1,2]`,
+`[1,-2]`, `[-1,2]`, and `[-1,-2]`. `VdW4Cubes.lean` proves
+`vdw2_4_35_unsat_via_cubes` and `vdw2_4_upper_via_cubes` without importing
+the original W(2,4) certificate or theorem. `VdW35Cubes/` contains independent
+leaf modules, a cover module, literal data, and a proof-only assembly.
+
+```bash
+P=problems/sat-kernel-verify
+python3 "$P/scripts/cube_and_conquer.py" "$P/certificates/vdw_35_4.cnf" \
+  "$P/certificates/vdw35_cubes.txt" "$P/certificates/vdw35_cubes" \
+  --lean-dir SchneewolfMath/Sat/VdW35Cubes \
+  --module-prefix SchneewolfMath.Sat.VdW35Cubes --prefix vdw35Cubes \
+  --cadical "$HOME/.elan/toolchains/leanprover--lean4---v4.19.0/bin/cadical"
+# Add --reuse-certificates to regenerate offline without invoking CaDiCaL.
+setsid nohup python3 scripts/build_lean.py --jobs 2 \
+  --target SchneewolfMath.Sat.VdW4Cubes --profile /tmp/cubes-profile \
+  --max-rss-mib 4096 --enforce-rss > /tmp/cubes-build.log 2>&1 < /dev/null &
+python3 -m unittest discover -s "$P/scripts" -p 'test_*.py'
+./scripts/verify_lean.sh --ci
+```
+
+Cube files use one zero-terminated conjunction per line, with DIMACS comments.
+A line `0` is the empty cube; contradictory or overlapping cubes are allowed.
+The driver stages outputs, requires solver exit 20, translates only RUP LRAT,
+and emits exact-input equalities as well as checking/assembly modules. A SAT
+cover, failed leaf, timeout, missing proof, or unsupported RAT proof aborts the
+run. Offline regression tests exercise malformed input, solver failure, missing
+coverage, and exact regeneration. Lean examples independently check empty,
+incomplete, and contradictory covers. Large-leaf checkpoint integration and
+large-cube scheduling remain future work.

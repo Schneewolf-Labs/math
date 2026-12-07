@@ -85,3 +85,24 @@ SchneewolfMath.Sat.retainClauses_sound
 SchneewolfMath.Sat.checkRupChunk_sound
 SchneewolfMath.Sat.vdw3_3_lower
 SchneewolfMath.Sat.forcesMonoAP3_mono
+
+# Certified cube-and-conquer composition and independent W(2,4) validation.
+SchneewolfMath.Sat.cubeClauses_holds
+SchneewolfMath.Sat.negatedCube_holds
+SchneewolfMath.Sat.negatedCubes_unsat_iff
+SchneewolfMath.Sat.cubeAndConquer_sound
+SchneewolfMath.Sat.cubeAndConquer_checkRup
+SchneewolfMath.Sat.vdw35CubesCover_cnf_eq
+SchneewolfMath.Sat.vdw35CubesCover_unsat
+SchneewolfMath.Sat.vdw35CubesLeaf000_cnf_eq
+SchneewolfMath.Sat.vdw35CubesLeaf000_unsat
+SchneewolfMath.Sat.vdw35CubesLeaf001_cnf_eq
+SchneewolfMath.Sat.vdw35CubesLeaf001_unsat
+SchneewolfMath.Sat.vdw35CubesLeaf002_cnf_eq
+SchneewolfMath.Sat.vdw35CubesLeaf002_unsat
+SchneewolfMath.Sat.vdw35CubesLeaf003_cnf_eq
+SchneewolfMath.Sat.vdw35CubesLeaf003_unsat
+SchneewolfMath.Sat.vdw35Cubes_unsat
+SchneewolfMath.Sat.vdw35Cubes_cnf_eq
+SchneewolfMath.Sat.vdw2_4_35_unsat_via_cubes
+SchneewolfMath.Sat.vdw2_4_upper_via_cubes

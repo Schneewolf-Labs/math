@@ -1,0 +1,19 @@
+SchneewolfMath.Sat.cubeAndConquer_sound (base : SchneewolfMath.Sat.Cnf) (cubes : List SchneewolfMath.Sat.Cube)
+  (leaves : ∀ (cube : SchneewolfMath.Sat.Cube), cube ∈ cubes → (base ++ SchneewolfMath.Sat.cubeClauses cube).Unsat)
+  (cover : (SchneewolfMath.Sat.negatedCubes cubes).Unsat) : base.Unsat
+SchneewolfMath.Sat.cubeAndConquer_checkRup (base : SchneewolfMath.Sat.Cnf) (cubes : List SchneewolfMath.Sat.Cube)
+  (leafProof : SchneewolfMath.Sat.Cube → SchneewolfMath.Sat.RupProof) (coverProof : SchneewolfMath.Sat.RupProof)
+  (leaves :
+    ∀ (cube : SchneewolfMath.Sat.Cube),
+      cube ∈ cubes → SchneewolfMath.Sat.checkRup (base ++ SchneewolfMath.Sat.cubeClauses cube) (leafProof cube) = true)
+  (cover : SchneewolfMath.Sat.checkRup (SchneewolfMath.Sat.negatedCubes cubes) coverProof = true) : base.Unsat
+SchneewolfMath.Sat.vdw2_4_35_unsat_via_cubes : (SchneewolfMath.Sat.encodeVdW2_4 35).Unsat
+'SchneewolfMath.Sat.cubeAndConquer_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.cubeAndConquer_checkRup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw35CubesCover_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw35CubesLeaf000_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw35CubesLeaf001_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw35CubesLeaf002_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw35CubesLeaf003_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw2_4_35_unsat_via_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.vdw2_4_upper_via_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
