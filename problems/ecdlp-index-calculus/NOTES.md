@@ -86,3 +86,23 @@ Full tables are in `claims/c3-index-calculus-scaling.md` and the logs. Summary:
 - The table variant is memory-bound beyond 2^32: |F| ≈ 4000 means a table of about 16M entries per process.
 - Not attempted: m ≥ 3 (S4-based decompositions need roots of a degree-4-per-variable polynomial with *two* small unknowns, which makes enumeration worse), Gröbner bases, large-prime variants, and the negation map in rho.
 - The rho wall-time exponents printed in the IC logs (0.27, 0.40) are meaningless: they are millisecond timings. Use the op-count exponents.
+
+## 2026-12-06: C5 — m = 3 and the point-decomposition wall
+
+Folded in from internal exploratory work (`ecc-attack`, 2026-12-05/06); figures re-derived
+and re-checked here. No attack code imported; generic toy curves only.
+
+- A full **m = 3** index calculus (factor base {x < p^{1/3}}, relations via
+  S_3(x_a, x_b, x(R − P_c)) = 0, sparse lin-alg mod n, descent) solves ECDLP end to end,
+  9/9 verified on 10–14-bit curves, and is 300–3000× slower than rho (Python-dominated).
+  Same predicate gotcha we hit in C3: you need S_3(·,·, x(R − P_c)), not S_3(·,·, x_R).
+- Exponent re-derivation (re-checked with `calculate`): m = 3 total = p^{2/3} = 2^170.67 at
+  256 bits; rho ≈ 2^127.8; gap ≈ 43 bits; factor base ≈ 2^85.3 points (~1.6e27 B, unstorable).
+- m = 6: brute decomposition → p^{5/6} = 2^213.3 (worse); MITM → 2^170.67 (no gain); only a
+  p^{1/m} "engine" reaches 2^85.3. So raising m buys nothing by itself.
+- Sieving + Montgomery batch inversion (cross-checked 15/15 vs the verified predicate):
+  ~1.5–3× on the constant, i.e. ~3 bits against a 43-bit deficit. Exponent is untouched.
+- Reduction: over F_p the whole family rests on cheap point decomposition, the known wall
+  (Joux–Vitse 2012: efficient only over non-prime fields of small extension degree). This
+  sharpens C4 and matches C3's measured ≈ p^{2/3}. The Dec-2026 "2^85" rumor figure already
+  presupposes the wall is breached; we make no such claim.

@@ -1,6 +1,6 @@
 # Problem: Why ECDLP over prime fields resists index calculus (toy measurements)
 
-- **Status:** `tested` (computational phase only; no Lean). C1–C3 are `tested`; C4 is a famous open problem recorded as `conjectured`, *not* a claim of ours.
+- **Status:** `tested` (computational phase only; no Lean). C1–C3 are `tested`; C4 is a famous open problem recorded as `conjectured`, *not* a claim of ours; C5 (`informal` + toy-`tested`) extends C3 to m = 3 and reduces the whole family to the prime-field point-decomposition wall.
 - **Lean module:** not started; this phase adds no Lean files.
 - **Scope:** public, academic mathematics on **toy curves only** (group orders ≤ 2^48, randomly generated). No standardized or deployed curves are used or targeted.
 - **Origin / References:**
@@ -68,6 +68,7 @@ See `NOTES.md` for every number. All solves below were verified with k·P = Q.
 | C2 | Semaev's S3 and S4 = Res_X(S3, S3) vanish exactly on summing x-tuples | `tested` (p ≈ 2^20, 2^32, 2^48; sympy cross-check) | `claims/c2-semaev-polynomials.md` |
 | C3 | m = 2 index calculus over F_p: yield ≈ 2\|F\|²/n per trial; cost exponent 0.999 (Semaev decomposition) / 0.664 (table), vs rho 0.5, so it does not beat rho | `tested` (2^16–2^24 Semaev, 2^16–2^32 table; m = 2 only) | `claims/c3-index-calculus-scaling.md` |
 | C4 | There is a classical ECDLP algorithm for generic prime-field curves in time n^{1/2−ε} or subexponential | `conjectured`: famous **open problem**, not claimed | `claims/c4-open-problem.md` |
+| C5 | Fixed-m Semaev index calculus over F_p costs ≥ p^{2/3} (m = 3, verified end-to-end on toy curves), loses to rho by ~43 bits at 256-bit, and raising m helps only via a p^{1/m} point-decomposition engine; the whole family reduces to the prime-field decomposition wall | `tested` (toy m = 3) + `informal` (reduction) | `claims/c5-decomposition-wall.md` |
 
 ## How to run
 
