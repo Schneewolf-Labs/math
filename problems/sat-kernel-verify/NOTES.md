@@ -433,3 +433,31 @@ checked 102 explicit headline theorems
 OK: CI build and headline axiom check passed; ALL sources passed policy scan.
 SCHUR_GATES_EXIT=0
 ```
+
+## 2026-12-07: Schur S(4)=44 kernel-only feasibility — recon, and the wall
+
+Recon by Vera before attempting the full run (CaDiCaL on the 4-color Schur
+encoding, n=45, 180 vars / 2069 clauses):
+- n=45 UNSAT (75 s monolithic solve), n=44 SAT ⇒ S(4)=44. The n=44 witness
+  coloring is already kernel-checked (`SchurLower`).
+- Cube-and-conquer recon: split on 8 variables (the colour vars of elements 1,2)
+  → 256 binary cubes (tautological cover). Solving all 256 leaves with CaDiCaL
+  `--lrat --no-binary`: **total certificate 755 MB**, biggest single leaf 44 MB,
+  50 leaves over 100 KB. (60 s total solve.)
+
+**Verdict: out of reach kernel-only with the current RUP checker.** W(3,3)'s
+0.82 MB certificate needed 132 checkpoint chunks at ~2.3 GiB each (~6 KB of
+certificate per 3 GiB module). At that density, S(4)'s 755 MB is on the order of
+**10^5 chunk-modules**; even a 10× more memory-efficient checker leaves ~10^4,
+and BB(4)'s 601 modules already strained the build. Cube-and-conquer bounds
+per-leaf *memory* and enables parallelism but does **not** reduce total kernel
+work, so the module count scales with the ~755 MB total. This is why the prior
+tool (LRAT-Catcher) establishes S(4) via **native reflection** (compiled code in
+the trusted base); kernel-only at this certificate scale is not practical here.
+
+We therefore do **not** attempt the full S(4) build. The cube-and-conquer
+machinery (`CubeAndConquer.lean`, validated on W(2,4) via 4 cubes) and the Schur
+encoding + conditional upper bound remain on `main` as the reusable groundwork;
+`schur4_upper_of_unsat` stays conditional. The honest frontier for this
+Mathlib-free kernel-only line is certificates up to a few MB (≈ W(3,3)); S(4) at
+0.75 GB is ~3 orders of magnitude past it.
