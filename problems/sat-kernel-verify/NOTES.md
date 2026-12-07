@@ -371,3 +371,65 @@ CUBES_GATES_EXIT=0
 
 Complete outputs are retained in `receipts/cubes-gates.log`, `cubes-ci.log`,
 and `cubes-ci.time`. The cube milestone is committed before Schur groundwork.
+
+
+## Optional Schur groundwork, after commit 38bb214
+
+Only after committing the green cube milestone, added `SchurEncoding.lean`,
+`SchurLower.lean`, and `Schur.lean`. `encodeSchur n` uses one-based variable
+`schurVar i color = (i-1)*4+color`. It emits n occupancy clauses, followed by
+four negative clauses for every pair 1 ≤ a ≤ b with a+b ≤ n. The a=b case is
+binary; the other cases have three literals. The order is increasing a, then b,
+then color. There are no symmetry assumptions or at-most-one clauses.
+`encodeSchur_model` and `encodeSchur_sound` prove the bridge for every n.
+`HasMonoSchur` allows equal summands and accounts for the one-based interval
+explicitly; no translation-invariance assumption is used for sums.
+
+The n=45 DIMACS input has **180 variables and 2,069 clauses**. Its exact Lean
+bridge is `schur45_cnf_eq`; `schur4_upper_of_unsat` is the conditional theorem
+`(encodeSchur 45).Unsat → ∀ coloring : Fin 45 → Fin 4, HasMonoSchur coloring`.
+**The UNSAT premise is not proved. No S(4) cube run or n=45 solver run was made.**
+Compiling the fresh input literal and final bridge module, with the encoding
+and lower module cached, took **26.28 s / 1,846,412 KiB** (1.76 GiB). This is
+input compilation/equality checking cost, not certificate verification cost.
+
+CaDiCaL found a model of the n=44 input (176 variables, 1,980 clauses) in under
+one second. Its selected coloring, with colors 0..3, is:
+
+```text
+0 2 0 3 2 3 1 2 0 1 1 1 3 0 3 1 2 2 0 3 2 3
+3 0 3 0 2 2 1 1 2 0 1 0 1 0 2 1 3 2 3 0 2 0
+```
+
+`schur4_lower` checks this coloring over all ordered pairs with a sum in 1..44
+using kernel reduction, including repeated summands. The type `Fin 44 → Fin 4`
+guarantees one valid color per position. `schur44_model` derives a CNF model
+from the proved encoding lemma, and `schur44_not_forcing` states the direct
+lower bound. The fresh lower module built in **1.32 s / 514,720 KiB**, with
+encoding imports cached. No solver/model parser is trusted by these theorems.
+Receipts are `schur-lower.*`, `schur-build.*`, and `schur44-cadical.log`.
+
+`generate_schur.py` regenerates the inputs. Four new offline tests independently
+enumerate sums including repeated summands, verify counts and input order,
+regenerate the Lean n=45 input, check the witness directly and against the CNF,
+and match it to the literal Lean coloring. All seven new headlines are included
+in both lists and hosted CI. This is encoding/lower-witness groundwork only,
+not a proof of S(4)=44.
+
+### Schur groundwork gates
+
+All **44 Python tests** passed (28 SAT tests and 16 build/policy tests).
+The cached `verify_lean.sh --ci` gate passed in **23.81 s / 949,620 KiB**.
+The direct audit reports exactly the standard three axioms for encoding
+soundness and the conditional upper bound; the direct lower witness uses only
+`propext` and `Quot.sound`, and the input equality uses none. The declaration
+census also passed. See `receipts/schur-axioms.log`, `schur-ci.*`, and
+`schur-gates.log`.
+
+```text
+OK: source policy (ALL 1080 modules); claims covered by 111 full headlines.
+Emitted CI axiom check: 209 modules, 102 headlines.
+checked 102 explicit headline theorems
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+SCHUR_GATES_EXIT=0
+```

@@ -113,3 +113,12 @@ SchneewolfMath.Sat.vdw35Cubes_unsat
 SchneewolfMath.Sat.vdw35Cubes_cnf_eq
 SchneewolfMath.Sat.vdw2_4_35_unsat_via_cubes
 SchneewolfMath.Sat.vdw2_4_upper_via_cubes
+
+# Schur groundwork: encoding, 44-point witness, and conditional upper bound only.
+SchneewolfMath.Sat.encodeSchur_model
+SchneewolfMath.Sat.encodeSchur_sound
+SchneewolfMath.Sat.schur4_lower
+SchneewolfMath.Sat.schur44_model
+SchneewolfMath.Sat.schur44_not_forcing
+SchneewolfMath.Sat.schur45_cnf_eq
+SchneewolfMath.Sat.schur4_upper_of_unsat

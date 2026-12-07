@@ -23,6 +23,7 @@ composition machinery; it does not establish Schur S(4) or its scaling costs.
 | [C3](claims/c3-scaling.md) | W(2,4) monolithic success; W(3,3) monolithic memory limit and chunked checking | `tested` resource use; instance theorems `lean-verified` |
 | [C4](claims/c4-vdw33.md) | W(3,3) = 27 with a proved three-color encoding and witness | `lean-verified`, **offline-only upper bound/assembly** |
 | [C5](claims/c5-cube-and-conquer.md) | Certified cube cover + independent leaf refutations imply UNSAT; second W(2,4) proof | `lean-verified`, **hosted CI** |
+| [C6](claims/c6-schur-groundwork.md) | Schur encoding soundness and a 44-point witness; upper bound conditional | `lean-verified` groundwork, **no S(4) theorem** |
 
 ## Prior work and scope
 
@@ -234,3 +235,25 @@ run. Offline regression tests exercise malformed input, solver failure, missing
 coverage, and exact regeneration. Lean examples independently check empty,
 incomplete, and contradictory covers. Large-leaf checkpoint integration and
 large-cube scheduling remain future work.
+
+## Schur groundwork after the cube milestone
+
+The phase-4a milestone was committed as `38bb214` before adding
+`SchurEncoding.lean`, `SchurLower.lean`, and `Schur.lean`. These establish the
+requested four-color encoding, its soundness, exact agreement with the n=45
+DIMACS input, and a direct kernel-checked n=44 lower witness. The variable order
+is `(i-1)*4+c` for one-based position/color. Clauses are occupancy first, then
+sums in ascending a, b, color order, with binary clauses when a=b.
+
+```bash
+python3 problems/sat-kernel-verify/scripts/generate_schur.py 44 \
+  problems/sat-kernel-verify/certificates/schur44.cnf
+python3 problems/sat-kernel-verify/scripts/generate_schur.py 45 \
+  problems/sat-kernel-verify/certificates/schur45.cnf
+lake build +SchneewolfMath.Sat.Schur
+```
+
+`schur4_upper_of_unsat` has an explicit UNSAT premise at 45. That premise is
+**not proved here**. No Schur cube run was performed; the only Schur solver run
+was a SAT search at 44 to discover the checked witness. All groundwork is in
+hosted CI. See [C6](claims/c6-schur-groundwork.md) and [NOTES](NOTES.md).

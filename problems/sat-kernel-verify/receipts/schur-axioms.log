@@ -1,0 +1,12 @@
+SchneewolfMath.Sat.encodeSchur_sound (n : Nat) :
+  (SchneewolfMath.Sat.encodeSchur n).Unsat → SchneewolfMath.Sat.ForcesMonoSchur n
+SchneewolfMath.Sat.schur4_upper_of_unsat :
+  (SchneewolfMath.Sat.encodeSchur 45).Unsat → ∀ (coloring : Fin 45 → Fin 4), SchneewolfMath.Sat.HasMonoSchur coloring
+SchneewolfMath.Sat.schur4_lower : ¬SchneewolfMath.Sat.HasMonoSchur SchneewolfMath.Sat.schurColoring44
+'SchneewolfMath.Sat.encodeSchur_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.encodeSchur_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.schur45_cnf_eq' does not depend on any axioms
+'SchneewolfMath.Sat.schur4_upper_of_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.schur4_lower' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Sat.schur44_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.Sat.schur44_not_forcing' depends on axioms: [propext, Quot.sound]
