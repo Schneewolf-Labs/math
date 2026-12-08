@@ -153,4 +153,10 @@ SchneewolfMath.APN.bblN7C16_isPerm
 SchneewolfMath.APN.bblN7C16_pow5
 SchneewolfMath.APN.bblN7C16_ne_id
 SchneewolfMath.APN.bblN7C16_fixed_points
+SchneewolfMath.APN.no_apn_perm_dim8_bbl_class30
+SchneewolfMath.APN.bblN8C30_columns
+SchneewolfMath.APN.bblN8C30_isPerm
+SchneewolfMath.APN.bblN8C30_sq
+SchneewolfMath.APN.bblN8C30_ne_id
+SchneewolfMath.APN.bblN8C30_fixed_points
 

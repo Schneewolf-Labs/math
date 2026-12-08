@@ -1176,3 +1176,20 @@ checks. No Lean files were touched, and nothing was pushed or merged.
 Checkpoints: `014fb4a` (tasks 1–2) and `5ac8267` (required validation before
 measurement). The final phase-0 checkpoint adds these audited measurements,
 all completed logs, reproduction instructions, and the go/no-go decisions.
+
+## 2026-12-08 — Phase 1 (C5 orbit-pair capacity, Lean), branch `apn7-c16-lean`
+
+- `SchneewolfMath/APN/SelfEquiv.lean` (statement-level): `bblN7C16`, `bblN8C30` (explicit bit formulas),
+  `CommutesOn`, iterate `bblN7C16Iter`, kernel sanity theorems (columns, additive [n=7 only], permutation,
+  5th power / square = id, not id, 8 / 32 fixed points).
+- `SelfEquivC16.lean`: `no_apn_perm_dim7_bbl_class16 : ¬ ∃ F, IsPermOn 7 F ∧ IsAPN 7 F ∧ CommutesOn 7 F bblN7C16`.
+  Row a = 12: 16 literal pairs (x, i), output differences in the 15-element W\{0} (decide over v<128, i<5),
+  pairwise distinct by IsAPN (decide on literal separation), list pigeonhole lemma (erase induction).
+- `SelfEquivC30.lean`: `no_apn_perm_dim8_bbl_class30` (known, Baudrin et al. 2025), same argument, 16 vs 7.
+- Axioms: both headlines `[propext, Classical.choice, Quot.sound]`.
+- Cost (`lake env lean`, this machine): SelfEquiv 8.8 s / 1.33 GB; SelfEquivC16 0.7 s / 0.39 GB;
+  SelfEquivC30 0.3 s / 0.32 GB. In CI.
+- Dead end: brute-force additivity of `bblN8C30` over 256² pairs (`decide +kernel`, either the
+  `Nat.decidableBallLT` instance or a structural Bool `allLt` checker) times out at 200k heartbeats with
+  5–7 GB RSS. Dropped: it is a sanity theorem only; the headline does not use additivity.
+- Not done: the general row/summed-form lemma for all n in Lean.

@@ -59,4 +59,33 @@ theorem bblN7C16_fixed_points :
     ((List.range (2 ^ 7)).filter (fun x => bblN7C16 x == x)).length = 8 := by
   decide +kernel
 
+/-! ## BBL n=8 class 30 -/
+
+/-- BBL's n=8 class 30 (BBL 2021, Table 1, n=8 No. 30),
+`A = I₂ ⊕ Comp(X²+1) ⊕ Comp(X²+1) ⊕ Comp(X²+1)` (written `I₂ ⊕ Comp(X²+1)³`): bits 0,1 fixed,
+and bits 2↔3, 4↔5, 6↔7 swapped. Same companion convention as `bblN7C16`: in each `Comp(X²+1)`
+block on bits `j, j+1`, the subdiagonal one sends `e_j ↦ e_{j+1}` and the last column (coefficients
+of `X²+1`: constant 1, `X`-coefficient 0) sends `e_{j+1} ↦ e_j`. `bblN8C30_columns` checks
+`e0↦1, e1↦2, e2↦8, e3↦4, e4↦32, e5↦16, e6↦128, e7↦64`. -/
+def bblN8C30 (x : Nat) : Nat :=
+  x % 4 + (x / 4 % 2) * 8 + (x / 8 % 2) * 4 + (x / 16 % 2) * 32 + (x / 32 % 2) * 16 +
+    (x / 64 % 2) * 128 + (x / 128 % 2) * 64
+
+theorem bblN8C30_columns :
+    bblN8C30 1 = 1 ∧ bblN8C30 2 = 2 ∧ bblN8C30 4 = 8 ∧ bblN8C30 8 = 4 ∧
+    bblN8C30 16 = 32 ∧ bblN8C30 32 = 16 ∧ bblN8C30 64 = 128 ∧ bblN8C30 128 = 64 := by decide
+
+theorem bblN8C30_lt : ∀ x, x < 2 ^ 8 → bblN8C30 x < 2 ^ 8 := by decide +kernel
+
+theorem bblN8C30_sq : ∀ x, x < 2 ^ 8 → bblN8C30 (bblN8C30 x) = x := by decide +kernel
+
+theorem bblN8C30_isPerm : IsPermOn 8 bblN8C30 :=
+  ⟨bblN8C30_lt, fun x y hx hy h => by rw [← bblN8C30_sq x hx, h, bblN8C30_sq y hy]⟩
+
+theorem bblN8C30_ne_id : ∃ x, x < 2 ^ 8 ∧ bblN8C30 x ≠ x := ⟨4, by decide, by decide⟩
+
+theorem bblN8C30_fixed_points :
+    ((List.range (2 ^ 8)).filter (fun x => bblN8C30 x == x)).length = 32 := by
+  decide +kernel
+
 end SchneewolfMath.APN
