@@ -1,9 +1,9 @@
 # Problem: the Graceful Tree Conjecture (Ringel–Kotzig, 1964)
 
-- **Status:** `tested` (computational phase only; nothing here is beyond `tested`).
-- **Lean module:** not started. This phase adds no Lean files.
+- **Status:** `lean-verified` for **n ≤ 6** (C3); `tested` for n ≤ 24 (C1). The full conjecture remains open (C2).
+- **Lean module:** [`SchneewolfMath/Graceful/Small.lean`](../../SchneewolfMath/Graceful/Small.lean), Lean 4.19.0, standard library only, kernel reduction throughout.
 - **Prior-work verdict (2026-12-06):**
-  - No kernel-checked exhaustive verification exists, in Lean or any other proof assistant, for all trees up to any n. So there is no reason to pivot away.
+  - The prior-work search found no kernel-checked exhaustive verification in Lean or another proof assistant for all trees up to a finite bound. This is the niche pursued here; see the dated search notes for its limits.
   - The computational record is **all trees with ≤ 35 vertices** (Fang 2010; restated in Gallian DS6, Nov 2026).
   - Details and URLs are in [`NOTES.md`](NOTES.md#prior-work-2026-12-06).
 
@@ -18,8 +18,8 @@ Example: the path P5 with vertex labels 0–4–1–3–2 has edge labels 4, 3, 
 ## Why it fits this lab
 
 - **The certificates are trivially kernel-checkable.** A graceful labeling is a finite object, and checking it means sorting m differences. Each "this tree is graceful" fact is a `decide`-sized proof with no search.
-- **The real formal content is coverage:** proving that a finite list of certificates covers *every* tree on n vertices up to isomorphism. That is a clean, finite, mechanisable problem: a verified enumerator or canonical form, plus a count. It is the kind of exhaustive kernel check this repo already did for BB(4).
-- **No one has done it.**
+- **The real formal content is coverage:** the new parent-array enumerator has a general, proved completeness lemma. No canonical form or external count is needed for the small bound.
+- **Prior-work search (2026-12-06):**
   - The only formal artefact of the conjecture is a `sorry` statement in google-deepmind/formal-conjectures.
   - Formal positive results cover paths and stars, plus two unreviewed AI-generated families (subcubic lobsters; trees with very many leaves relative to internal vertices) whose Lean builds use `native_decide` or were not rebuilt by anyone independent.
   - A Python check "all trees ≤ 18 vertices" exists in a GitHub repo, but it is not kernel-checked.
@@ -28,11 +28,37 @@ Example: the path P5 with vertex labels 0–4–1–3–2 has edge labels 4, 3, 
 
 - **The headline conjecture is open, and we do not claim it (C2).** It is also semi-crowded: several AI-math sites (lefttosolve.com, vibemathed.com, formal-conjectures) list it as a target, and AI-generated partial proofs are circulating.
 - **Our computational result (C1) re-runs known territory.** It covers n ≤ 24 here, against a published record of 35.
-- **Our intended niche:**
-  1. A **kernel-only exhaustive verification** of "every tree on ≤ N vertices is graceful" for a modest N (target 12–16 first), including a formally verified coverage argument.
-  2. A **certificate library** (`certificates_n1-14.json`, one graceful labeling per isomorphism class) that the Lean phase consumes.
+- **Our formal result (C3):** kernel-only exhaustive verification through six vertices, with complete enumeration of parent arrays. Larger bounds will need an efficient treatment of isomorphism classes.
+- The earlier **certificate library** (`certificates_n1-14.json`, one labeling per isomorphism class) remains a computational artifact. The Lean proof uses fresh literal certificates for *all* parent arrays; it does not trust that JSON file or its coverage.
 
-  That would be, as far as we can find, the first kernel-checked small-case verification.
+## Kernel-only parent-array result (2026-12-07)
+
+`SchneewolfMath.Graceful.every_tree_graceful_le_N` states:
+
+```lean
+∀ n ≤ 6, ∀ par : ParentArray n, TreeIsGraceful par
+```
+
+`ParentArray` starts with a root and repeatedly attaches the next vertex to an earlier vertex. This is exactly the preceding-parent representation (`par 0 = 0`, `par i < i` for nonroots). A rooted tree with vertices ordered breadth first has this representation; transporting labels along that renumbering preserves gracefulness. The Lean theorem uses parent arrays as its tree type. It does not contain a separate equivalence with a graph library.
+
+The structural enumeration has **1, 1, 2, 6, 24, 120** arrays at n = 1..6, namely (n−1)!; 154 in total. There is also one empty array at n = 0, whose empty labeling is accepted. The general lemma is:
+
+```lean
+allParentArrays_complete {n : Nat} (par : ParentArray n) :
+  par ∈ allParentArrays n
+```
+
+The generator emits parent and label list literals. Lean walks the enumerator and certificate rows together, checks row count, keys and label lengths, and runs the proved graceful checker on each *enumerated* array. `decide +kernel` verifies the tables; checker soundness and completeness then give the universal theorem. Python search, factorial assertions, and prior isomorphism counts are outside the trust boundary. `#print axioms` for the headline and completeness lemma reports only `[propext, Quot.sound]`; no custom axioms or compiled proof shortcuts are used.
+
+From the repository root:
+
+```bash
+python3 problems/graceful-trees/scripts/gen_parent_arrays.py --max-n 6 --check
+lake build SchneewolfMath.Graceful.Small
+./scripts/verify_lean.sh --ci
+```
+
+See [C3](claims/c3-parent-arrays-lean-verified.md) and [the notebook](NOTES.md) for measurements and scope. The factorial growth is deliberate for this first milestone; enumeration by isomorphism classes is future work.
 
 ## Current status (2026-12-06)
 
@@ -75,3 +101,4 @@ The script uses the standard library only and is deterministic: the WROM order i
 |----|-----------|--------|----------|
 | C1 | Every tree on ≤ N vertices is graceful; tree counts match A000055 | `tested` (N = 24) | `claims/c1-small-trees-graceful.md` |
 | C2 | Graceful Tree Conjecture (all trees), open since 1964 and **not claimed** | `conjectured` | `claims/c2-ringel-kotzig.md` |
+| C3 | Every tree on ≤ 6 vertices is graceful, complete parent-array coverage | `lean-verified` | `claims/c3-parent-arrays-lean-verified.md` |

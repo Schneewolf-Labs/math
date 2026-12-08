@@ -109,12 +109,35 @@ The machine has 24 cores and 187 GB RAM; 22 worker processes were used.
   - every labeling is graceful;
   - per n, the number of entries and the number of distinct canonical forms both equal A000055.
 
+## 2026-12-07: Lean phase 1, N=6 milestone
+
+The first formal result uses **all preceding-parent arrays**, rather than the earlier one-per-isomorphism-class certificates. Start at vertex 0; each new vertex i chooses any parent in 0..i−1. Thus the number of arrays is (n−1)!, and completeness follows by induction on this representation. Rooting and BFS-ordering any ordinary finite tree yields such an array, and transporting labels back preserves edge differences. The formal API takes parent arrays as its tree representation; it does not assert a separately formalized graph-library equivalence.
+
+Files under `SchneewolfMath/Graceful/`:
+
+- `Defs.lean`: inductive `ParentArray`, parent function, root and preceding-parent properties, edges, bijection-based `IsGracefulLabeling`, and existential `TreeIsGraceful`.
+- `Enumeration.lean`: structurally recursive `allParentArrays` and the arbitrary-n theorem `allParentArrays_complete {n} (par : ParentArray n) : par ∈ allParentArrays n`.
+- `Checker.lean`: finite Boolean checker, proved equivalent to the graceful-labeling predicate; table soundness and the lift through enumeration completeness.
+- `Certificates6.lean`: literal `(parent code, labels)` rows, each order checked by `decide +kernel`. The zero-vertex table has one empty row; positive orders have 1, 1, 2, 6, 24, 120 rows (154 total).
+- `Small.lean`: `every_tree_graceful_le_6` and headline `every_tree_graceful_le_N : ∀ n ≤ 6, ∀ par : ParentArray n, TreeIsGraceful par`.
+- `CheckerTests.lean`: path/star/empty/singleton positive cases; repeated edge differences, duplicate or out-of-range labels, and missing/extra/malformed table rows are rejected in the kernel.
+
+The generator `scripts/gen_parent_arrays.py --max-n 6 --check` reproduces the committed file. It uses complete deterministic vertex-order backtracking, validates each output independently, and asserts the factorial counts and distinctness. These Python assertions are not premises of the Lean result. Lean independently enumerates every array and pairs it with exactly one row; row keys, lengths and graceful labels are all checked. No JSON parsing or external computation enters a proof.
+
+Measured with warm dependency imports, but fresh evaluation of the certificate source (not a cached Lake no-op):
+
+```bash
+/usr/bin/time -v lake env lean -j1 -s65536 SchneewolfMath/Graceful/Certificates6.lean
+```
+
+Result: **3.14 s wall, 2.82 s user, 897,692 KiB peak RSS**, exit 0. This includes elaboration and all `decide +kernel` checks for n=0..6, plus the finite count check. Receipts: `logs/lean_n6.time` and `logs/lean_n6.log` (empty successful compiler output).
+
+`#print axioms` for the headline, completeness lemma, and checker soundness reports **`[propext, Quot.sound]`**. These are Lean's standard logical foundations; there are no custom axioms, no Mathlib, and no compiled proof shortcuts. The headline/checker/coverage/count lemmas are registered in both axiom-audit lists, and the root library imports the modules.
+
+The CI gate passed: **20.27 s wall, 979,660 KiB peak RSS**, 110 headline theorems audited; all sources passed the policy scan. See `logs/lean_n6_ci.log` and `.time`. The first audit caught unused compiler-generated specialization declarations from computable list operations. Marking the enumeration and list checkers `noncomputable` follows the existing repository pattern: it suppresses compilation while retaining kernel reduction. The final declaration census passes without exemptions.
+
 ## Current frontier / next
 
-- **Lean phase, step 1:** define `isGraceful : List (ℕ × ℕ) → List ℕ → Bool` and prove it sound against a `SimpleGraph`/`Fin n` definition. Then kernel-check (`decide`, no `native_decide`) the n ≤ 14 certificate list, generated as Lean by a `to_lean.py` in the style of matmul-small-rank.
-- **Lean phase, step 2 (the real content):** coverage. Every tree on `Fin n` is isomorphic to one listed parent array. Candidate routes:
-  - a verified WROM / level-sequence enumerator;
-  - a verified canonical form plus Cayley/Prüfer counting.
-
-  This decides how far N can go in the kernel.
-- **Optional:** twin-subtree pruning, and a C/Rust port to reach n ≈ 26–28. That is not needed for the Lean niche.
+- The N=6 milestone must pass `./scripts/verify_lean.sh --ci` and be committed before extending to N=7 (720 additional arrays; 874 total positive-order arrays).
+- Larger bounds are future work via isomorphism classes. The factorial parent-array growth is not the route to the computational frontier.
+- C1 remains computational through n=24; its larger certificate library is not upgraded to a formal coverage result. The full conjecture remains unclaimed.
