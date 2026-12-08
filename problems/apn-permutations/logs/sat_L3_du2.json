@@ -1,0 +1,1 @@
+{"n": 4, "bound": 2, "level": "L3", "vars": 2176, "clauses": 41301, "cnf_bytes": 617140, "exit": 20, "solve_wall_s": 0.424, "result": "UNSAT", "lrat_bytes": 8957923, "lrat_additions": 45073, "lrat_deletions": 11375, "rat_steps": 0}

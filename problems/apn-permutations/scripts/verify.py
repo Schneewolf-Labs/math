@@ -11,7 +11,7 @@ Asserts:
   * DIM6_APN_PERM (literal 64-entry table) is a permutation and APN, and equals the
     open-butterfly construction H_alpha (alpha = X in F_8 = F_2[X]/(X^3+X+1)) below.
   * Route-B search agrees with known facts on tiny cases: n=3 has APN permutations,
-    n=4 at level L2+ has none (complete, ~0.6M nodes).
+    n=4 at levels L2+ and L4 has none (complete, 602,777 / 15,537 nodes).
 """
 
 from __future__ import annotations
@@ -72,6 +72,8 @@ def main() -> None:
     assert r3["complete"] and r3["solutions"] == 10752 and r3["nodes"] == 39377, r3
     r4 = B.search(4, 2, "L2+", None, None, None)
     assert r4["complete"] and r4["solutions"] == 0 and r4["nodes"] == 602777, r4
+    r4l4 = B.search(4, 2, "L4", None, None, None)
+    assert r4l4["complete"] and r4l4["solutions"] == 0 and r4l4["nodes"] == 15537, r4l4
     r4s = B.search(4, 4, "L2b", 1, None, None)
     assert r4s["solutions"] == 1
     print(f"apn-permutations: all sanity anchors pass ({time.time() - t0:.1f} s)")

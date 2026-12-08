@@ -17,6 +17,8 @@ Symmetry-breaking levels (justifications in NOTES.md, section "Normalizations"):
   L2  L1 + F(1)=1, F(2)=2, F(3)=4          (DU<=2 only; uses APN for F(3))
   L2b L1 + F(1)=1, F(2)=2                  (valid for any bound)
   L2+ L2 + F(4) in {3,5,6,7,8}             (DU<=2 only)
+  L3  L2 + F(4)=8                           (DU<=2 only; input-side linear map, see NOTES N-in)
+  L4  L3 + F(8) < F(x) for x = 9..15        (DU<=2 only; input-side choice of 4th basis vector)
 """
 
 from __future__ import annotations
@@ -32,7 +34,10 @@ LEVELS = {
     "L2b": ({0: 0, 1: 1, 2: 2}, None),
     "L2": ({0: 0, 1: 1, 2: 2, 3: 4}, None),
     "L2+": ({0: 0, 1: 1, 2: 2, 3: 4}, (4, {3, 5, 6, 7, 8})),
+    "L3": ({0: 0, 1: 1, 2: 2, 3: 4, 4: 8}, None),
+    "L4": ({0: 0, 1: 1, 2: 2, 3: 4, 4: 8}, None),
 }
+MIN8 = {"L4"}  # levels imposing F(8) < F(x) for 9 <= x <= 15
 
 
 def search(n: int, bound: int, level: str, max_solutions: int | None,
@@ -40,7 +45,8 @@ def search(n: int, bound: int, level: str, max_solutions: int | None,
     N = 1 << n
     cap = bound // 2
     fixed, restrict = LEVELS[level]
-    if bound > 2 and level in ("L2", "L2+"):
+    min8 = level in MIN8 and N == 16
+    if bound > 2 and level in ("L2", "L2+", "L3", "L4"):
         raise SystemExit("L2/L2+ use the APN property; use L2b for bound > 2")
     F = [-1] * N
     cnt = [[0] * N for _ in range(N)]
@@ -52,6 +58,7 @@ def search(n: int, bound: int, level: str, max_solutions: int | None,
     last = t0
     aborted = None
     depth_nodes = [0] * (N + 1)
+    work = [0, 0]  # candidate tests, DDT-cell lookups (kernel-cost proxy)
 
     def rec(k: int) -> bool:
         nonlocal nodes, sols, first, last, aborted
@@ -76,15 +83,21 @@ def search(n: int, bound: int, level: str, max_solutions: int | None,
             return max_solutions is not None and sols >= max_solutions
         if k in fixed:
             cands = (fixed[k],)
+        elif min8 and k == 8:
+            # F(9..15) are exactly the 7 still-unused values, so F(8) < all of them
+            # <=> F(8) = the least unused value.
+            cands = (min(v for v in range(N) if not used[v]),)
         elif restrict is not None and k == restrict[0]:
             cands = sorted(restrict[1])
         else:
             cands = range(N)
         for v in cands:
+            work[0] += 1
             if used[v]:
                 continue
             ok = True
             for j in range(k):
+                work[1] += 1
                 if cnt[j ^ k][F[j] ^ v] >= cap:
                     ok = False
                     break
@@ -108,7 +121,7 @@ def search(n: int, bound: int, level: str, max_solutions: int | None,
         "n": n, "bound": bound, "level": level, "nodes": nodes, "solutions": sols,
         "complete": aborted is None and (max_solutions is None or sols < max_solutions),
         "aborted": aborted, "seconds": round(time.time() - t0, 3),
-        "nodes_per_depth": depth_nodes,
+        "nodes_per_depth": depth_nodes, "candidate_tests": work[0], "cell_lookups": work[1],
         "first_solution": None if first is None else "".join(f"{v:x}" for v in first) if N == 16 else first,
     }
 

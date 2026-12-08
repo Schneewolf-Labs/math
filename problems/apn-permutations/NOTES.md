@@ -19,7 +19,7 @@ DDT_F[a][b] = #{x : F(x⊕a) ⊕ F(x) = b}. All the facts below are elementary.
   GL(4,2) acts transitively on ordered linearly independent triples. Extend the triple by any 4th basis vector and take the inverse of the change-of-basis matrix. So some L maps F(1), F(2), F(3) to 1, 2, 4. → **L2: F(0)=0, F(1)=1, F(2)=2, F(3)=4.**
 - **L2b: F(0)=0, F(1)=1, F(2)=2.** Same argument with only the pair F(1), F(2). No APN needed.
 - **(N-4th) L2+.** After L2, the L's that fix 1, 2, 4 still let us send any vector outside span{1,2,4} = {0..7} to 8. Case 1: F(4) ∉ {0..7}; normalize F(4) = 8. Case 2: F(4) ∈ {0..7} \ {0,1,2,4} = {3,5,6,7}. → **L2+: L2 and F(4) ∈ {3,5,6,7,8}.** In Lean: an explicit matrix in each case, or the general "extend a basis" lemma.
-- **L3 (input side, F∘A): not used.** DDT_{F∘A}[a][b] = DDT_F[A_lin a][b], so input-side affine maps also preserve DU and bijectivity. But our search fixes the input order 0, 1, 2, …. To combine input and output normalization we would need a canonical-form argument over the affine-equivalence (or CCZ) class, and we could not state a crisp one that composes with L2+ within phase 0. It is left for later. Inversion F ↦ F^{-1} is another candidate: DDT_{F^{-1}} is the transpose of DDT_F.
+- **L3 (input side, F∘A): see the follow-up section below.** Superseded: L3 and L4 are now defined and used.
 
 ### Route B (backtracking): results
 
@@ -77,7 +77,7 @@ UNSAT soundness: any valid F gives a model with d := the actual pair differences
 - **Surprise / dead end:** the SAT route is far worse than backtracking. Weakening symmetry breaking from L2 to L2b grows the proof more than 18×, and the solve did not finish. The naive encoding gives CDCL no way to exploit structure.
 - Untested ideas: an L2+ split into 5 SAT instances; extra symmetry-breaking predicates; cardinality via sequential counters. The big LRATs were not committed. Regenerate them with `dim4_sat.py`.
 
-### Kernel cost estimate
+### Kernel cost estimate (first pass, L2+; superseded by "Revised kernel cost estimate" below)
 
 Calibration (from repo NOTES):
 - **sat-kernel-verify W(3,3):** 821,461-byte LRAT → 132 checking chunks, max 2.29 GiB RSS, 624 s wall for the 268-module build on 4 slots. That is ≈ 6.2 KB of LRAT per ≤3 GiB chunk, ≈ 19 s/chunk-slot.
@@ -114,8 +114,89 @@ Calibration (from repo NOTES):
 - Perrin's website has no table.
 - We used the open-butterfly formula instead (see README). Of the 8 values of α, 3 give an APN permutation: α ∈ {2,4,6}, exactly the nonzero trace-0 elements. Variant (R^{-1}_{R_x(y)}(x), R_x(y)) gave DU = 10 for every α. The check certifies the table; the attribution is not verified.
 
+## 2026-12-08 (follow-up) — input-side normalizations L3/L4, SAT at L4, revised cost
+
+### (N-in) Input-side normalizations: exact, Lean-provable justifications
+
+- **(N-in-lin)** For M ∈ GL(4,2), G = F∘M satisfies G(x⊕a) ⊕ G(x) = F(Mx ⊕ Ma) ⊕ F(Mx). As x ranges over everything, so does Mx. Hence DDT_G[a][b] = DDT_F[Ma][b]: the rows are permuted, and DU is preserved. G is a bijection iff F is, and G(0) = F(0).
+- **L3: F(0)=0, F(1)=1, F(2)=2, F(3)=4, F(4)=8.** Let F be a bijection with DU ≤ 2.
+  1. Apply N-trans to get F(0) = 0.
+  2. By N-indep, F(1), F(2), F(3) are independent. Let S = span{F(1), F(2), F(3)}, which has 8 elements.
+  3. **Counting lemma:** S contains F(0), …, F(3). The 12 inputs outside {0,1,2,3} have 12 distinct images, and at most 8 − 4 = 4 of them lie in S. So some d (in fact at least 8) has F(d) ∉ S. Necessarily d ∉ span{1,2} = {0,1,2,3}.
+  4. Let M be the linear bijection with M(1)=1, M(2)=2, M(4)=d, and M(8)=e for any e ∉ span{1,2,d}. Then F∘M has the values F(1), F(2), F(3) at inputs 1, 2, 3, because M(3) = M(1) ⊕ M(2) = 3. It has the value F(d) at input 4.
+  5. The four values F(1), F(2), F(3), F(d) are linearly independent. Let L be the linear bijection sending them to 1, 2, 4, 8. Then G = L∘F∘M satisfies L3, has DU ≤ 2 (by N-lin and N-in-lin), and is a bijection.
+- **L4: L3 + F(8) < F(x) for all x ∈ {9,…,15}.** In step 4, e was free among the vectors outside span{1,2,d}. That coset is exactly C = {Mx : 8 ≤ x ≤ 15}, whatever e is, and L does not depend on e.
+  - Choose e ∈ C minimizing L(F(e)). G(8) = L(F(e)) is then the minimum of G over {8,…,15}, so F(8) < F(x) for x = 9..15. The inequality is strict by injectivity.
+  - In the search this is applied as an equivalent, stronger rule. Positions 9..15 receive exactly the 7 values still unused at depth 8. So "F(8) < all of them" is the same as "F(8) = the least unused value at depth 8".
+  - Lean needs only a finite argmin.
+- **Lean obligation list (all levels up to L4):**
+  - N-trans, N-lin, N-in-lin: DU invariance under output translation, output GL and input GL.
+  - N-indep: uses DU ≤ 2.
+  - The counting lemma.
+  - Existence of M and L from an independent family. This can be done by an explicit basis-completion lemma for (Fin 4 → Bool), or by `decide` over all 20,160 elements of GL(4,2). The `decide` route is likely costly; the lemma route is preferable.
+  - Argmin over C.
+  - Composition: any APN permutation yields an APN permutation satisfying L4.
+- **Non-vacuity check** (`logs/nonvacuity_L4.txt`): with the identical L3/L4 constraints but DU ≤ 4, both backtracking and SAT find solutions. So the constraints alone are satisfiable. Note that L3 is only *justified* for DU ≤ 2.
+- Not tried:
+  - Further freedom remains: the choice of d among ≥ 8 candidates, the choice of the input 2-flat, and input translation together with the choice of which point plays 0.
+  - Inversion F ↦ F^{-1}.
+
+### Route B at all levels (DU ≤ 2, n = 4; all 0 solutions, all complete)
+
+| Level | Normalization | Nodes | Candidate tests | DDT-cell lookups | Time (Py) | Time (C) |
+|---|---|---:|---:|---:|---:|---:|
+| L0 | none | 54,322,857,393 | — | — | — | 16 × ~340 s parallel |
+| L1 | F(0)=0 | 3,395,178,587 | — | — | — | 326.6 s |
+| L2b | + F(1)=1, F(2)=2 | 16,167,520 | — | — | > 25 s | 1.03 s |
+| L2 | + F(3)=4 | 1,347,297 | 21,556,692 | 26,758,482 | 6.2 s | 0.087 s |
+| L2+ | + F(4) ∈ {3,5,6,7,8} | 602,777 | 9,644,361 | 11,992,815 | 2.8 s | 0.039 s |
+| **L3** | + F(4)=8 | **106,365** | 1,701,765 | 2,109,387 | 0.49 s | — |
+| **L4** | + F(8) = least unused | **15,537** | 244,317 | 306,197 | 0.073 s | — |
+
+Nodes per depth:
+- L3: `[1,1,1,1,1,1,9,62,280,2240,10896,29840,35456,22824,3456,1296,0]`
+- L4: `[1,1,1,1,1,1,9,62,280,280,1532,4372,5048,3276,496,176,0]`
+
+At every level the obstruction is at the last value. Some partial maps survive to depth 15 (176 at L4), but none completes. Logs: `logs/dim4_bt_{L2,L2+,L3,L4}_du2.json`. `verify.py` now also asserts L4 = 15,537 nodes / 0 solutions (3.0 s total).
+
+### Route S at L3/L4
+
+| Level | Vars | Clauses | Solve | LRAT bytes | Additions | Deletions | RAT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| L2 | 2,176 | 41,300 | 10–15 s | 193,176,420 | 689,288 | 183,239 | 0 |
+| **L3** | 2,176 | 41,301 | 0.42 s | **8,957,923** | 45,073 | 11,375 | **0** |
+| **L4** | 2,176 | 42,141 | 0.095 s | **1,976,505** | 9,826 | 3,310 | **0** |
+
+L4 adds 840 binary clauses ¬x(8,w) ∨ ¬x(x,v), for 9 ≤ x ≤ 15 and v < w. From L2 to L4 the LRAT shrinks **98×**, and it stays RUP-only. Logs: `logs/sat_{L3,L4}_du2.json`. The LRAT files are not committed; regenerate them with `dim4_sat.py --level L4`.
+
+### Revised kernel cost estimate
+
+Calibration:
+- **W(3,3):** 821,461 bytes → 132 chunks, at most 2.29 GiB, a 624 s build on 4 slots, ≈ 6.2 KB per chunk, ≈ 19 CPU-s per chunk.
+- **vdW cube leaves:** ~25 KB per module, ~30 s, ≤ 2.93 GiB. This is the optimistic density.
+- **Schur S(4):** 755 MB → ~10^5 modules, judged infeasible.
+- **graceful n=9:** ≈ 46 ms of `decide +kernel` per certificate row of ~10^2 basic comparisons, so ~10^3–10^4 basic steps/s. This is a loose extrapolation from a different workload.
+
+| Route / level | Certificate or work | Modules (≤ 3 GiB) | Kernel CPU | Wall, 4 slots | Verdict |
+|---|---|---:|---:|---:|---|
+| SAT L2 | 193 MB LRAT | 7,700–31,000 | 64–165 h | 16–41 h | infeasible in practice (1/4 of S(4)) |
+| SAT L3 | 8.96 MB | 360–1,450 | 3–7.6 h | 0.8–2 h | feasible, heavy |
+| **SAT L4** | **1.98 MB** | **80–320** | **0.7–1.7 h** | **~10–25 min** | **feasible: 2.4× W(3,3), which is already done** |
+| BT L2 | 4.8·10^7 basic steps | — | 1.3–13 h | | marginal |
+| BT L4 | 5.5·10^5 basic steps | 1–a few | ~1–10 min | | feasible if throughput holds |
+| BT L1 / L0 | ~10^11 / ~10^12 steps | | years | | infeasible |
+
+- The question "what reduction would be needed?" is now answered. Relative to L2, the SAT route needed roughly 100× to reach the W(3,3) scale, and L4 delivers 98×. Relative to L1, a kernel backtracker needed about 10^5×, and L4 delivers 2.2·10^5× in nodes.
+- **Recommendation: SAT route at L4.**
+  - It reuses the proven pipeline as-is: `lrat_to_lean.py`, `chunk_w33.py`-style checkpoint chunking and `checkRup_sound`. The certificate has 0 RAT steps, and its cost is directly calibrated by W(3,3).
+  - New Lean work:
+    - (a) Encoding lemma: a bijection with DU ≤ 2 satisfying L4 gives a model of the CNF. This is one direction, d := the actual pair differences.
+    - (b) The normalization chain above.
+  - Route B at L4 is even cheaper in kernel time, but it needs a new soundness proof for a fuel-recursive search, and its throughput is unmeasured. Keep it as the fallback, or as a second, independent proof.
+  - Phase-1 first step: chunk the L4 LRAT and build 2–3 chunks to replace the estimates with measurements.
+
 ## Current Frontier
-- Phase 1: measure the kernel cost of one Route-B chunk. Then decide.
+- Phase 1: Lean, SAT route at L4. Chunk the 1.98 MB LRAT and measure 2–3 chunks. Then prove the encoding lemma and the normalization chain.
 - Search the prior work on formal APN results. It was not done this session because the tool was refused.
 
 ## Dead Ends & Obstructions

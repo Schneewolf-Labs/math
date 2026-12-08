@@ -10,7 +10,8 @@ Encoding (documented in NOTES.md, "SAT encoding"):
    (P3) each v, i<j: -x(i,v) | -x(j,v)   (injective; with P1 => bijective)
    (D)  each (a,p={x,y},b), v: -x(x,v) | -x(y,v^b) | d(a,p,b)
    (A)  each (a,b): at most bound/2 of the N/2 d(a,.,b) true (naive: all (bound/2+1)-subsets)
-  Symmetry-breaking units for --level L1 (F(0)=0), L2b (+F(1)=1,F(2)=2), L2 (+F(3)=4).
+  Symmetry-breaking units for --level L1 (F(0)=0), L2b (+F(1)=1,F(2)=2), L2 (+F(3)=4),
+  L3 (+F(4)=8), L4 (L3 + F(8) < F(x) for x=9..15, binary clauses).
 Soundness of the UNSAT direction: any permutation with DU<=bound gives a model by setting
 d(a,p,b) := [pair p has difference b]; (A) holds because DDT[a][b] = 2 * #pairs.
 Completeness (SAT models decode to valid functions) is checked by decoding & re-verifying.
@@ -35,7 +36,10 @@ UNITS = {
     "L1": [(0, 0)],
     "L2b": [(0, 0), (1, 1), (2, 2)],
     "L2": [(0, 0), (1, 1), (2, 2), (3, 4)],
+    "L3": [(0, 0), (1, 1), (2, 2), (3, 4), (4, 8)],
+    "L4": [(0, 0), (1, 1), (2, 2), (3, 4), (4, 8)],
 }
+MIN8 = {"L4"}  # adds F(8) < F(x) for 9 <= x <= 15: clauses -x(8,w) | -x(x,v) for v < w
 
 
 def build(n: int, bound: int, level: str):
@@ -67,7 +71,12 @@ def build(n: int, bound: int, level: str):
         for b in range(N):
             for S in itertools.combinations(range(len(pairs[a])), k):
                 cls.append([-D[a, p, b] for p in S])
-    if bound > 2 and level == "L2":
+    if level in MIN8 and N == 16:
+        for x in range(9, N):
+            for v in range(N):
+                for w in range(v + 1, N):
+                    cls.append([-X(8, w), -X(x, v)])
+    if bound > 2 and level in ("L2", "L3", "L4"):
         raise SystemExit("L2 uses the APN property; use L2b for bound > 2")
     for i, v in UNITS[level]:
         cls.append([X(i, v)])

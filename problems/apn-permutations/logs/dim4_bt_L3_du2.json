@@ -1,0 +1,1 @@
+{"n": 4, "bound": 2, "level": "L3", "nodes": 106365, "solutions": 0, "complete": true, "aborted": null, "seconds": 0.491, "nodes_per_depth": [1, 1, 1, 1, 1, 1, 9, 62, 280, 2240, 10896, 29840, 35456, 22824, 3456, 1296, 0], "candidate_tests": 1701765, "cell_lookups": 2109387, "first_solution": null}

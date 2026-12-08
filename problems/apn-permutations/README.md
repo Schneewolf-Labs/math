@@ -2,6 +2,7 @@
 
 - **Status:** phase 0 (computational only). C1, C2 and C4 are `tested`. C3 (Big APN, n ≥ 8) is `open` and **not claimed**.
 - **Lean module:** none yet. No Lean file was touched in phase 0.
+- **Phase 0 result (2026-12-08):** n = 4 nonexistence re-checked by two routes, with 0 solutions at every normalization level L0–L4. With the strongest level (L4: output affine + input linear normalization), backtracking needs **15,537 nodes**, and the SAT certificate is **1.98 MB of RUP-only LRAT (0 RAT)**. That is about 2.4× the W(3,3) certificate already kernel-checked in this repo, so a kernel proof looks feasible. Recommended route: SAT at L4.
 - **Goal:** a **kernel-only** Lean proof of (i) no APN permutation of F_2^4 exists and (ii) an explicit APN permutation of F_2^6 exists. Phase 0 measures whether (i) is feasible and by which route; see [NOTES.md](NOTES.md#kernel-cost-estimate).
 
 ## The problem in plain words
@@ -35,7 +36,8 @@ python3 problems/apn-permutations/scripts/verify.py            # all anchors, ~2
 python3 problems/apn-permutations/scripts/dim4_backtrack.py --level L2+   # Route B reference, ~2 s
 cc -O2 -o /tmp/apn_bt problems/apn-permutations/scripts/dim4_backtrack.c
 /tmp/apn_bt 2 L1                                                # Route B L1, ~330 s
-python3 problems/apn-permutations/scripts/dim4_sat.py --level L2 --out /tmp/apn_sat   # Route S, ~15 s, 193 MB LRAT
+python3 problems/apn-permutations/scripts/dim4_backtrack.py --level L4    # Route B L4, 15,537 nodes, <0.1 s
+python3 problems/apn-permutations/scripts/dim4_sat.py --level L4 --out /tmp/apn_sat   # Route S, ~0.1 s, 1.98 MB LRAT
 ```
 
 ## Dimension-6 table: source and provenance (read this)
