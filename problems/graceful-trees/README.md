@@ -2,6 +2,7 @@
 
 - **Status:** `lean-verified` for **n ≤ 9** (C3); `tested` for n ≤ 24 (C1). The full conjecture remains open (C2).
 - **Isomorphism de-risk (C4):** equivalence and graceful transport proved for all parent arrays; canonical enumeration stopped at an n=7 kernel-count resource limit. See [C4](claims/c4-isomorphism-enumeration.md).
+- **Investigation closed (2026-12-08), at a plateau:** filtering parent arrays by a canonical form still visits all (n−1)! arrays, so it cannot beat the n=9 kernel memory wall. Going further would need a *direct* canonical-tree generator (WROM-style) with a completeness-up-to-isomorphism proof. That is a multi-day formalization whose payoff is only a few more vertices. We chose not to pursue it. Anyone who resumes this work should start from `treeIsGraceful_iso_iff`.
 - **Lean module:** [`SchneewolfMath/Graceful/Small.lean`](../../SchneewolfMath/Graceful/Small.lean), Lean 4.19.0, standard library only, kernel reduction throughout.
 - **Prior-work verdict (2026-12-06):**
   - The prior-work search found no kernel-checked exhaustive verification in Lean or another proof assistant for all trees up to a finite bound. This is the niche pursued here; see the dated search notes for its limits.

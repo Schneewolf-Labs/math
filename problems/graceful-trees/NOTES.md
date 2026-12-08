@@ -292,3 +292,10 @@ OK: CI build and headline axiom check passed; ALL sources passed policy scan.
 
 The full unrelated offline gate was not rerun. The branch retains the accepted
 isomorphism checkpoint and this stopped-experiment report; it was not pushed.
+
+## 2026-12-08 — closed at a plateau (Vera, decided with Nina)
+
+- Checkpoint 1 (`Iso.lean`) was fast-forwarded to main at `d2ea93f` and pushed.
+- **Dead end (do not retry):** computing canonical representatives by filtering `allParentArrays`. The filter still walks all (n−1)! arrays, so it costs *more* kernel work than checking every array directly. It hit the 3 GiB guard at n=7.
+- **The only way forward:** a direct canonical generator that emits only one tree per isomorphism class (~A000055 trees, e.g. WROM / Beyer–Hedetniemi level sequences), together with a proof that it covers every class. We judged this multi-day effort not worth a few more vertices, given the 35-vertex computational record.
+- Status: n≤9 kernel-verified (C3), iso invariance kernel-verified (C4). The investigation is closed.
