@@ -1,5 +1,6 @@
 import SchneewolfMath.Basic
 import SchneewolfMath.APN.Dim6
+import SchneewolfMath.APN.Core
 import SchneewolfMath.SumOdds
 import SchneewolfMath.Sqrt2
 import SchneewolfMath.GoldbachOther

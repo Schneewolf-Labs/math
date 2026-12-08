@@ -1,0 +1,685 @@
+{
+  "date": "2026-12-08",
+  "lean": "4.19.0",
+  "rss_unit": "KiB",
+  "backtrack_command": "python3 scripts/build_lean.py --target SchneewolfMath.APN.Core --jobs 4 --profile DIR --max-rss-mib 3072 --enforce-rss",
+  "backtrack": {
+    "wall_s": 182.0,
+    "jobs": 4,
+    "complete": true,
+    "results": [
+      {
+        "module": "SchneewolfMath.APN.Backtrack",
+        "rc": 0,
+        "rss_kib": 68540,
+        "compiled": false,
+        "source_sha256": "0dd641f37132be6b2f0b7aabeec7c1e6a9d4195eb358529ed3287e1b9f4a5ebd",
+        "wall_s": 0.2
+      },
+      {
+        "module": "SchneewolfMath.APN.BacktrackSplit",
+        "rc": 0,
+        "rss_kib": 68204,
+        "compiled": false,
+        "source_sha256": "5636b00acd6aad8141d02b014239c056d4a101b6b8147dd0fefd33ec0e7b81dc",
+        "wall_s": 0.2
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_11",
+        "rc": 0,
+        "rss_kib": 2926040,
+        "compiled": true,
+        "source_sha256": "c61c454cdfa95be6382b82c428e0f293c4db584ce45fe1b6bcc4ed1a8880e0d3",
+        "wall_s": 13.96
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_12",
+        "rc": 0,
+        "rss_kib": 2826936,
+        "compiled": true,
+        "source_sha256": "8e4a89a5c4eeac329c43c55d21b24db9650f4c9dc53b7338f320cec72145407e",
+        "wall_s": 13.21
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_15",
+        "rc": 0,
+        "rss_kib": 2208056,
+        "compiled": true,
+        "source_sha256": "20bdb6b0c2ea0c298a06f12cc3e5d63d70f56e1a6e4d4aa5622a675efdcb32f7",
+        "wall_s": 10.09
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_3",
+        "rc": 0,
+        "rss_kib": 2501692,
+        "compiled": true,
+        "source_sha256": "267b086916a331ca190d2813d08d3bc4bf5257e03d76ebf146f27a25902c6fc8",
+        "wall_s": 11.84
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_5",
+        "rc": 0,
+        "rss_kib": 2491552,
+        "compiled": true,
+        "source_sha256": "b90081e07ebdb3eca1381fe928c8eb1ab0fd68210028041d6e9e8e371596666c",
+        "wall_s": 11.26
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_6",
+        "rc": 0,
+        "rss_kib": 2618340,
+        "compiled": true,
+        "source_sha256": "7846bb49b95ac20a0f5d33499db31abaa389ee7961f2a6453421bb6d12336af1",
+        "wall_s": 12.41
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf10_7",
+        "rc": 0,
+        "rss_kib": 2442828,
+        "compiled": true,
+        "source_sha256": "5641e97ff62e24211975f49fbf306098f4a0f4ecf4ad6a253e7a51a5a44bf4e0",
+        "wall_s": 11.25
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_12",
+        "rc": 0,
+        "rss_kib": 2123196,
+        "compiled": true,
+        "source_sha256": "867ed4b332fdd52c604c1bc2c8df0cb47cbc53e2a9ca6de2050eb5474fa326c7",
+        "wall_s": 9.59
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_14",
+        "rc": 0,
+        "rss_kib": 2900692,
+        "compiled": true,
+        "source_sha256": "6c6481283440b610383086e769ddbe1282239b61a6f39217ad55766db14873a8",
+        "wall_s": 13.9
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_3",
+        "rc": 0,
+        "rss_kib": 2468124,
+        "compiled": true,
+        "source_sha256": "192a43174a5e3f184c41be50e1393a607c815edc61463dcee8910359b34b3ed3",
+        "wall_s": 11.44
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_5",
+        "rc": 0,
+        "rss_kib": 2442972,
+        "compiled": true,
+        "source_sha256": "afbd407d0793345926a05fb34bbc5151f7c05a847f8c6bf1c7a16b0ee1420b93",
+        "wall_s": 11.24
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_6",
+        "rc": 0,
+        "rss_kib": 2407352,
+        "compiled": true,
+        "source_sha256": "66ea9c78f5fe1db395223618e42d0eb23f130b4fb55653cf55103a5009aade93",
+        "wall_s": 10.93
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_7",
+        "rc": 0,
+        "rss_kib": 2575988,
+        "compiled": true,
+        "source_sha256": "19e7d638020c4773bb25522c0bd09431fcaed8440b21e476ad46a53884104a05",
+        "wall_s": 12.02
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf11_9",
+        "rc": 0,
+        "rss_kib": 2962592,
+        "compiled": true,
+        "source_sha256": "6b70c56fcf34d79d0165c81cb8401ccafeac90cc723c2a34b5ecd5122b7b9a77",
+        "wall_s": 14.08
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_11",
+        "rc": 0,
+        "rss_kib": 2134528,
+        "compiled": true,
+        "source_sha256": "c00a8d132de1b2682c6998bbed464182f86a874cfa466119cc9d03bf502e890c",
+        "wall_s": 9.35
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_14",
+        "rc": 0,
+        "rss_kib": 2839064,
+        "compiled": true,
+        "source_sha256": "cfbc0b3157dfcfb1341703a8c4a4659b50cf15bf179969c16e126d0274ba6a41",
+        "wall_s": 13.32
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_3",
+        "rc": 0,
+        "rss_kib": 2481144,
+        "compiled": true,
+        "source_sha256": "0aab304b98bc59666ed57a5aeab3f1db91c3799744c7d1536ed8148358f5e547",
+        "wall_s": 11.47
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_5",
+        "rc": 0,
+        "rss_kib": 2631300,
+        "compiled": true,
+        "source_sha256": "d777ce91e0c8ec43882e60b7f19f3dda546692a36361d8aef011b534154bc6dd",
+        "wall_s": 12.55
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_6",
+        "rc": 0,
+        "rss_kib": 2471664,
+        "compiled": true,
+        "source_sha256": "0f196f3f5969293b918014b89ef09f9a7764926b1735f9562568634affc72b03",
+        "wall_s": 11.83
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_7",
+        "rc": 0,
+        "rss_kib": 2311212,
+        "compiled": true,
+        "source_sha256": "71d497fdbefb48fb066e91bed711eb6fc11724f2ad7efe746424d318cc79ce21",
+        "wall_s": 10.81
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf12_9",
+        "rc": 0,
+        "rss_kib": 2742664,
+        "compiled": true,
+        "source_sha256": "bede01d06fa45cea270295fc2c790877a11068129796401a9bdeef7c0c4e5261",
+        "wall_s": 13.21
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_11",
+        "rc": 0,
+        "rss_kib": 2875224,
+        "compiled": true,
+        "source_sha256": "68c4b4456d943e1e6a5fde9ac44b4f85f5e532655fbfc222d5a50d9c7c0df6fb",
+        "wall_s": 13.95
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_12",
+        "rc": 0,
+        "rss_kib": 2699536,
+        "compiled": true,
+        "source_sha256": "3b5dedb4f7a750351d22155fc22109042ac48459dc085a0262d7d8d19b5dbe10",
+        "wall_s": 12.95
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_15",
+        "rc": 0,
+        "rss_kib": 2245540,
+        "compiled": true,
+        "source_sha256": "0cf0bd62a5abf6cf6a09729697b129f6351ae22cd7f42fd0db95b919d2335be8",
+        "wall_s": 10.41
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_3",
+        "rc": 0,
+        "rss_kib": 2553704,
+        "compiled": true,
+        "source_sha256": "7f09deab006475bf915bd32251eaac43d24c163111458250f273a79d793ec691",
+        "wall_s": 12.09
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_5",
+        "rc": 0,
+        "rss_kib": 2645124,
+        "compiled": true,
+        "source_sha256": "fe9da6bfa1bcd93a8b79e5a465104075e2abf0e29163bd6832765456a81949ba",
+        "wall_s": 12.68
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_6",
+        "rc": 0,
+        "rss_kib": 2344516,
+        "compiled": true,
+        "source_sha256": "1ecad91f7a942bff2700d883f86e0a7cb2afc83c97833fb02a302504e7749fc4",
+        "wall_s": 10.85
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf13_7",
+        "rc": 0,
+        "rss_kib": 2472400,
+        "compiled": true,
+        "source_sha256": "5562cc05566ba31f98295083b35c5216a88cb1fb80278fda79637226d2b1387d",
+        "wall_s": 11.65
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf15_14",
+        "rc": 0,
+        "rss_kib": 2191228,
+        "compiled": true,
+        "source_sha256": "cf840d20e703b9b250b9ce0fc9891701ba7e5f036fa79719b314aabfd1d5a76d",
+        "wall_s": 10.07
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf15_3",
+        "rc": 0,
+        "rss_kib": 2153944,
+        "compiled": true,
+        "source_sha256": "adc0f7beb8ffa2fd96d6f1119d2646bf6fdafa026d77cbe9baeaa9137f1e29b6",
+        "wall_s": 9.87
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf15_5",
+        "rc": 0,
+        "rss_kib": 2210724,
+        "compiled": true,
+        "source_sha256": "7a00b6cdfcce68dc877a815e10ba9f15f2e0e175b867416a81a0e57a8a6c55b6",
+        "wall_s": 10.19
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf15_6",
+        "rc": 0,
+        "rss_kib": 2186016,
+        "compiled": true,
+        "source_sha256": "0cee0424367dc46e3331f6abe7738aa17ec97530c750d9021f6b2ded5d083b3f",
+        "wall_s": 10.09
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf15_7",
+        "rc": 0,
+        "rss_kib": 2180616,
+        "compiled": true,
+        "source_sha256": "a2c72fdea263e6d93a331bb8a7b222aaad396f81daea4bac30a6a9805c1a4edc",
+        "wall_s": 10.2
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf15_9",
+        "rc": 0,
+        "rss_kib": 2215768,
+        "compiled": true,
+        "source_sha256": "bcc4c998bdf6e3245b9e31f28e4b95f9f60f2c54eb50145cd903b5e518b3ef4b",
+        "wall_s": 9.99
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_11",
+        "rc": 0,
+        "rss_kib": 2431828,
+        "compiled": true,
+        "source_sha256": "6f60f3c657d6470308c6d5287541b18f7738e85d8e7fc1ea69c0b77d98c3179b",
+        "wall_s": 11.51
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_12",
+        "rc": 0,
+        "rss_kib": 2391808,
+        "compiled": true,
+        "source_sha256": "7ed649a1b35a94efcdc0be5dda9321c5fee5a7a1af0f356049e80afca7e2f732",
+        "wall_s": 11.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_14",
+        "rc": 0,
+        "rss_kib": 2480580,
+        "compiled": true,
+        "source_sha256": "8e3c2abbeea43aa47cd4ba85887ce45ae0f4e83646865994f34e8119e8f43f2d",
+        "wall_s": 11.71
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_15",
+        "rc": 0,
+        "rss_kib": 2176448,
+        "compiled": true,
+        "source_sha256": "9adee5c697f561bc7fe6d8c4de7b633ee7bb6bcb006c2c3b5168e3f7fae12d43",
+        "wall_s": 9.9
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_5",
+        "rc": 0,
+        "rss_kib": 2247348,
+        "compiled": true,
+        "source_sha256": "53a2cb303034a2caa5fe219a4620d77a06cf5606d6e2d131ca59f2f3542f4a2c",
+        "wall_s": 10.39
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_6",
+        "rc": 0,
+        "rss_kib": 2210268,
+        "compiled": true,
+        "source_sha256": "e109fb2fbdcbaf87366ba793be15bee0d261e7ef5285040cc1a0afb41516f8cd",
+        "wall_s": 10.18
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf3_9",
+        "rc": 0,
+        "rss_kib": 2498584,
+        "compiled": true,
+        "source_sha256": "d5de3b1a987cdca4fb932017e9e31f8b0557b05bd54754265b3d167fa09f486c",
+        "wall_s": 11.83
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_11",
+        "rc": 0,
+        "rss_kib": 2380784,
+        "compiled": true,
+        "source_sha256": "9b7c470f1b5f30c8473b25f95854ba52ebdd7e0b19801c78604d0f5f6a59ecc0",
+        "wall_s": 11.22
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_12",
+        "rc": 0,
+        "rss_kib": 2469176,
+        "compiled": true,
+        "source_sha256": "b71c710cd70f52158c77416a64e672ebdcee4698dfe68161283bb7bb30efb5b7",
+        "wall_s": 11.62
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_14",
+        "rc": 0,
+        "rss_kib": 2367892,
+        "compiled": true,
+        "source_sha256": "c6dca28cef26d14fc77749411de7f7e25fae23157859e6ec97b96c96d503e3e2",
+        "wall_s": 11.12
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_15",
+        "rc": 0,
+        "rss_kib": 2213804,
+        "compiled": true,
+        "source_sha256": "c9c43ae86536afb26e05ea90a7999427a69efb1a5483859bc13e7bc5feaaf177",
+        "wall_s": 10.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_3",
+        "rc": 0,
+        "rss_kib": 2123872,
+        "compiled": true,
+        "source_sha256": "e427fcb5139912936ab2d9236ac6bc86cdddf94ed87fe900ada2d296d3296b57",
+        "wall_s": 9.58
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_7",
+        "rc": 0,
+        "rss_kib": 2179132,
+        "compiled": true,
+        "source_sha256": "a7b6a78227b437e950b22deabdebf2751558edbfaf495bfadd46a6d47b7bcb21",
+        "wall_s": 9.98
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf5_9",
+        "rc": 0,
+        "rss_kib": 2647592,
+        "compiled": true,
+        "source_sha256": "f29293939df27e6203f6d4eddba9d8055b6e6da1696dd3ef9016ec2ba16a7fba",
+        "wall_s": 12.61
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_11",
+        "rc": 0,
+        "rss_kib": 2404500,
+        "compiled": true,
+        "source_sha256": "a9d74012af1d0e1d212ec468671d72bbb81729aa5c4013473cf9e0a46708d35b",
+        "wall_s": 11.08
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_12",
+        "rc": 0,
+        "rss_kib": 2665316,
+        "compiled": true,
+        "source_sha256": "3d7176308dac3c16650bd3b6a2f8d640f6b3f4328cc0cf59cf737d5ffa2928bf",
+        "wall_s": 12.8
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_14",
+        "rc": 0,
+        "rss_kib": 2668736,
+        "compiled": true,
+        "source_sha256": "2830283793b0b4d2b4f83cbb17cb9c716e11119fd75f4c74443f77af36f56740",
+        "wall_s": 12.79
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_15",
+        "rc": 0,
+        "rss_kib": 2242868,
+        "compiled": true,
+        "source_sha256": "df2e0bb0527dfa90ff821de8794f29b2d5eb5d592abf45d9ab00042f1f9d9396",
+        "wall_s": 10.19
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_3",
+        "rc": 0,
+        "rss_kib": 2290096,
+        "compiled": true,
+        "source_sha256": "c1ddf45f120b98af91fbfb524a08878801ca87a7d2e8c1895c97f6f181267be9",
+        "wall_s": 10.8
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_7",
+        "rc": 0,
+        "rss_kib": 2141024,
+        "compiled": true,
+        "source_sha256": "4beadece1aa12b5aaa947b4926d6f0c29e481c2ea2b6ee7842825840186eace8",
+        "wall_s": 9.89
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf6_9",
+        "rc": 0,
+        "rss_kib": 2481212,
+        "compiled": true,
+        "source_sha256": "6ef12626dc1ba8c45cc09b406dab7c2aa6fbc188fd84272124dc90c759a71daa",
+        "wall_s": 11.81
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_11",
+        "rc": 0,
+        "rss_kib": 2598660,
+        "compiled": true,
+        "source_sha256": "e62c3016057572b0761e5265489f9c04407b34bd2ba7f30c3f1ceb2b77d90b10",
+        "wall_s": 12.2
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_12",
+        "rc": 0,
+        "rss_kib": 2298268,
+        "compiled": true,
+        "source_sha256": "9915372896b0250ac2d7a8bf34fc87a3aac901c514d3face861d5464117b430c",
+        "wall_s": 10.72
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_14",
+        "rc": 0,
+        "rss_kib": 2485736,
+        "compiled": true,
+        "source_sha256": "c11ff8fb19fd4a50a0496100325c345708fbb6ae52d35d0c439c397e0de5a61a",
+        "wall_s": 11.7
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_15",
+        "rc": 0,
+        "rss_kib": 2208228,
+        "compiled": true,
+        "source_sha256": "5427e9dfd686659547b428b5fad9e916cb857ba1ad6340732c11cf2ee91cd99f",
+        "wall_s": 10.11
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_5",
+        "rc": 0,
+        "rss_kib": 2188752,
+        "compiled": true,
+        "source_sha256": "2a8f8fad3046039e41025f2c285276258aa8fcd5e6703bcb5130ddac28119acd",
+        "wall_s": 10.0
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_6",
+        "rc": 0,
+        "rss_kib": 2095764,
+        "compiled": true,
+        "source_sha256": "e25910b13dd08edd65f422259469716ae30a0b8de1c1c5bf2214b2088701b119",
+        "wall_s": 9.38
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Leaf7_9",
+        "rc": 0,
+        "rss_kib": 2444076,
+        "compiled": true,
+        "source_sha256": "3f3c53ba8a5727cdce7b8ebe58665e7211fa83d1c5b0dcedc69e29a85a834986",
+        "wall_s": 11.16
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row10",
+        "rc": 0,
+        "rss_kib": 412496,
+        "compiled": true,
+        "source_sha256": "8e490ff8f026109d737eda94fcfaa7f0bca849011e122579995e73425317fed3",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row11",
+        "rc": 0,
+        "rss_kib": 412720,
+        "compiled": true,
+        "source_sha256": "bfbfcc3922ff86230a34ebdfdf7517b8d4af79d6c306c1e9532821353fa38a1a",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row12",
+        "rc": 0,
+        "rss_kib": 411980,
+        "compiled": true,
+        "source_sha256": "53a75232709fd15e32432d37793f89a2a45709fc95d66fa2cb898b6b74dc1055",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row13",
+        "rc": 0,
+        "rss_kib": 412244,
+        "compiled": true,
+        "source_sha256": "12c619d6a3e47ef19f2cb8648a6b4548979106b0b406579213389fd144997b37",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row15",
+        "rc": 0,
+        "rss_kib": 412792,
+        "compiled": true,
+        "source_sha256": "17c3e509b092bd75098a784006d1c03ea097cfb632c59c50d809dd2a00cf3e65",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row3",
+        "rc": 0,
+        "rss_kib": 412420,
+        "compiled": true,
+        "source_sha256": "d35619a7562aeb59475214a2cc182e2e57cc6f970b27736b557d3cfbbf240500",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row5",
+        "rc": 0,
+        "rss_kib": 412452,
+        "compiled": true,
+        "source_sha256": "b6e1e628e1a626f9f611c70f122f3eecb59b09ff982a1c11552e3cb8d1ee7a26",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row6",
+        "rc": 0,
+        "rss_kib": 412388,
+        "compiled": true,
+        "source_sha256": "702981c3e32f74005e70f65341ff32ed220d11a66e35689d3e8dd6d84ff7e263",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.BtChunks.Row7",
+        "rc": 0,
+        "rss_kib": 412208,
+        "compiled": true,
+        "source_sha256": "ede8d6fa887a4eb71426dfc7e74ef4532a8b1b320934fb37f801591cdf8c5382",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.Checker",
+        "rc": 0,
+        "rss_kib": 64568,
+        "compiled": false,
+        "source_sha256": "3782ada1163ca2daa32997f9514adbf55e4b176dc7028fe9856657e56eefd004",
+        "wall_s": 0.2
+      },
+      {
+        "module": "SchneewolfMath.APN.Core",
+        "rc": 0,
+        "rss_kib": 413132,
+        "compiled": true,
+        "source_sha256": "e53a633085d4b8ba0d27e09cbd11143cee74256f9869b993d4dee233d2d0eb70",
+        "wall_s": 0.3
+      },
+      {
+        "module": "SchneewolfMath.APN.Defs",
+        "rc": 0,
+        "rss_kib": 68056,
+        "compiled": false,
+        "source_sha256": "9a27792f022021d52ca124e7ad4d5188d08607e8a3044a64ddf50ab0c07ac583",
+        "wall_s": 0.2
+      },
+      {
+        "module": "SchneewolfMath.APN.Normal",
+        "rc": 0,
+        "rss_kib": 63888,
+        "compiled": false,
+        "source_sha256": "4bfd4015aab7fdd5cff927e6423b40e2c8f726af3f7dc41b117b5936be20c41a",
+        "wall_s": 0.2
+      }
+    ]
+  },
+  "helper_full_rechecks": [
+    {
+      "module": "SchneewolfMath.APN.Checker",
+      "rc": 0,
+      "wall": "0:00.23",
+      "rss_kib": 404340
+    },
+    {
+      "module": "SchneewolfMath.APN.Backtrack",
+      "rc": 0,
+      "wall": "0:00.64",
+      "rss_kib": 433932
+    },
+    {
+      "module": "SchneewolfMath.APN.BacktrackSplit",
+      "rc": 0,
+      "wall": "0:00.25",
+      "rss_kib": 407256
+    },
+    {
+      "module": "SchneewolfMath.APN.Dim6Table",
+      "rc": 0,
+      "wall": "0:00.18",
+      "rss_kib": 396964
+    }
+  ],
+  "dimension6": [
+    {
+      "module": "SchneewolfMath.APN.Dim6Rows1",
+      "wall_s": 14.53,
+      "rss_kib": 1720240
+    },
+    {
+      "module": "SchneewolfMath.APN.Dim6Rows2",
+      "wall_s": 14.23,
+      "rss_kib": 1763684
+    },
+    {
+      "module": "SchneewolfMath.APN.Dim6",
+      "wall_s": 0.82,
+      "rss_kib": 510120
+    }
+  ],
+  "notes": [
+    "Backtrack leaf and assembly modules compiled fresh; compiled=false entries are cache hits.",
+    "Helper rechecks used /usr/bin/time -v lake env lean -j1 -s65536 FILE.",
+    "Dimension-six row timings include Lake startup; Rows1 also built the small table module.",
+    "The final Dim6 assembly was subsequently reformatted and rebuilt successfully."
+  ],
+  "monolithic_calibration": {
+    "completed": false,
+    "reason": "Terminated by 3 GiB RSS guard",
+    "wall_s": 15.98,
+    "rss_kib": 3159496,
+    "monitor_rss_kib": 3161576
+  }
+}

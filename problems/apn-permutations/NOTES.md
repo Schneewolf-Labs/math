@@ -245,8 +245,65 @@ Calibration:
   all 16 choices at both levels, including the immediately pruned choices.
 - Calibration: subtree `(3,5)` took 9.60 s / 2,246,724 KiB; the largest subtree
   by node count, `(11,9)` with 683 nodes, took 13.68 s / 2,962,880 KiB.
-  The complete chunk build is being profiled with four workers and an enforced
+  The subsequent complete chunk build used four workers and an enforced
   3 GiB per-process RSS ceiling.
+- Another reduction pitfall: proving the concrete root split by bare `rfl`
+  eagerly unfolded the search and exhausted the elaborator heartbeat limit.
+  `forced_step` instead proves one symbolic step, and five applications reduce
+  the fixed prefix before `root_split` exposes the first free level. The
+  supplied initial DDT-mask literal is checked by these kernel equalities.
+
+### Completed kernel proof and resource audit
+
+The exact requested headline statements are proved, without modifying either
+trusted definition file:
+
+```lean
+theorem SchneewolfMath.APN.dim4_core :
+    ∀ F : Nat → Nat, IsPermOn 4 F → IsAPN 4 F → L4Normal F → False
+
+theorem SchneewolfMath.APN.apn_perm_dim6 :
+    ∃ F : Nat → Nat, IsPermOn 6 F ∧ IsAPN 6 F
+```
+
+Additional results are `checkPermOn_sound`, `checkAPN_sound`,
+`cube3_perm_apn : IsPermOn 3 (fun x => cube3Table.getD x 0) ∧
+IsAPN 3 (fun x => cube3Table.getD x 0)`,
+`present_perm : IsPermOn 4 (fun x => presentTable.getD x 0)`, and
+`present_not_apn : ¬ IsAPN 4 (fun x => presentTable.getD x 0)`.
+The PRESENT violation has `a=1`, `x=0`, `y=4`, derivative value `9`.
+
+- All 62 search leaves and all nine assembly rows compiled successfully.
+  The complete Core dependency build took **182.00 s with four workers**.
+  Peak per-module RSS was **2,962,592 KiB (2.825 GiB)**, at `Leaf11_9`;
+  its measured wall time was 14.08 s. Core assembly itself took 0.30 s /
+  413,132 KiB. Both requested modules qualify for ordinary CI and are imported
+  by `SchneewolfMath.lean`; both headline lists include them and the sanity
+  anchors. No offline exclusion was needed.
+- Full measurements for every search module, including source hashes and cache
+  status, are in [logs/phase1_bt_build.json](logs/phase1_bt_build.json). That file
+  also records full helper rechecks and the dimension-6 module measurements.
+  Helper rechecks: Checker 0.23 s / 404,340 KiB; Backtrack 0.64 s / 433,932 KiB;
+  BacktrackSplit 0.25 s / 407,256 KiB; Dim6Table 0.18 s / 396,964 KiB.
+- A final controlled monolithic calibration was stopped by the 3 GiB RSS guard:
+  15.98 s wall, GNU-time peak 3,159,496 KiB; the monitor observed 3,161,576 KiB
+  before terminating the compiler. This confirms why the tree is split.
+- `#print axioms` output is preserved in
+  [logs/phase1_bt_axioms.txt](logs/phase1_bt_axioms.txt):
+
+```text
+'SchneewolfMath.APN.dim4_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.APN.apn_perm_dim6' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.checkPermOn_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.checkAPN_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.cube3_perm_apn' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.present_perm' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.present_not_apn' depends on axioms: [propext]
+```
+
+Both parts of the BT brief are complete. The separate normalization chain from
+arbitrary dimension-4 APN permutations to `L4Normal` remains outside this brief;
+`dim4_core` makes exactly the requested normal-form claim.
 
 ## 2026-12-08 — Vera's independent audit of phase 0
 

@@ -1,0 +1,10 @@
+SchneewolfMath.APN.dim4_core (F : Nat → Nat) :
+  SchneewolfMath.APN.IsPermOn 4 F → SchneewolfMath.APN.IsAPN 4 F → SchneewolfMath.APN.L4Normal F → False
+SchneewolfMath.APN.apn_perm_dim6 : ∃ F, SchneewolfMath.APN.IsPermOn 6 F ∧ SchneewolfMath.APN.IsAPN 6 F
+'SchneewolfMath.APN.dim4_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SchneewolfMath.APN.apn_perm_dim6' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.checkPermOn_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.checkAPN_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.cube3_perm_apn' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.present_perm' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.APN.present_not_apn' depends on axioms: [propext]
