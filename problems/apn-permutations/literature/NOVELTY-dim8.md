@@ -30,3 +30,16 @@ Baudrin et al. (*Des. Codes Cryptogr.* 2025, ePrint 2024/1678), Cor. 3 + Rem. 1,
 - Before any public claim:
   - re-search, including Google Scholar and the authors' pages;
   - email the authors if a result is found.
+
+## Dimension 7: open cases of BBL Theorem 3 (forward-citation check, 2026-12-08 evening)
+- Check done BEFORE any compute: all 17 papers citing arXiv:2003.12006 on Semantic Scholar (`bbl2020_citations_semanticscholar_2026-12-08.json`), read by title and abstract.
+  - None settles a Theorem 3 case. "On Known APNs" (2026) and "Spectral moment… Dublin" (2025) are about dimension 6.
+  - 2611.10269 and 2611.18358 are about quadratic functions in even dimension.
+  - Baudrin et al. 2025 gives only the fixed-space bound.
+- **BBL Theorem 3:** a non-monomial-class APN permutation of F₂⁷ with a non-trivial LE-automorphism is CCZ-equivalent to G with G∘A = A∘G, where A is one of:
+  1. I₂ ⊕ Comp(X⁵+1): order 5, dim Fix = 3
+  2. I₁ ⊕ Comp(X³+1)²: order 3, dim Fix = 3
+  3. Comp(X²+X+1)² ⊕ Comp(X³+1): order 3, dim Fix = 1
+- Baudrin bound check: dim Fix(A) + dim Fix(B) ≤ 8 holds for all three (6, 6, 2), so the bound **excludes none**.
+- Status: all three are open in our search.
+- Any solution found must be compared with the known n = 7 monomial APN classes before claiming anything is "new".
