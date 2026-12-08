@@ -3,6 +3,7 @@ import SchneewolfMath.APN.Dim6
 import SchneewolfMath.APN.Core
 import SchneewolfMath.APN.Dim4
 import SchneewolfMath.APN.SelfEquivC16
+import SchneewolfMath.APN.SelfEquivC30
 import SchneewolfMath.SumOdds
 import SchneewolfMath.Sqrt2
 import SchneewolfMath.GoldbachOther
