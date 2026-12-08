@@ -218,3 +218,14 @@ The hosted-CI boundary is explicit:
 - The full headline list audits the n≤9 results; the CI list excludes exactly the six explicit n=9 headlines. Both gates still scan **all** sources. A regression test checks the retained statement/lower bound, omitted n=9 imports and headlines, forbidden-token scanning of excluded modules, and rejection of a CI import that would pull in the offline proof.
 
 N=10 is **not attempted** in this phase. It requires 362,880 arrays, nine times n=9, with a more expensive check for every row. At the measured n=9 rate this would already require over an hour with four workers before accounting for the larger per-row cost, and many more modules. The memory split is successful, but the factorial total cost is not comfortable for another milestone in this run. Future work can optimize the checker or formalize a smaller complete enumeration. C1 remains computational through n=24, and the full conjecture remains open.
+
+## 2026-12-08: phase 2b, isomorphism checkpoint
+
+`Iso.lean` defines an explicit permutation of `Fin n` with inverse and defines
+`Iso p q` by preservation and reflection of undirected edge membership. The
+existing child-first `ParentArray.edges` convention is retained; `Adj` forgets
+orientation using `SameEdge`. `iso_equivalence` proves reflexivity, symmetry,
+and transitivity for arbitrary n. `treeIsGraceful_iso_iff` proves
+`Iso p q → (TreeIsGraceful p ↔ TreeIsGraceful q)` by pulling back a labeling.
+The proof transports both vertex and edge bijections, using the strict parent
+ordering to rule out two different indices for one undirected edge.
