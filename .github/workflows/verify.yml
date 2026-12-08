@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lean:
-    name: Lean (CI gate; BB4 and W(3,3) verified offline)
+    name: Lean (CI gate; BB4, W(3,3), and graceful n=9 verified offline)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Test verification scope and source policy
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
-      - name: Run CI gate (all source policy; excludes exhaustive BB4 and W(3,3) proofs)
+      - name: Run CI gate (all source policy; excludes exhaustive BB4, W(3,3), and graceful n=9 proofs)
         run: ./scripts/verify_lean.sh --ci
 
   python:

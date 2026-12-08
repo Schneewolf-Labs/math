@@ -13,6 +13,11 @@ W33_OFFLINE_MODULES = {
     "SchneewolfMath.Sat.VdW3",
 }
 W33_CHUNKS = "SchneewolfMath.Sat.W33Chunks"
+GRACEFUL_OFFLINE_MODULES = {
+    "SchneewolfMath.Graceful.Certificates9",
+    "SchneewolfMath.Graceful.Small",
+}
+GRACEFUL_CHUNKS = "SchneewolfMath.Graceful.Chunks9"
 
 
 def source_files():
@@ -26,7 +31,8 @@ def module_name(path):
 
 def full_only(name):
     return (name in {FULL_ROOT, BB4_MODULE} or name.startswith(BB4_MODULE + ".")
-            or name in W33_OFFLINE_MODULES or name.startswith(W33_CHUNKS + "."))
+            or name in W33_OFFLINE_MODULES or name.startswith(W33_CHUNKS + ".")
+            or name in GRACEFUL_OFFLINE_MODULES or name.startswith(GRACEFUL_CHUNKS + "."))
 
 
 def local_modules(ci=False):

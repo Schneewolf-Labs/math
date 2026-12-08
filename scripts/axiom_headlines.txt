@@ -19,6 +19,11 @@ SchneewolfMath.Graceful.extendBy_partition
 SchneewolfMath.Graceful.chunks8_flatten
 SchneewolfMath.Graceful.allParentArrays8_graceful
 SchneewolfMath.Graceful.every_tree_graceful_le_8
+SchneewolfMath.Graceful.extendBy_groups
+SchneewolfMath.Graceful.chunks9_flatten
+SchneewolfMath.Graceful.allParentArrays9_graceful
+SchneewolfMath.Graceful.every_tree_graceful_le_9
+SchneewolfMath.Graceful.currentGracefulBound_proved
 SchneewolfMath.Graceful.every_tree_graceful_le_N
 SchneewolfMath.Graceful.allTrees_graceful
 # problems/busy-beaver/claims/c1-bb2.md, c2-bb3.md; BB4 and its witnesses.

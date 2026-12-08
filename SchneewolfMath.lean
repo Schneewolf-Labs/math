@@ -2,7 +2,8 @@ import SchneewolfMath.Basic
 import SchneewolfMath.SumOdds
 import SchneewolfMath.Sqrt2
 import SchneewolfMath.GoldbachOther
-import SchneewolfMath.Graceful.Small
+import SchneewolfMath.Graceful.Small8
+import SchneewolfMath.Graceful.Statement
 import SchneewolfMath.Graceful.CheckerTests
 import SchneewolfMath.Sat.Cnf
 import SchneewolfMath.Sat.RupChecker

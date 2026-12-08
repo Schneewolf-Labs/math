@@ -183,3 +183,38 @@ The exact headline is now `every_tree_graceful_le_N : ∀ n ≤ 8, ∀ par : Par
 Fresh chunk compilation was detached with `setsid nohup`, two jobs, and the existing scheduler's 3,072 MiB per-process RSS guard. All 24 kernel checks passed: **6.67–8.19 s per module, maximum 1,700,272 KiB (1.62 GiB)**. Detailed GNU-time receipts, source hashes, and fresh-compilation flags are in `logs/lean_n8_detached/`. The initial assembly used left-associated append notation and failed elaboration after the chunks had passed; the generator now emits explicit right association. The corrected assembly's fresh source check passed in **0.23 s / 435,820 KiB**, recorded separately in `logs/lean_n8_assembly.{log,time}`. The original failed assembly receipt is retained to distinguish it from successful chunk measurements.
 
 Hosted CI includes **all n≤8 certificates and the headline proof**. Its scheduler now uses two simultaneous module builds to leave memory headroom. The full offline scheduler still defaults to four. The generator reproduces n=6, n=7, and all 26 generated n=8 files; the script regression suite passes (16 tests). The final CI receipt is `logs/lean_n8_ci.{log,time}`; the axiom audit reports only `[propext, Quot.sound]` for the headline.
+
+## 2026-12-07: phase 2a, N=9 offline extension
+
+N=8 was committed green as **`b7d0a42`** before generating any nine-vertex certificates. Its final CI gate took **26.98 s / 1,017,408 KiB**, auditing 116 headlines. The headline at that commit is n≤8; the later offline headline extends it to n≤9.
+
+The n=9 generator emits **240 chunks of 168 rows**, covering all **40,320 arrays**. Each seed contains three adjacent seven-vertex prefixes, and `extendBy` makes the remaining 7×8 parent choices. `GroupedPartition.lean` proves extension distributes over a flattened list of seed groups. The seed groups flatten to `allParentArrays 7` by `rfl`; their extension therefore flattens to `allParentArrays 9` by the general structural lemmas. The final assembly again uses only per-chunk checker soundness and `allParentArrays_complete`. The original checker, definitions, and arbitrary-n completeness proof are unchanged.
+
+The split deliberately uses 168-row chunks instead of 336-row chunks to leave headroom below 3 GiB. Generation and the fresh module build run detached; the build uses four jobs and the 3,072 MiB RSS guard. All per-module GNU-time logs, return codes, source SHA-256 values, and fresh-compilation flags are preserved in `logs/lean_n9_modules/`. These timings measure real kernel checks, not warm-cache Lake no-ops.
+
+The complete measured build passed in **471.90 s** with four workers. All 240 chunk records have `compiled: true`, exit 0, and source hashes matching the committed sources. Chunk times were **6.67–8.68 s**, with **1,758,020 KiB (1.68 GiB)** maximum RSS. The prefix/coverage module took **6.64 s / 654,028 KiB**; the assembly took **1.21 s / 785,344 KiB**. The sum of chunk wall times was 1,849.55 s, explaining the hosted-CI exclusion despite the low peak memory per module.
+
+`lake build SchneewolfMath.Graceful.Small` then passed. The targeted offline audit printed all 19 registered graceful headlines: only `propext` and `Quot.sound` appear, and the exact headline output is:
+
+```text
+'SchneewolfMath.Graceful.every_tree_graceful_le_N' depends on axioms: [propext, Quot.sound]
+SchneewolfMath.Graceful.every_tree_graceful_le_N (n : Nat) :
+  n ≤ 9 → ∀ (par : SchneewolfMath.Graceful.ParentArray n), SchneewolfMath.Graceful.TreeIsGraceful par
+```
+
+Receipts: `logs/lean_n9_small.{log,time}` and `logs/lean_n9_axioms.{log,time}`. Generator `--check` passes separately for 6, 7, 8, and 9, including byte-for-byte preservation of the n=8 milestone. The script regression suite passes **17 tests**. The final `verify_lean.sh --ci` passes in **28.05 s / 1,017,740 KiB**, scanning all **1,359 modules** and auditing **115 headlines**:
+
+```text
+checked 115 explicit headline theorems
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+```
+
+CI receipts are `logs/lean_n9_ci.{log,time}`. The full unrelated BB4/W(3,3) offline gate was not rerun; the complete graceful n≤9 import closure and its registered headlines were checked directly.
+
+The hosted-CI boundary is explicit:
+
+- `Small8.lean`, all n≤8 certificates, the checker, both structural partition lemmas, and `Statement.lean` are compiled in CI. `Statement.lean` defines `CurrentGracefulBound : Prop := ∀ n ≤ 9, ∀ par : ParentArray n, TreeIsGraceful par`; this is a statement, not a proof of n≤9.
+- `Chunks9/*`, `Certificates9.lean`, and `Small.lean` are offline-only. The latter proves `every_tree_graceful_le_9`, the explicit n≤9 `every_tree_graceful_le_N`, and `currentGracefulBound_proved`. The full root `SchneewolfMathBB4.lean` imports this proof.
+- The full headline list audits the n≤9 results; the CI list excludes exactly the six explicit n=9 headlines. Both gates still scan **all** sources. A regression test checks the retained statement/lower bound, omitted n=9 imports and headlines, forbidden-token scanning of excluded modules, and rejection of a CI import that would pull in the offline proof.
+
+N=10 is **not attempted** in this phase. It requires 362,880 arrays, nine times n=9, with a more expensive check for every row. At the measured n=9 rate this would already require over an hour with four workers before accounting for the larger per-row cost, and many more modules. The memory split is successful, but the factorial total cost is not comfortable for another milestone in this run. Future work can optimize the checker or formalize a smaller complete enumeration. C1 remains computational through n=24, and the full conjecture remains open.

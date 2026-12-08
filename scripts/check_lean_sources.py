@@ -10,7 +10,10 @@ BB4_HEADLINE = 'SchneewolfMath.BusyBeaver.bb4'
 OFFLINE_HEADLINES = {BB4_HEADLINE} | {
     'SchneewolfMath.Sat.' + name for name in (
         'w33Chunks_unsat', 'w33_cnf_eq', 'w33_27_unsat', 'vdw3_3_upper', 'vdw3_3_least',
-        'W3_3_spec', 'vdw3_3_ge', 'vdw3_3')}
+        'W3_3_spec', 'vdw3_3_ge', 'vdw3_3')} | {
+    'SchneewolfMath.Graceful.' + name for name in (
+        'chunks9_flatten', 'allParentArrays9_graceful', 'every_tree_graceful_le_9',
+        'every_tree_graceful_le_N', 'allTrees_graceful', 'currentGracefulBound_proved')}
 
 FORBIDDEN = re.compile(r'(?<!\w)(axiom|sorry|sorryAx|admit|native_decide|ofReduceBool|ofReduceNat|implemented_by|extern)(?!\w)')
 COMMENT_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|/-|-/|--[^\n]*', re.S)
@@ -80,7 +83,7 @@ def main():
     if BB4_HEADLINE not in full_names:
         raise SystemExit('ERROR: full headline list must include bb4')
     if set(ci_names) != set(full_names) - OFFLINE_HEADLINES:
-        raise SystemExit('ERROR: CI headlines must be exactly the full list minus bb4 and offline W(3,3) results')
+        raise SystemExit('ERROR: CI headlines must be exactly the full list minus bb4 and offline W(3,3)/graceful n=9 results')
     # Claim coverage always uses the FULL list, even when CI cannot compile bb4.
     covered = {n.rsplit('.', 1)[-1] for n in full_names}
     for claim in sorted((ROOT / 'problems').glob('*/claims/*.md')):

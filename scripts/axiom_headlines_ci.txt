@@ -1,4 +1,4 @@
-# GitHub-hosted CI: exactly axiom_headlines.txt minus bb4.
+# GitHub-hosted CI: full headlines minus the explicit offline allowlist.
 # The full offline gate still checks bb4; both modes scan ALL Lean sources.
 # Explicit kernel-audit roots. Add new formal claims here; the gate checks claims
 # for references to locally declared theorem names to detect list drift.
@@ -18,11 +18,10 @@ SchneewolfMath.Graceful.parentArray_counts_le_7
 SchneewolfMath.Graceful.every_tree_graceful_le_6
 SchneewolfMath.Graceful.every_tree_graceful_le_7
 SchneewolfMath.Graceful.extendBy_partition
+SchneewolfMath.Graceful.extendBy_groups
 SchneewolfMath.Graceful.chunks8_flatten
 SchneewolfMath.Graceful.allParentArrays8_graceful
 SchneewolfMath.Graceful.every_tree_graceful_le_8
-SchneewolfMath.Graceful.every_tree_graceful_le_N
-SchneewolfMath.Graceful.allTrees_graceful
 # problems/busy-beaver/claims/c1-bb2.md, c2-bb3.md; BB4 witnesses/infrastructure only.
 SchneewolfMath.BusyBeaver.bb2
 SchneewolfMath.BusyBeaver.bb3

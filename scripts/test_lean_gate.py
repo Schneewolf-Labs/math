@@ -123,6 +123,37 @@ class GateScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'imports full-only modules'):
             inventory.local_modules(ci=True)
 
+    def test_graceful_nine_is_offline_but_eight_and_statement_stay_in_ci(self):
+        self.write('SchneewolfMath/Graceful/Small8.lean',
+                   'theorem every_tree_graceful_le_8 := True.intro\n')
+        self.write('SchneewolfMath/Graceful/Statement.lean',
+                   'def CurrentGracefulBound : Prop := True\n')
+        self.write('SchneewolfMath/Graceful/Chunks8/Chunk000.lean', 'def cert8 := 0\n')
+        self.write('SchneewolfMath/Graceful/Chunks9/Chunk000.lean', 'def cert9 := 0\n')
+        self.write('SchneewolfMath/Graceful/Certificates9.lean',
+                   'import SchneewolfMath.Graceful.Chunks9.Chunk000\n')
+        self.write('SchneewolfMath/Graceful/Small.lean',
+                   'import SchneewolfMath.Graceful.Certificates9\n'
+                   'theorem every_tree_graceful_le_N := True.intro\n')
+        lower = 'SchneewolfMath.Graceful.every_tree_graceful_le_8'
+        upper = 'SchneewolfMath.Graceful.every_tree_graceful_le_N'
+        self.write('scripts/axiom_headlines.txt', '\n'.join(self.full_names + [lower, upper]))
+        self.write('scripts/axiom_headlines_ci.txt', '\n'.join([self.full_names[1], lower]))
+        check = self.emit(ci=True)
+        for name in ('Small8', 'Statement', 'Chunks8.Chunk000'):
+            self.assertIn('import SchneewolfMath.Graceful.' + name + '\n', check)
+        for name in ('Small', 'Certificates9', 'Chunks9.Chunk000'):
+            self.assertNotIn('import SchneewolfMath.Graceful.' + name + '\n', check)
+        self.assertNotIn('``' + upper, check)
+        self.assertIn('``' + upper, self.emit())
+        self.write('SchneewolfMath/Graceful/Chunks9/Chunk000.lean', 'axiom bad : False\n')
+        with self.assertRaisesRegex(SystemExit, 'forbidden Lean source token'):
+            self.emit(ci=True)
+        self.write('SchneewolfMath/Graceful/Statement.lean',
+                   'import SchneewolfMath.Graceful.Small\n')
+        with self.assertRaisesRegex(ValueError, 'imports full-only modules'):
+            inventory.local_modules(ci=True)
+
 
 if __name__ == '__main__':
     unittest.main()

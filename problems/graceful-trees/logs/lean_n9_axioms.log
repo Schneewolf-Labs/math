@@ -1,0 +1,21 @@
+'SchneewolfMath.Graceful.allParentArrays_complete' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.checkGraceful_iff' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.checkGraceful_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.checkCertificates_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.parentArray_counts_le_6' does not depend on any axioms
+'SchneewolfMath.Graceful.parentArray_counts_le_7' does not depend on any axioms
+'SchneewolfMath.Graceful.every_tree_graceful_le_6' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.every_tree_graceful_le_7' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.extendBy_partition' depends on axioms: [propext]
+'SchneewolfMath.Graceful.chunks8_flatten' depends on axioms: [propext]
+'SchneewolfMath.Graceful.allParentArrays8_graceful' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.every_tree_graceful_le_8' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.extendBy_groups' depends on axioms: [propext]
+'SchneewolfMath.Graceful.chunks9_flatten' depends on axioms: [propext]
+'SchneewolfMath.Graceful.allParentArrays9_graceful' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.every_tree_graceful_le_9' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.currentGracefulBound_proved' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.every_tree_graceful_le_N' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.allTrees_graceful' depends on axioms: [propext, Quot.sound]
+SchneewolfMath.Graceful.every_tree_graceful_le_N (n : Nat) :
+  n ≤ 9 → ∀ (par : SchneewolfMath.Graceful.ParentArray n), SchneewolfMath.Graceful.TreeIsGraceful par

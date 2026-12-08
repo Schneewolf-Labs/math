@@ -1,6 +1,6 @@
 # Problem: the Graceful Tree Conjecture (Ringel–Kotzig, 1964)
 
-- **Status:** `lean-verified` for **n ≤ 8** (C3); `tested` for n ≤ 24 (C1). The full conjecture remains open (C2).
+- **Status:** `lean-verified` for **n ≤ 9** (C3); `tested` for n ≤ 24 (C1). The full conjecture remains open (C2).
 - **Lean module:** [`SchneewolfMath/Graceful/Small.lean`](../../SchneewolfMath/Graceful/Small.lean), Lean 4.19.0, standard library only, kernel reduction throughout.
 - **Prior-work verdict (2026-12-06):**
   - The prior-work search found no kernel-checked exhaustive verification in Lean or another proof assistant for all trees up to a finite bound. This is the niche pursued here; see the dated search notes for its limits.
@@ -28,7 +28,7 @@ Example: the path P5 with vertex labels 0–4–1–3–2 has edge labels 4, 3, 
 
 - **The headline conjecture is open, and we do not claim it (C2).** It is also semi-crowded: several AI-math sites (lefttosolve.com, vibemathed.com, formal-conjectures) list it as a target, and AI-generated partial proofs are circulating.
 - **Our computational result (C1) re-runs known territory.** It covers n ≤ 24 here, against a published record of 35.
-- **Our formal result (C3):** kernel-only exhaustive verification through eight vertices, with complete enumeration of parent arrays. The eight-vertex check uses independent prefix-extension chunks.
+- **Our formal result (C3):** kernel-only exhaustive verification through nine vertices, with complete enumeration of parent arrays. The eight- and nine-vertex checks use independent prefix-extension chunks.
 - The earlier **certificate library** (`certificates_n1-14.json`, one labeling per isomorphism class) remains a computational artifact. The Lean proof uses fresh literal certificates for *all* parent arrays; it does not trust that JSON file or its coverage.
 
 ## Kernel-only parent-array result (2026-12-07)
@@ -36,12 +36,12 @@ Example: the path P5 with vertex labels 0–4–1–3–2 has edge labels 4, 3, 
 `SchneewolfMath.Graceful.every_tree_graceful_le_N` states:
 
 ```lean
-∀ n ≤ 8, ∀ par : ParentArray n, TreeIsGraceful par
+∀ n ≤ 9, ∀ par : ParentArray n, TreeIsGraceful par
 ```
 
 `ParentArray` starts with a root and repeatedly attaches the next vertex to an earlier vertex. This is exactly the preceding-parent representation (`par 0 = 0`, `par i < i` for nonroots). A rooted tree with vertices ordered breadth first has this representation; transporting labels along that renumbering preserves gracefulness. The Lean theorem uses parent arrays as its tree type. It does not contain a separate equivalence with a graph library.
 
-The structural enumeration has **1, 1, 2, 6, 24, 120, 720, 5040** arrays at n = 1..8, namely (n−1)!; 5,914 in total. There is also one empty array at n = 0, whose empty labeling is accepted. The general lemma is:
+The structural enumeration has **1, 1, 2, 6, 24, 120, 720, 5040, 40320** arrays at n = 1..9, namely (n−1)!; 46,234 in total. There is also one empty array at n = 0, whose empty labeling is accepted. The general lemma is:
 
 ```lean
 allParentArrays_complete {n : Nat} (par : ParentArray n) :
@@ -56,11 +56,26 @@ From the repository root:
 python3 problems/graceful-trees/scripts/gen_parent_arrays.py --max-n 6 --check
 python3 problems/graceful-trees/scripts/gen_parent_arrays.py --max-n 7 --check
 python3 problems/graceful-trees/scripts/gen_parent_arrays.py --max-n 8 --check
-python3 scripts/build_lean.py --jobs 2 --target SchneewolfMath.Graceful.Small
+python3 problems/graceful-trees/scripts/gen_parent_arrays.py --max-n 9 --check
+# Fresh --profile directory; poll /tmp/graceful-build.log for completion.
+setsid nohup python3 scripts/build_lean.py --jobs 4 \
+  --target SchneewolfMath.Graceful.Small --profile /tmp/graceful-profile \
+  --max-rss-mib 3072 --enforce-rss > /tmp/graceful-build.log 2>&1 < /dev/null &
 ./scripts/verify_lean.sh --ci
 ```
 
-For n=8, 24 modules each check 210 arrays obtained by extending one five-vertex prefix. A general structural lemma proves that concatenating these chunks equals `allParentArrays 8`; the finite prefix list equals `allParentArrays 5` by `rfl`. All orders through eight are included in hosted CI.
+For n=8, 24 modules each check 210 arrays obtained by extending one five-vertex prefix. A general structural lemma proves that concatenating these chunks equals `allParentArrays 8`; the finite prefix list equals `allParentArrays 5` by `rfl`. For n=9, 240 modules each check 168 arrays, using three adjacent seven-vertex prefixes and two extensions. The grouped structural lemma proves the same exact concatenation equality.
+
+**Hosted CI proves n≤8** (`Small8.lean`) and compiles the n≤9 proposition in `Statement.lean`. The 240 n=9 checks, `Certificates9.lean`, and the n≤9 headline proof in `Small.lean` are **offline-only**; the full offline root imports them. Both modes scan every Lean source for forbidden proof shortcuts. N=10 is deferred because it requires nine times as many arrays and a larger per-row check; see the measured cost in NOTES.
+
+Fresh certificate-check measurements (detached, warm imports):
+
+| Order | Chunks × rows | Per-chunk wall time | Maximum chunk RSS |
+|---|---:|---:|---:|
+| 8 | 24 × 210 | 6.67–8.19 s | 1,700,272 KiB (1.62 GiB) |
+| 9 | 240 × 168 | 6.67–8.68 s | 1,758,020 KiB (1.68 GiB) |
+
+The n=9 build took 471.90 s with four workers; the final CI gate passed all 115 retained headlines in 28.05 s with warm module artifacts.
 
 See [C3](claims/c3-parent-arrays-lean-verified.md) and [the notebook](NOTES.md) for measurements and scope. The factorial growth is deliberate for this first milestone; enumeration by isomorphism classes is future work.
 
@@ -105,4 +120,4 @@ The script uses the standard library only and is deterministic: the WROM order i
 |----|-----------|--------|----------|
 | C1 | Every tree on ≤ N vertices is graceful; tree counts match A000055 | `tested` (N = 24) | `claims/c1-small-trees-graceful.md` |
 | C2 | Graceful Tree Conjecture (all trees), open since 1964 and **not claimed** | `conjectured` | `claims/c2-ringel-kotzig.md` |
-| C3 | Every parent array on ≤ 8 vertices is graceful, complete parent-array coverage | `lean-verified` | `claims/c3-parent-arrays-lean-verified.md` |
+| C3 | Every parent array on ≤ 9 vertices is graceful, complete parent-array coverage | `lean-verified` | `claims/c3-parent-arrays-lean-verified.md` |

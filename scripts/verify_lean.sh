@@ -5,7 +5,7 @@ set -euo pipefail
 # Uses Python 3 to schedule at most four independent module builds.
 # Policy: no admitted proofs, declared axioms, or native/foreign proof shortcuts.
 # Default: all modules and headlines, including bb4 (offline / large machine).
-# --ci: skip exhaustive BB4 and W(3,3) certificate/assembly; scan ALL sources.
+# --ci: skip exhaustive BB4, W(3,3), and graceful n=9 certificate/assembly; scan ALL sources.
 
 MODE=full
 MODE_ARGS=()
@@ -16,7 +16,7 @@ case "${1:-}" in
   --ci) MODE=ci; MODE_ARGS=(--ci); TARGET=SchneewolfMath; BUILD_JOBS=2 ;;
   --help|-h)
     echo "Usage: $0 [--ci]"
-    echo "Default: full offline gate including bb4. --ci: exclude exhaustive BB4 and W(3,3) certificate/assembly."
+    echo "Default: full offline gate including bb4. --ci: exclude exhaustive BB4, W(3,3), and graceful n=9 certificate/assembly."
     exit 0 ;;
   *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
 esac
@@ -70,7 +70,7 @@ fi
 
 if [[ "$MODE" == ci ]]; then
   echo "OK: CI build and headline axiom check passed; ALL sources passed policy scan."
-  echo "CI excludes exhaustive BB4 and W(3,3) certificate/assembly audits; run $0 for the full gate."
+  echo "CI excludes exhaustive BB4, W(3,3), and graceful n=9 certificate/assembly audits; run $0 for the full gate."
 else
   echo "OK: lake build passed with zero sorry/admit and no custom or non-standard axioms."
 fi

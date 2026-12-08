@@ -1,0 +1,374 @@
+==> Running lake build (ci gate, SchneewolfMath)...
+Building 245 modules (CI: excludes exhaustive BB4, W(3,3), and graceful n=9).
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+✔ [3/3] Built SchneewolfMath.Graceful.Statement
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+✔ [34/34] Built SchneewolfMath.Graceful.Small8
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+Build completed successfully.
+✔ [244/244] Built SchneewolfMath
+Build completed successfully.
+Total module build wall time: 16.25 s
+Build completed successfully.
+==> Checking source policy and explicit headline coverage...
+OK: source policy (ALL 1359 modules); claims covered by 130 full headlines.
+Emitted CI axiom check: 245 modules, 115 headlines.
+==> Checking headline axioms in the kernel environment...
+SchneewolfMath.add_zero_right: []
+SchneewolfMath.sumOdds_eq_sq: [propext, Quot.sound]
+sqrt2_irrational: [propext, Quot.sound]
+SchneewolfMath.goldbach_other_counterexample_5777: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.goldbach_other_conjecture_false: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Graceful.allParentArrays_complete: [propext, Quot.sound]
+SchneewolfMath.Graceful.checkGraceful_iff: [propext, Quot.sound]
+SchneewolfMath.Graceful.checkGraceful_sound: [propext, Quot.sound]
+SchneewolfMath.Graceful.checkCertificates_sound: [propext, Quot.sound]
+SchneewolfMath.Graceful.parentArray_counts_le_6: []
+SchneewolfMath.Graceful.parentArray_counts_le_7: []
+SchneewolfMath.Graceful.every_tree_graceful_le_6: [propext, Quot.sound]
+SchneewolfMath.Graceful.every_tree_graceful_le_7: [propext, Quot.sound]
+SchneewolfMath.Graceful.extendBy_partition: [propext]
+SchneewolfMath.Graceful.extendBy_groups: [propext]
+SchneewolfMath.Graceful.chunks8_flatten: [propext]
+SchneewolfMath.Graceful.allParentArrays8_graceful: [propext, Quot.sound]
+SchneewolfMath.Graceful.every_tree_graceful_le_8: [propext, Quot.sound]
+SchneewolfMath.BusyBeaver.bb2: [propext, Quot.sound]
+SchneewolfMath.BusyBeaver.bb3: [propext, Quot.sound]
+SchneewolfMath.BusyBeaver.champion2_halts: [propext]
+SchneewolfMath.BusyBeaver.champion3_halts: [propext]
+SchneewolfMath.BusyBeaver.champion4_halts: [propext]
+SchneewolfMath.BusyBeaver.BB4Hard.m1_nonhalting: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.BusyBeaver.BB4Hard.m2_nonhalting: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.MatMul.checkBrent_sound: [Quot.sound, propext]
+SchneewolfMath.MatMul.checkBrentMod_sound: [Quot.sound, propext]
+SchneewolfMath.MatMul.strassen_rank: []
+SchneewolfMath.MatMul.strassen_checkBrent: []
+SchneewolfMath.MatMul.strassen_correct: [Quot.sound, propext]
+SchneewolfMath.MatMul.strassenBad_rejected: []
+SchneewolfMath.MatMul.strassenBad_wrong: [propext]
+SchneewolfMath.MatMul.strassen_checkBrentMod2: []
+SchneewolfMath.MatMul.strassenBad_checkBrentMod2: []
+SchneewolfMath.MatMul.strassenBad_correct_mod2: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_2x2x2_r7_int_rank: []
+SchneewolfMath.MatMulSchemes.scheme_2x2x2_r7_int_ok: []
+SchneewolfMath.MatMulSchemes.scheme_2x2x2_r7_int_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_2x2x3_r11_int_rank: []
+SchneewolfMath.MatMulSchemes.scheme_2x2x3_r11_int_ok: []
+SchneewolfMath.MatMulSchemes.scheme_2x2x3_r11_int_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_2x3x3_r15_int_rank: []
+SchneewolfMath.MatMulSchemes.scheme_2x3x3_r15_int_ok: []
+SchneewolfMath.MatMulSchemes.scheme_2x3x3_r15_int_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_2x3x4_r20_int_rank: []
+SchneewolfMath.MatMulSchemes.scheme_2x3x4_r20_int_ok: []
+SchneewolfMath.MatMulSchemes.scheme_2x3x4_r20_int_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_f2_rank: []
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_f2_ok: []
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_f2_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_int_rank: []
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_int_ok: []
+SchneewolfMath.MatMulSchemes.scheme_3x3x3_r23_int_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_rank: []
+SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_ok: []
+SchneewolfMath.MatMulSchemes.scheme_3x3x4_r29_int_correct: [Quot.sound, propext]
+SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_rank: []
+SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_ok: []
+SchneewolfMath.MatMulSchemes.scheme_4x4x4_r47_f2_correct: [Quot.sound, propext]
+SchneewolfMath.BusyBeaver.tnf4_coverage: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.checkRup_sound: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.php43_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.encodeVdW2_3_model: [Quot.sound, propext]
+SchneewolfMath.Sat.encodeVdW2_3_sound: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw9_cnf_eq: []
+SchneewolfMath.Sat.vdw9_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw_2_3_upper: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw_2_3_lower: [propext, Quot.sound]
+SchneewolfMath.Sat.forcesMonoAP_mono: []
+SchneewolfMath.Sat.vdw_2_3_least: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw_2_3: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.encodeVdW2_4_model: [Quot.sound, propext]
+SchneewolfMath.Sat.encodeVdW2_4_sound: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw35_cnf_eq: []
+SchneewolfMath.Sat.vdw2_4_35_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw2_4_upper: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw2_4_lower: [propext, Quot.sound]
+SchneewolfMath.Sat.forcesMonoAP4_mono: []
+SchneewolfMath.Sat.vdw2_4_least: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.W2_4_spec: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw2_4_ge: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.vdw2_4: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.encodeVdW3_3_model: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.encodeVdW3_3_sound: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.checkRupPrefix_sound: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.retainClauses_sound: [Quot.sound, propext]
+SchneewolfMath.Sat.checkRupChunk_sound: [Quot.sound, propext, Classical.choice]
+SchneewolfMath.Sat.vdw3_3_lower: [propext, Quot.sound]
+SchneewolfMath.Sat.forcesMonoAP3_mono: []
+SchneewolfMath.Sat.cubeClauses_holds: [propext, Quot.sound]
+SchneewolfMath.Sat.negatedCube_holds: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.negatedCubes_unsat_iff: [Quot.sound, propext, Classical.choice]
+SchneewolfMath.Sat.cubeAndConquer_sound: [Quot.sound, propext, Classical.choice]
+SchneewolfMath.Sat.cubeAndConquer_checkRup: [Quot.sound, propext, Classical.choice]
+SchneewolfMath.Sat.vdw35CubesCover_cnf_eq: []
+SchneewolfMath.Sat.vdw35CubesCover_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw35CubesLeaf000_cnf_eq: []
+SchneewolfMath.Sat.vdw35CubesLeaf000_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw35CubesLeaf001_cnf_eq: []
+SchneewolfMath.Sat.vdw35CubesLeaf001_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw35CubesLeaf002_cnf_eq: []
+SchneewolfMath.Sat.vdw35CubesLeaf002_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw35CubesLeaf003_cnf_eq: []
+SchneewolfMath.Sat.vdw35CubesLeaf003_unsat: [propext, Classical.choice, Quot.sound]
+SchneewolfMath.Sat.vdw35Cubes_unsat: [Quot.sound, propext, Classical.choice]
+SchneewolfMath.Sat.vdw35Cubes_cnf_eq: []
+SchneewolfMath.Sat.vdw2_4_35_unsat_via_cubes: [Quot.sound, propext, Classical.choice]
+SchneewolfMath.Sat.vdw2_4_upper_via_cubes: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.encodeSchur_model: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.encodeSchur_sound: [Classical.choice, propext, Quot.sound]
+SchneewolfMath.Sat.schur4_lower: [propext, Quot.sound]
+SchneewolfMath.Sat.schur44_model: [propext, Quot.sound, Classical.choice]
+SchneewolfMath.Sat.schur44_not_forcing: [propext, Quot.sound]
+SchneewolfMath.Sat.schur45_cnf_eq: []
+SchneewolfMath.Sat.schur4_upper_of_unsat: [Classical.choice, propext, Quot.sound]
+checked 115 explicit headline theorems
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+CI excludes exhaustive BB4, W(3,3), and graceful n=9 certificate/assembly audits; run scripts/verify_lean.sh for the full gate.
