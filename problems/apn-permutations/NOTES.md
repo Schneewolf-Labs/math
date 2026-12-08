@@ -926,3 +926,19 @@ and `phase1/provenance.json`. Numeric-order measurements use engine commit
 Every measured preset is APN, so that additional validation leaves its tree
 unchanged. Existing phase-zero regression counts and all 168 saved six-bit
 class-5 solutions pass the final engine’s independent checks.
+
+## 2026-12-08: CORRECTION — class 30 is already excluded by the literature (Vera)
+- **Codex's catch:** the DU≤4 positive control in my brief was impossible. Class-30 commuting permutations satisfy DU ≥ 6.
+  - Proof: take 0 ≠ a ∈ Im(N), where N = I + A. The 16 disjoint pairs {x, Ax} with x + Ax = a all have input difference a.
+  - Their output differences G(x) + A·G(x) = N·G(x) lie in Im(N) \ {0}, which has only 7 elements.
+  - APN would need 16 distinct output differences, so **no class-30 permutation is APN**.
+- **General version:** for an involution A with k = dim Fix(A), APN requires 2^(k−1) ≤ 2^(n−k) − 1. Since k ≥ n/2 always, this forces k = n/2.
+  - Checks: random A-commuting permutations have DU 12–22 (min 12 ≥ 6).
+  - The bound is consistent with every involution row of BBL Table 1 (n = 6, 7, 8): no excluded class is marked "yes".
+- **NOT NEW.** Baudrin, Beierle, Felke, Leander, Neumann, Perrin, Stennes, "Commutative cryptanalysis as a generalization of differential cryptanalysis", *Des. Codes Cryptogr.* 93(8), 2025 (ePrint 2024/1678). It proves, for APN functions with F∘A = B∘F, that dim Fix(A) + dim Fix(B) ≤ n + 1.
+  - Source for the quote: arXiv:2611.18358, eq. (2), citing [14, Cor. 3, Rem. 1]. We could not fetch the ePrint PDF (Cloudflare).
+  - Class 30 gives 5 + 5 = 10 > 9, so the bound excludes it.
+  - So BBL's open case "class 30" is settled by a published 2025 result (two BBL authors are co-authors). Our pigeonhole argument is an independent rederivation of a special case. Its odd-n refinement (k ≤ n/2 rather than ≤ (n+1)/2) only touches classes BBL already excluded, so we claim nothing.
+- **Consequence:** the class-30 parabolic reduction and the 50,938 core-hour estimate above are moot. They are kept as engineering artifacts: an exact 5-bit APN affine classification (5 classes), a preset engine, and validation.
+- **Remaining open n = 8 case (per BBL Thm 4 + Baudrin et al.): class 22 only.** A = Comp(Φ5)², order 5, Fix = 0, so the Baudrin bound is silent. Plain search is about 10^24× over budget (phase 0).
+- **Process lesson:** the novelty check searched for "settles class 22/30" and missed general bounds published by the *same* authors later. Next time, search forward citations of the source paper and the authors' later work before spending compute.

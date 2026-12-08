@@ -1,0 +1,1169 @@
+                                         PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                                         1
+
+
+
+
+                                                         Quadratic APN Functions of F10
+                                                                                      2 with a
+                                                            Self-Equivalence of Prime Order
+                                                                                                Emanuele Bellini
+
+
+                                                                                                        Abstract
+                                                   Almost perfect nonlinear (APN) functions of Fn2 have the lowest possible differential uniformity. The only known
+                                              APN permutation in even dimension, in dimension six, is equivalent to a quadratic APN function with a nontrivial
+                                              linear self-equivalence; no APN permutation is known for even n ≥ 8. In a published collection of about 3.8 million
+                                              quadratic APN classes of dimension eight, at most 0.34% have a nontrivial linear self-equivalence. In dimension
+arXiv:2611.18358v1 [cs.IT] 13 Nov 2026
+
+
+
+
+                                              ten, the 25 literature classes considered here all have one. We study all quadratic APN functions of F10 2 with such a
+                                              self-equivalence, which usually confines them to a much smaller linear space. Up to conjugacy and power similarity,
+                                              self-equivalences of prime order have 299 types. We settle 298 of them. Elementary lemmas exclude 280 types,
+                                              and exhaustive searches confirm this for 242 of them. The other 18 types are settled by exhaustive searches with
+                                              exact equivalence certificates. Up to extended affine equivalence, the 298 types contain 29 classes of quadratic
+                                              APN functions, four of them new. This also classifies the quadratic APN functions with coefficients in a subfield.
+                                              Exactly 24 classes contain one with coefficients in F4 , and all 3 that contain one with coefficients in F32 are among
+                                              them. The open type consists of the quadratic canonical triplicate functions. They correspond to maximum additive
+                                              Hermitian rank-distance codes. Three different searches find only the invariants of 16 classes, all among the 29.
+                                              We conjecture there are no others. No quadratic APN function in the 298 settled types is Carlet–Charpin–Zinoviev
+                                              equivalent to a permutation.
+
+                                                                                                      Index Terms
+                                                 APN function, Boolean function, CCZ-equivalence, cryptography, EA-equivalence, Hermitian matrix, rank-
+                                              metric code, self-equivalence, vectorial Boolean function.
+
+                                                                                                  I. I NTRODUCTION
+                                                function F : Fn2 → Fn2 is almost perfect nonlinear (APN) if the equation F (x+a)+F (x) = b has at most two
+                                         A     solutions for every a ̸= 0 and every b [1]. So an APN function has the lowest possible differential uniformity.
+                                         For an S-box, this is the best possible property against differential cryptanalysis [1]. APN permutations in odd
+                                         dimension are used in practice, for example in the S-boxes of MISTY1 [2]. APN functions are also linked to many
+                                         objects in coding theory and finite geometry [3]. Most known APN functions are quadratic, that is, of algebraic
+                                         degree two.
+                                            APN functions are classified up to CCZ-equivalence [4]. For quadratic APN functions, CCZ-equivalence is the
+                                         same as extended affine (EA) equivalence [5]. In dimension n ≤ 5 all APN functions are known, and in dimension
+                                         six all quadratic ones are known. In dimension eight, searches have found millions of quadratic APN classes [6]–[8].
+                                         Of the 3,808,491 classes listed in [8] (arXiv version 2), only 12,775 have an automorphism group larger than the
+                                         translation group [8, Table 5.2]. By Section II, the others have no nontrivial linear self-equivalence. So at most
+                                         12,775 of them, that is, at most 0.34%, have a nontrivial linear self-equivalence. Dimension ten is different. Only
+                                         25 classes of quadratic APN functions of F102 are known from published instances [6], [9]–[11], as collected in [12].
+                                         When we say “published classes”, we mean these 25. They all have algebraic structure: they are power functions,
+                                         members of infinite families, or functions with a nontrivial self-equivalence.
+                                            Our starting point is an observation. Each of the 25 known classes has a linear self-equivalence of prime order
+                                         (Section VIII). A linear self-equivalence of F is a pair of invertible linear maps (A, B) such that F ◦ A and B ◦ F
+                                         differ by an affine map. Beierle and Leander [6] used such self-equivalences to find new quadratic APN functions
+                                         in dimensions nine and ten. They listed the possible types of prime-order self-equivalences and searched them, but
+                                         not exhaustively. In this paper we make their approach exhaustive in dimension ten.
+                                          E. Bellini is with the Technology Innovation Institute, Abu Dhabi, United Arab Emirates (e-mail: emanuele.bellini@tii.ae).
+                                          This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version
+                                         may no longer be accessible.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                                                 2
+
+
+
+                                                        TABLE I
+                      Q UADRATIC APN FUNCTIONS IN DIMENSIONS EIGHT AND TEN : TWO OPPOSITE SITUATIONS .
+
+                                                          n=8                                      n = 10
+   Known quadratic APN classes                            millions                                 25 (29 with this paper)
+   Random search finds new classes                        yes                                      rarely
+   Classes with a self-equivalence of prime order         at most 12,775 of 3,808,491 (0.34%)      all known ones
+                                                          in [8]
+   Where the known classes come from                      large computational searches and con-    power functions, infinite families, self-
+                                                          structions                               equivalences
+   Classes CCZ-equivalent to a permutation                none [6], [8]                            none; three pass the counting criterion
+                                                                                                   but fail the projection test [12]
+   Analogy with Dillon’s permutation (n = 6)              n ≡ 0 (mod 4)                            n ≡ 2 (mod 4), as n = 6
+
+
+                                                          no APN function
+                                                               280 types
+                                                          excluded by proof
+                                                           (lemmas on the                         29 classes
+                                                              polar form)                    25 published + 4 new
+                                                                                                none CCZ to a
+                         299 types of                        18 types
+                                                                                                 permutation
+                       self-equivalence                  exhaustive search
+                        of prime order                 (≈ 36,400 core-hours)
+                                                                                               16 known classes;
+                                                             1 type (64)                             no new
+                                                         canonical triplicates                  fingerprint found
+                                                          = Hermitian codes                  (conjecture: no others)
+
+Fig. 1. Overview of the classification. The core-hours cover the classification and confirmation searches, including the confirmation searches
+on 242 types that are also excluded by proof (Section V).
+
+
+
+A. Why dimension ten
+  The big APN problem asks whether there is an APN permutation of Fn2 for some even n ≥ 8. The only known
+example in even dimension lives in dimension six [13]. It is CCZ-equivalent to a quadratic APN function with
+many self-equivalences. We ask whether a similar quadratic function exists in dimension eight or ten. Table I
+compares the two dimensions. In dimension eight, millions of quadratic APN classes are known. None of them is
+CCZ-equivalent to a permutation [6], [8]. In dimension ten, randomized searches have found few classes [6]. The
+known classes are structured, and all of them have a nontrivial self-equivalence. So we classify the quadratic APN
+functions of dimension ten by their self-equivalences. Dimension ten is also the next case after six with n ≡ 2
+(mod 4).
+
+B. Contributions
+  Let β(x, y) = F (x + y) + F (x) + F (y) + F (0) be the polar form of a quadratic function F . A pair (A, B)
+of invertible linear maps is a self-equivalence of F if and only if β(Ax, Ay) = B β(x, y) for all x, y . Every
+nontrivial self-equivalence has a power of prime order. Up to conjugacy and power similarity there are 299 types
+of prime-order pairs (A, B) in dimension ten (Section III). Our main result is the following.
+Theorem 1 (computer-assisted). Let F be a quadratic APN function of F10  2 with a linear self-equivalence of prime
+order. Suppose that F has such a self-equivalence of a type other than type 64. Then F is EA-equivalent to one of
+29 functions. They are the 25 published classes and four new ones. Each of the 29 classes occurs in at least one
+type other than type 64.
+   Figure 1 gives an overview of the classification.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                          3
+
+
+
+  •  Proofs. We give elementary lemmas on the polar form (Section IV). They show that 280 types contain no
+     APN function. A bound of Baudrin et al. [14] gives a partial cross-check.
+   • Exhaustive searches. The other 18 types are settled by exhaustive searches (Sections V and VI). Two of them,
+     types 24 and 47, need a dedicated method. We also ran the generic search exhaustively on 242 of the 280
+     excluded types, and it agrees with the proofs. These searches are validated on cases with a known answer.
+     Every function they find is matched to a known class by an explicit equivalence certificate.
+   • One open type. Type 64 consists of the quadratic canonical triplicate functions [10]. We show that they
+     correspond to maximum additive Hermitian rank-distance codes (Section VII). Three exploratory searches find
+     only functions with the fingerprint, an EA-invariant, of one of 16 classes, all among the 29. Unlike the searches
+     that settle the other 298 types, these three searches are not exhaustive on type 64, and they do not certify
+     equivalences. We conjecture that there are no others. If the conjecture holds, the quadratic APN functions of
+     F102 with a nontrivial linear self-equivalence are exactly the 29 classes.
+   Two special cases are of independent interest. Type 73 is the set of quadratic functions of F210 with coefficients
+in F4 . Ichanska et al. considered an exhaustive search of this set infeasible [7]. We find exactly 24 APN classes in it,
+four of them new (Theorem 10). Type 24 is the set of quadratic functions with coefficients in F32 . In dimension six,
+the analogous set contains a function CCZ-equivalent to Dillon’s permutation. It contains only three APN classes
+(Theorem 15). The proper subfields of F210 are F2 , F4 and F32 . So these two cases classify the quadratic APN
+functions of F210 with coefficients in any proper subfield. For F2 we find the three classes of Yu et al. [15].
+   None of the 29 classes is CCZ-equivalent to a permutation. For the 25 published classes this was known [6],
+[10], [12], and we check it for the four new ones. So, within the reach of this classification, there is no quadratic
+route to an APN permutation of F10   2 .
+
+
+C. Related work
+   Beierle and Leander introduced the search by self-equivalence types [6]. Baudrin, Canteaut and Perrin describe
+the linear self-equivalences of the known APN families [16]. Baudrin et al. prove a general bound on the fixed
+spaces of a self-equivalence of a differentially uniform function [14]. Beierle, Brinkmann and Leander study the
+self-equivalences of APN permutations [17]. Göloğlu and Kölsch determine the equivalences between biprojective
+APN functions [18]. Dempwolff and Edel study the automorphisms of extensions of quadratic APN functions
+and of dimensional dual hyperovals. Their methods rely on elementary abelian 2-subgroups of the automorphism
+group [19]. Budaghyan, Ivkovic and Kaleyski introduced triplicate functions [10]. Ichanska et al. search quadratic
+functions with coefficients in subfields [7]. Yu et al. classify the quadratic APN functions of F210 with coefficients
+in F2 [15]. Helleseth, Ichanska and Kaleyski give new infinite families in even dimension [11]. Our tools for
+equivalence follow Canteaut, Couvreur and Perrin [20].
+
+D. Organization
+   Section II recalls the background. Section III lists the 299 types. Section IV gives the lemmas that exclude types
+by proof. Section V describes the generic exhaustive search and the equivalence test. Section VI treats the types
+that need a dedicated method. Section VII studies the open type 64. Section VIII collects the results, and Section IX
+concludes.
+
+                                                 II. P RELIMINARIES
+A. Quadratic APN functions
+   We identify Fn2 with the field F2n when convenient. Write F : Fn2 → Fn2 as F = (f1 , . . . , fn ) with coordinate
+functions fi : Fn2 → F2 . The algebraicPdegree of F is the maximum degree of the algebraic normal forms of
+f1 , . . . , fn . In univariate form F (x) = i ai xi over F2n , it is the maximum binary weight of an exponent i with
+ai ̸= 0. The function F is quadratic if all its derivatives Da F (x) = F (x + a) + F (x) are affine, that is, if its
+algebraic degree is at most two. For n ≥ 2 an affine function is not APN, so a quadratic APN function has algebraic
+degree exactly two. The polar form of a quadratic F is
+                                    β(x, y) = F (x + y) + F (x) + F (y) + F (0).
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                        4
+
+
+
+It is bilinear, symmetric and alternating: β(x, x) = 0. Two quadratic functions with the same polar form differ by
+an affine map. So, up to EA-equivalence, a quadratic function is given by its polar form. We write βa = β(a, ·)
+for the linear map y 7→ β(a, y). Since Da F (x) = βa (x) + Da F (0), the following criterion is standard.
+Lemma 2. A quadratic function F is APN if and only if ker βa = {0, a} for every a ̸= 0. Equivalently, β(x, y) ̸= 0
+for all linearly independent x, y .
+   For a linear form c ∈ (Fn2 )∗ , the component c · F is a quadratic Boolean function. Its polar form c · β is an
+alternating bilinear form. The component is bent if and only if c · β is nondegenerate.
+
+B. Equivalences and invariants
+   Two functions F, G are EA-equivalent if G = L1 ◦ F ◦ L2 + L3 with L1 , L2 affine permutations and L3 affine.
+EA-equivalence preserves the algebraic degree of functions of degree at least two. They are CCZ-equivalent if an
+affine permutation of F2n2 maps the graph of F onto the graph of G [4]. For quadratic APN functions the two
+notions agree [5]. We use the invariants of Canteaut, Couvreur and Perrin [20]. The ortho-derivative of a quadratic
+APN function maps a ̸= 0 to the unique nonzero linear form π(a) that vanishes on the image of βa . The differential
+and extended Walsh spectra of π are EA-invariants of F . In this paper, a class is an EA-class of quadratic APN
+functions. By [5], it is exactly the set of quadratic functions in a CCZ-class. That CCZ-class may also contain
+functions of higher degree. For example, Dillon’s APN permutation of F62 has degree four, and its CCZ-class
+contains a quadratic APN function [13]. So the number of classes is both the number of EA-classes of quadratic
+APN functions and the number of CCZ-classes that contain a quadratic APN function. All counts of classes in this
+paper, including the counts of known classes we cite, are of this kind. APN functions whose CCZ-class contains
+no quadratic function are not counted. To show that two functions are in the same class, we always compute an
+explicit equivalence and check it. To show that they are in different classes, we compare invariants.
+
+C. Permutations
+   A component c · F is non-bent if c · β is degenerate. Let N be the set of linear forms c that give non-bent
+components, together with 0. If F is CCZ-equivalent to a permutation, then N contains two linear subspaces
+B1 , B2 with B1 + B2 = (Fn2 )∗ [21]. We call this the counting criterion. It implies a weaker condition: the largest
+dimension M of a linear subspace contained in N satisfies M ≥ n/2. When we only use this bound, we say so.
+In [12] we give an exact test, the projection test, and apply both tests to the 25 published classes in dimension ten
+collected there. We use the same tests for the new classes of this paper.
+
+D. Self-equivalences
+  A linear self-equivalence of a quadratic function F is a pair (A, B) of invertible linear maps of Fn2 such that
+F ◦ A + B ◦ F is affine. Equivalently,
+                                      β(Ax, Ay) = B β(x, y)         for all x, y.                                   (1)
+The pairs that satisfy (1) form a group. If (A, B) is a self-equivalence of F , then (T AT −1 , SBS −1 ) is a self-
+equivalence of the function with polar form Sβ(T −1 x, T −1 y), which is EA-equivalent to F . So only the conjugacy
+classes of A and B matter. Every nontrivial element of a finite group has a power of prime order. So every
+quadratic function with a nontrivial linear self-equivalence has one of prime order p, that is, Ap = I , B p = I and
+(A, B) ̸= (I, I). In this paper “self-equivalence” always means a linear one.
+   Other papers count the full automorphism group Aut(F ), the group of affine permutations of F2n2 that preserve the
+graph of F [8]. For a quadratic F , it contains the maps (x, y) 7→ (x + a, y + Da F (x)), which are affine since Da F
+is affine. They form a group of order 2n . If F (Ax) = BF (x) + ℓ(x) with ℓ affine, then (x, y) 7→ (Ax, By + ℓ(x))
+is also in Aut(F ). Composing it with the 2n maps above gives 2n elements with linear parts A and B . So
+|Aut(F )| ≥ 2n |G|, where G is the group of pairs (A, B) that satisfy (1). In particular, if |Aut(F )| = 2n , then F
+has no nontrivial linear self-equivalence.
+   For fixed (A, B), the polar forms that satisfy (1) form a linear space
+                             W (A, B) = {β alternating bilinear : β(Ax, Ay) = B β(x, y)}.
+It is the solution space of a homogeneous linear system with n n2 unknowns, the coordinates of the vectors β(ei , ej ),
+                                                                  
+
+i < j . For n = 10 there are 450 unknowns. Every search and every proof in this paper starts from W (A, B).
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                       5
+
+
+
+                                                       TABLE II
+                         N UMBER OF SELF - EQUIVALENCE TYPES OF PRIME ORDER IN DIMENSION TEN .
+
+                                        p    ordp (2)   (p, p)   (p, 1)   (1, p)   total
+                                        2          –       25        5        5     35
+                                        3          2       25        5        5     35
+                                        5          4        4        2        2      8
+                                        7          3       41        5        5     51
+                                       11         10        1        1        1      3
+                                       17          8        2        1        1      4
+                                       31          5      123        5        5    133
+                                       73          9        8        1        1     10
+                                      127          7       18        1        1     20
+                                       all                247       26       26    299
+
+
+
+E. Notation
+   We write Fix(A) = ker(A + I) for the fixed space of A. For a polynomial g we write ker g(A) for the kernel
+of g evaluated at A. Let A have odd prime order p. Then Fn2 is the direct sum of Fix(A) and the spaces ker φ(A).
+Here φ runs over the irreducible factors of the cyclotomic polynomial Φp . We call ker φ(A) the φ-part of A. Each
+factor has degree ordp (2), the multiplicative order of 2 modulo p. We write ω for a primitive element of F4 . We
+write Tr for the absolute trace from F2n to F2 .
+
+                                                 III. T HE 299 TYPES
+   We follow Beierle and Leander [6, Sec. 4.1]. Let p be a prime. An element of order p of GL(10, 2) is described,
+up to conjugacy, as follows.
+   • If p is odd, it is a block-diagonal matrix. Each block is the companion matrix of an irreducible factor of
+     Φp . An identity block completes the matrix. So the conjugacy class is given by a multiset of factors of
+     Φp of total degree at most 10. All factors have degree d = ordp (2), so we need d ≤ 10. This leaves
+     p ∈ {3, 5, 7, 11, 17, 31, 73, 127}, with d = 2, 4, 3, 10, 8, 5, 9, 7.
+   • If p = 2, it is an involution. Its conjugacy class is given by the number k ∈ {1, . . . , 5} of Jordan blocks of
+     size two. We write Jk for it. Then dim Fix(Jk ) = 10 − k .
+A self-equivalence (A, B) of prime order has one of three kinds:
+   • (p, p), if both A and B have order p;
+   • (p, 1), if B = I ;
+   • (1, p), if A = I .
+Conjugating A and B independently does not change the EA-class of the functions (Section II). Moreover, (A, B)
+and (Ar , B r ) with r coprime to p generate the same group. So we also identify pairs up to this power similarity.
+It permutes the factors of Φp : the factor with root z goes to the factor with root z r .
+   Table II gives the number of types. We obtained it by direct enumeration. For each p, we list the conjugacy
+classes as above, form all pairs, and count the orbits of the powers r ∈ (Z/p)∗ . The power r maps a factor of Φp
+with root z to the factor with root z r . A short independent script, included in the artifact, reproduces every entry
+of the table. We number them from 0 to 298, in the order of the artifact [22]. The 247 types of kind (p, p) agree
+with the list of Beierle and Leander [6]. Their list of one-sided types is not reduced by power similarity, so it is
+longer than ours.
+
+A. The space of a type
+   For each type we fix matrices A and B and compute the space W (A, B) of (1). Its dimension ranges from 0
+to 405. Thirty-one types have W (A, B) = 0: they contain no nonzero polar form, hence no quadratic function
+of degree two. For the others, the size of an exhaustive search depends on much more than dim W (A, B). We
+estimate it with Knuth’s random probing method [23] on the search tree of Section V. The estimates range from a
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                        6
+
+
+
+                                                       TABLE III
+  T HE 19 TYPES NOT EXCLUDED BY PROOF. F OR ODD p, A BLOCK STRUCTURE LISTS THE FACTORS OF Φp WITH MULTIPLICITY; AN
+  IDENTITY BLOCK COMPLETES THE MATRIX . Jk IS AN INVOLUTION WITH k J ORDAN BLOCKS OF SIZE TWO , AND I THE IDENTITY.
+
+
+                                Type    p   A        B        Type   p    A        B
+                                  24    2   J5       J5       175    31   φ21      φ23
+                                  47    3   Φ33      Φ33      176    31   φ21      φ3 φ5
+                                  64    3   Φ53      I        180    31   φ21      φ25
+                                  73    5   Φ25      Φ25      198    31   φ1 φ3    φ1 φ5
+                                 116    7   ψ12 ψ3   ψ12 ψ3   207    31   φ1 φ3    φ25
+                                 129   11   Φ11      Φ11      208    31   φ1 φ3    φ5 φ7
+                                 132   17   χ        χ        209    31   φ1 φ3    φ5 φ11
+                                 170   31   φ21      φ1 φ3    231    31   φ1 φ5    φ3 φ7
+                                 171   31   φ21      φ1 φ5    235    31   φ1 φ5    φ5 φ7
+                                                              255    31   φ1 φ15   φ3 φ7
+
+
+
+single node to about 6 · 1072 nodes. So a search alone cannot settle all types, and we first exclude as many types
+as possible by proof.
+   Table III gives the block structure of the types that are not excluded by proof, so that the numbering can be
+checked without the artifact. For p = 7, ψ1 = x3 + x + 1 and ψ3 = x3 + x2 + 1. For p = 17, χ is one of the two
+factors of degree eight of Φ17 ; power similarity exchanges them. For p = 31, let ζ be a root of x5 + x2 + 1; then
+φr is the minimal polynomial of ζ r : φ1 = x5 + x2 + 1, φ3 = x5 + x4 + x3 + x2 + 1, φ5 = x5 + x4 + x2 + x + 1,
+φ7 = x5 + x3 + x2 + x + 1, φ11 = x5 + x4 + x3 + x + 1 and φ15 = x5 + x3 + 1. The artifact gives the matrices of
+all 299 types [22].
+
+B. Some types in plain words
+   Several types have a simple description in the field F210 . We use the following ones below.
+   • Type 24 is (J5 , J5 ). J5 is conjugate to the Frobenius map x 7→ x32 . By Lemma 3 below, type 24 is the set of
+     quadratic functions with coefficients in F32 , up to EA-equivalence.
+   • Type 73 is (A, A) with A of order 5, with two blocks of Φ5 and dim Fix(A) = 2. A is conjugate to the
+     Frobenius map x 7→ x4 . By Lemma 3, type 73 is the set of quadratic functions with coefficients in F4 , up to
+     EA-equivalence.
+   • Type 64 is (A, I) with A the multiplication by ω on F5    4 . These are the functions with F (ωx) = F (x) up to
+     affine terms. They are the quadratic canonical triplicate functions [10], [16], [24].
+   • Types 41 and 47 are (A, A) with A of order 3, with two and three blocks of Φ3 . So dim Fix(A) is 6 and 4.
+   Types 24 and 73 hold the self-equivalence only up to affine terms. The next lemma shows that this makes no
+difference for subfield coefficients.
+                                            k
+Lemma 3. Let k divide n, let ϕ(x) = x2 on F2n , and let F be a quadratic function of F2n . Write F = Q + L,
+where Q collects the terms of the reduced univariate polynomial of F whose exponents have binary weight two,
+and L is affine. Then (ϕ, ϕ) is a self-equivalence of F if and only if all coefficients of Q lie in F2k . In that case
+F is EA-equivalent to Q, which satisfies Q ◦ ϕ = ϕ ◦ Q exactly.
+Proof. Write Q(x) = e ce xe over the exponents e of binary weight two. Then Q(ϕ(x)) + ϕ(Q(x)) = e (ce +
+                         P                                                                                   P
+   k   k
+c2e )x2 e , where 2k e is reduced modulo 2n − 1. The map e 7→ 2k e permutes the exponents of weight two. So this is
+a reduced polynomial whose exponents all have weight two. It is affine only if it is zero, that is, only if ce ∈ F2k
+for every e. Since L is affine, F ◦ ϕ + ϕ ◦ F is affine if and only if Q ◦ ϕ + ϕ ◦ Q is.
+  A function has a self-equivalence of type 24 if and only if it is EA-equivalent to one with the self-equivalence
+(ϕ, ϕ) for k = 5, since ϕ is conjugate to J5 . By Lemma 3, these are the quadratic functions with coefficients in
+F32 , up to EA-equivalence. The same holds for type 73 with k = 2 and F4 .
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                       7
+
+
+
+                                          IV. E XCLUDING TYPES BY PROOF
+  In this section F is a quadratic APN function of Fn2 with polar form β , and (A, B) is a self-equivalence of prime
+order, so (1) holds. The lemmas give necessary conditions on the type of (A, B). Each condition can be checked
+on the matrices A, B or on the space W (A, B). When a condition fails, the type contains no APN function, and
+no search is needed.
+
+A. Intertwiners
+  The first lemma uses the fixed points of A.
+Lemma 4 (Intertwiner lemma). Let x ∈ Fix(A), x ̸= 0, and let Tx = βx . Then Tx A = BTx and ker Tx = {0, x}.
+Consequently:
+  (i) For every polynomial g , Tx maps ker g(A) into ker g(B), and dim ker g(A) − [x ∈ ker g(A)] ≤ dim ker g(B).
+      Here [x ∈ V ] is 1 if x ∈ V and 0 otherwise.
+ (ii) If p is odd and Fix(A) ̸= 0, then dim ker φ(A) ≤ dim ker φ(B) for every irreducible factor φ of Φp .
+(iii) If A = JkA and B = JkB are involutions, then kA ≤ kB if kA < n/2, and kA − 1 ≤ kB if kA = n/2.
+Proof. For all y we have Tx (Ay) = β(Ax, Ay) = Bβ(x, y) = BTx (y), since Ax = x. The kernel of Tx is {0, x}
+by Lemma 2. From Tx A = BTx we get Tx g(A) = g(B) Tx , so Tx maps ker g(A) into ker g(B). Its kernel on
+ker g(A) is {0, x} ∩ ker g(A), which gives (i). For (ii), take g = φ: then x ∈
+                                                                             / ker φ(A), because x is fixed and
+φ(1) ̸= 0. For (iii), put NA = A + I and NB = B + I . Then Tx NA = NB Tx , so Tx maps Im NA into Im NB , with
+kernel {0, x} ∩ Im NA . We have dim Im NA = kA and Im NA ⊆ Fix(A). If kA < n/2, then Im NA ̸= Fix(A), and
+we may choose x ∈ Fix(A) \ Im NA . This gives kA ≤ kB . If kA = n/2, every choice gives kA − 1 ≤ kB .
+  Lemma 4 says that the block structure of A must fit into that of B . It does not use the space W (A, B) at all.
+The next lemma looks at the action of β in the other direction. It fixes a point outside Fix(A) and reads β on
+Fix(A).
+Lemma 5 (Dual intertwiner lemma). Let p be odd, and let φ be an irreducible factor of Φp with ker φ(A) ̸= 0.
+Then dim Fix(A) ≤ dim ker φ(B).
+Proof. For z ∈ Fix(A) and all u we have β(Au, z) = β(Au, Az) = Bβ(u, z). So u 7→ β(u, z) intertwines A and
+B , and it maps ker φ(A) into ker φ(B). Fix u ∈ ker φ(A), u ̸= 0. The map z 7→ β(u, z) is linear on Fix(A), with
+values in ker φ(B). Its kernel is contained in {0, u} ∩ Fix(A) = {0}, since u is not fixed. So it is injective.
+  Baudrin et al. proved a bound of a similar kind for all functions of low differential uniformity, not only quadratic
+ones [14, Corollary 3 and Remark 1]. Their self-equivalences satisfy F ◦ A = B ◦ F exactly. For an APN function
+with such a nontrivial self-equivalence, the bound reads
+                                        dim Fix(A) + dim Fix(B) ≤ n + 1.                                           (2)
+Our self-equivalences hold only up to an affine term. So (2) does not apply to our types directly, and we only
+compare it with our necessary conditions. The two bounds are different: (2) compares Fix(A) with Fix(B), while
+Lemma 5 compares Fix(A) with one part of B . In dimension ten, Lemma 5 excludes 95 types, and (2) would
+exclude 65. Each excludes types that the other does not. For instance, type 41 has dim Fix(A) = dim Fix(B) = 6,
+so it violates (2). It is also excluded by Lemma 5, since dim ker φ(B) = 4 < 6. Neither bound excludes a type
+beyond Table IV below.
+
+B. Restriction to an invariant subspace
+   The values of β on fixed vectors are fixed: for x, y ∈ Fix(A) we have Bβ(x, y) = β(Ax, Ay) = β(x, y). So
+F restricts to a quadratic APN function from Fix(A) to Fix(B), up to affine terms. The next lemma bounds such
+restrictions.
+Lemma 6. Let k ≥ 3, and let D ⊆ Fn2 be a subspace of dimension k . Let E be the span of β(D, D). If F is APN,
+then dim E ̸= k − 1.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                                 8
+
+
+
+Proof. For a ∈ D, a ̸= 0, the restriction of βa to D has kernel {0, a}, so its image in E has dimension k − 1.
+Suppose dim E = k − 1. Then this image is all of E for every a. Take a nonzero linear form e∗ on E . The
+alternating form e∗ ◦ β on D is nondegenerate. Indeed, if a ̸= 0 is in its radical, then e∗ vanishes on βa (D) = E , so
+e∗ = 0. So the forms e∗ ◦β , e∗ ∈ E ∗ , make up a space of dimension k −1 of alternating forms on Fk2 whose nonzero
+elements are all nondegenerate. If k is odd, this is impossible, since every alternating form in odd dimension is
+degenerate. If k is even, the Pfaffian is a form of degree k/2 in the k − 1 coordinates of e∗ . Since k/2 < k − 1,
+Chevalley’s theorem [25, Cor. 6.6] gives a nonzero e∗ with Pfaffian zero, that is, a degenerate form.
+   Take D = Fix(A), so that E ⊆ Fix(B). The proof shows that E contains βa (D), of dimension dim D − 1. So
+dim Fix(B) = dim Fix(A) − 1 forces E = Fix(B), which Lemma 6 forbids when dim Fix(A) ≥ 3. Together with
+the obvious bound dim Fix(B) ≥ dim Fix(A) − 1, this extends Lemma 4 of Beierle and Leander [6], which states
+dim Fix(B) ≥ dim Fix(A) outside two small cases. The bound on spaces of nondegenerate alternating forms is also
+noted by Gow [26, Sec. 3]. In the computer check, D runs over the sums of the subspaces ker(g(A)j ), where g is
+an irreducible factor of xp + 1 and j ∈ {1, 2}. These subspaces are invariant under A. The computer check does not
+use one candidate β but the whole space W (A, B). It computes EW (D) = span{β(d, e) : β ∈ W (A, B), d, e ∈ D}
+from a basis of W (A, B). For every β ∈ W (A, B) the space E of Lemma 6 lies in EW (D), and it has dimension
+at least k − 1 if F is APN. So dim EW (D) ≤ k − 1 forces dim E = k − 1, which the lemma forbids.
+
+C. Order three
+  For p = 3 we have Φ3 = x2 + x + 1, and U = ker(A2 + A + I) is the part of A without fixed points.
+Lemma 7. Let (A, B) have order p = 3, so that A3 = B 3 = I , and let U = ker(A2 + A + I). If F is APN, then
+2 dim Fix(B) ≥ dim U .
+Proof. For x ∈ U put q(x) = β(x, Ax). Since A2 x = Ax + x, we get Bq(x) = β(Ax, A2 x) = β(Ax, Ax + x) =
+β(Ax, x) = q(x). So q maps U into Fix(B). If x ̸= 0, then x and Ax are linearly independent, so q(x) ̸= 0 by
+Lemma 2. So the dim Fix(B) coordinates of q are quadratic forms in dim U variables with only the trivial common
+zero. By the Chevalley–Warning theorem, 2 dim Fix(B) ≥ dim U .
+
+D. Odd dimension over F4
+Lemma 8. Let n = 2m with m odd, and let A be the multiplication by ω on Fm        4 . Let (A, B) have prime order;
+                                          3
+since A has order 3, this order is 3, so B = I . If B ̸= I , then no quadratic APN function has the self-equivalence
+(A, B).
+Proof. Write the output space as Fix(B) ⊕ Y with Y = ker(B 2 + B + I). Then Y is an F4 -space of dimension
+r ≥ 1, where B acts as ω , and dim Fix(B) = 2m − 2r. Let βω be the Y -component of β . It satisfies βω (ωx, ωy) =
+ωβω (x, y). Extend scalars from F2 to F4 , that is, work in F4 ⊗F2 Fn2 . There the F2 -linear map A splits the space
+into its eigenspaces for ω and ω 2 , and so does B on F4 ⊗ Y . (On the original F4 -space Fm           4 , A is a scalar, so this
+splitting only appears after the extension.) Let x and y be eigenvectors of A for λ and µ. The ω -eigencomponent
+of βω (x, y) is nonzero only if λµ = ω , that is, λ = µ = ω 2 . In particular βω vanishes on pairs of eigenvectors for
+ω and ω 2 , since B has no eigenvalue 1 on Y . The ω 2 -eigencomponent is the conjugate of the ω -eigencomponent.
+So βω is determined by its restriction to the ω 2 -eigenspace, which is an r-tuple of F4 -bilinear alternating forms in
+m variables. In suitable coordinates, βω (x, y) = (c1 (x̄, ȳ), . . . , cr (x̄, ȳ)), where x̄ is the coordinatewise Frobenius
+image of x. Since m is odd, c1 is degenerate. Take a ̸= 0 with ā in its radical. Then βω (a, ·) is semilinear over F4
+with image in an F4 -space of dimension at most r − 1. So its kernel has dimension at least 2m − 2(r − 1) over
+F2 . The Fix(B)-component adds at most 2m − 2r linear conditions. So dim ker βa ≥ 2, and F is not APN.
+   In dimension ten (m = 5), Lemma 8 excludes types 55 to 59. In Table IV, types 57, 58 and 59 are counted under
+Lemma 7, which also excludes them, and types 55 and 56 under Lemma 8. Among them, type 56 has a Knuth
+estimate of about 1043 nodes. As a cross-check, an exhaustive search confirms the case m = 3 in dimension six.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                       9
+
+
+
+                                                      TABLE IV
+                 T YPES EXCLUDED BY PROOF. A TYPE IS COUNTED UNDER THE FIRST CRITERION THAT APPLIES .
+
+                                  Criterion                                          types
+                                  W (A, B) = 0                                         31
+                                  Compression, invariant subspaces (Proposition 9)    237
+                                  Restriction (Lemma 6)                                 4
+                                  Order three (Lemma 7)                                 4
+                                  Compression with Wong sequences                       2
+                                  Odd dimension over F4 (Lemma 8)                       2
+                                  Total                                               280
+
+
+
+E. Compression
+  Lemmas 4 and 5 follow from one observation. For a ̸= 0 and a subspace D, let
+                                E(a, D) = span{β(a, d) : β ∈ W (A, B), d ∈ D}.
+Proposition 9 (Compression criterion). If some F with polar form in W (A, B) is APN, then for every a ̸= 0 and
+every subspace D,
+                                       dim D − [a ∈ D] ≤ dim E(a, D).
+Proof. The map βa sends D into E(a, D), with kernel {0, a} ∩ D.
+   Proposition 9 is a computation on W (A, B). By bilinearity, E(a, D) is spanned by the vectors wk (a, dj ), where
+wk runs over a basis of W (A, B) and dj over a basis of D. A failing pair (a, D) is a certificate that the type is
+empty. The certificate is valid only if the basis spans all of W (A, B), not just a subspace. The artifact therefore
+stores, for each excluded type, the matrices A and B , a basis of W (A, B), and a witness for the first criterion that
+excludes it. For this criterion and for the Wong-sequence criterion the witness is the pair (a, D). For Lemma 6 it is
+a basis of the subspace, and for Lemma 7 the two dimensions it compares. When W = 0 or Lemma 8 applies, no
+witness beyond A, B and the basis is needed. An independent checker recomputes the rank of the linear system
+that defines W (A, B) from A and B , checks that the stored basis has the full dimension and satisfies the system,
+and then checks the witness [22]. Lemma 4 (i) and (ii) are the case a ∈ Fix(A), D = ker g(A). Lemma 4 (iii)
+is the case a ∈ Fix(A), D = Im(A + I). Lemma 5 is the case a ∈ ker φ(A), D = Fix(A). But the criterion is
+stronger, since E(a, D) is computed from the actual space W (A, B). We test all a ̸= 0 and all sums D of the
+subspaces ker(g(A)j ) as above.
+   For two types the invariant subspaces are not enough, and we choose D adapted to a. Fix a and a generic map
+M0 = βa for some β ∈ W (A, B). Let Ma = {βa : β ∈ W (A, B)}. The second Wong sequence [27], [28] N0 = 0,
+Ni+1 = Ma (M0−1 (Ni )) is increasing. Here M0−1 (N ) is the full preimage, and Ma (D) is the span of all M (d)
+with M ∈ Ma , d ∈ D; both are computed by linear algebra from bases. Its limit N ∗ gives D = M0−1 (N ∗ ) with
+Ma (D) ⊆ N ∗ . We then check Proposition 9 for this D directly. So the result is a certificate even though M0 was
+chosen at random. This settles types 130 and 169.
+
+F. Summary of the exclusions
+   Table IV summarizes the exclusions. Lemma 4 and Lemma 6 on Fix(A) alone already exclude 170 types, using
+only the matrices A and B . The bound (2) and Lemma 5 exclude no type beyond Table IV. No criterion excludes
+a type in which our searches found an APN function. This is a useful consistency check of the implementation.
+For most excluded types we also ran the generic search of Section V, and it found no APN function.
+
+                                              V. E XHAUSTIVE SEARCH
+   This section describes the generic search, which works for any type. Section VI describes the dedicated methods
+for types 24 and 47.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                                  10
+
+
+
+A. The search tree
+   Fix a type (A, B) and a basis w1 , . . . , wd of W (A, B). A polar form in W (A, B) is β = k tk wk with t ∈ Fd2 . The
+                                                                                                    P
+450 unknowns are the coordinates β(ei , ej )r , ordered first by the pair (i, j) in the order (0, 1), (0, 2), (1, 2), (0, 3), . . .
+and then by the output coordinate r = 0, . . . , 9. We put the basis in reduced echelon form with respect to this
+order, with the pivot of wk at its first nonzero unknown. We say that the pivot of wk is at the pair (i, j) of that
+unknown. Then the value β(ei , ej ) depends only on the coefficients tk whose pivot is at or before the pair (i, j).
+   The search follows the variable approach of earlier work [6], [29]. Level s adds the input vector es . Within a
+level, the pairs (0, s), (1, s), . . . , (s − 1, s) are filled in order. At each pair, the coefficients with a pivot there are
+chosen in all possible ways. Let Vs = span{e0 , . . . , es−1 }. By Lemma 2, F is APN on Vs+1 if and only if it is
+APN on Vs and
+                                          β(a, es ) ∈
+                                                    / βa (Vs )    for every a ∈ Vs , a ̸= 0.                                   (3)
+Indeed, let x, y ∈ Vs+1 be linearly independent. If both lie in Vs , the condition on Vs applies. If exactly one, say x,
+lies in Vs , write y = v + es with v ∈ Vs ; then β(x, y) = βx (v) + β(x, es ), which is nonzero by (3) with a = x. If
+neither lies in Vs , then x + y ∈ Vs is nonzero and β(x, y) = β(x, x + y), which is the previous case. Condition (3)
+is tested for a as soon as β(ei , es ) is known for the highest index i in a. We keep a reduced echelon basis of each
+space βa (Vs ), so each test takes at most n steps. A leaf of the tree is a quadratic APN function of F10    2 with the
+self-equivalence (A, B).
+
+B. Using the centralizers
+  The centralizers C(A) and C(B) act on W (A, B) by β 7→ Sβ(T ·, T ·) with T ∈ C(A), S ∈ C(B). This action
+preserves the EA-class. We use it in three ways, and each one keeps at least one member of every orbit.
+  • First value. The value β(e0 , e1 ) is restricted to representatives of the orbits of C(B) on nonzero vectors.
+  • Output side. On the first pairs, the search keeps only values that are lexicographically least under a stabilizer
+     chain in C(B). This comparison uses a different order from the echelon form above. Each value β(ei , ej ) ∈ F10
+                                                                                                                   2
+     is read as an integer, and sequences of values are compared pair by pair with the usual order of integers. If a
+     value ties with its image, the value is kept and the comparison moves to the next pair.
+  • Input side. At the end of some levels, we apply sampled maps T ∈ C(A) that preserve Vs , followed by the
+     output reduction. If the image of the current prefix is lexicographically smaller, the branch is pruned. The
+     order is the same lexicographic order on the sequence of values, and T preserves Vs . So if the image of a
+     prefix is smaller, the image of every completion is smaller too. Hence the least member of each orbit is never
+     pruned, and the reduction is sound even with sampled maps.
+For several hard types it also helps to reorder the input basis: first Im(A + I), then Fix(A), then a complement.
+The random choices are reseeded from a hash of the current prefix. So the pruning is deterministic, and the tree
+can be split into independent shards that are run in parallel.
+
+C. Cost
+   We estimate the size of each tree with Knuth’s method [23], before and after the reductions. Each estimate
+averages 2,000 or 3,000 random root-to-leaf probes with a fixed seed. These estimates are heuristic; we use them
+only to choose a method, never as part of a proof. For example, type 18 goes from 1.8 · 1044 to 1.9 · 108 nodes. The
+generic search completed on 258 types. The classification and confirmation searches took about 36,400 core-hours:
+13,300 on type 47, 12,600 on type 73, 7,500 on type 24, and about 3,000 on all other searched types. The last
+figure includes the confirmation searches on the 242 types that are also excluded by proof. It does not count the
+type-64 searches or the Knuth estimates. The runs used three Linux servers (Ubuntu 22.04). Each has two AMD
+EPYC 7763 processors (64 cores each, 2.45 GHz, two hardware threads per core, so 256 threads) and 1 TB of
+RAM. The servers were shared with other users, and our jobs could use at most 200 threads per server. Every job
+is single-threaded and ran at the lowest priority. A core-hour here is one hour of wall-clock time of one job on
+one hardware thread. It is not a measurement on a dedicated core. The search engine is written in C and compiled
+with gcc 11.4 and -O3. The equivalence tests are in Python. Each type’s cost is listed in the artifact [22].
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                       11
+
+
+
+                                                    TABLE V
+   T YPES IN WHICH THE GENERIC SEARCH FINDS APN FUNCTIONS . L EAVES ARE APN FUNCTIONS IN THE SEARCH SPACE AFTER
+                                                 NORMALIZATION .
+
+
+                            Type   p       leaves   classes   names
+                            129    11         250   4         Gold x3 , x9 , Beierle–Leander #5, F13
+                            170    31     338 272   1         F3
+                            171    31     338 272   1         F3
+                            175    31     492 032   1         Gold x3
+                            176    31   3 189 280   11        Beierle–Leander #3, six F12, four F13
+                            180    31     492 032   1         Gold x9
+                            231    31         961   1         Beierle–Leander #1
+                             73     5       4 536   24        see Section VI-A
+
+
+
+D. Validation
+  We validated the search on cases with a known answer.
+  • The space of all functions cx3 gives exactly 1023 APN functions, and one after normalization. The space of
+     all cx5 gives none.
+  • Type 231 (order 31) gives Beierle–Leander #1 [6].
+  • In dimension eight, type 68 of the dimension-eight list (order 7) contains 9 classes. The search without
+     reductions (7.9 · 106 nodes) and with both reductions (2.9 · 104 nodes) give the same 9 classes. The same holds
+     when the run is split into shards.
+  • In dimension ten, type 176 gives the same 11 classes with and without the reductions.
+  • Splitting a run into shards and running the same program again tests the splitting, not the reductions. The tests
+     with and without reductions, and the cases with a known answer, check the implementation of the reductions.
+     They complement the soundness arguments above; they do not replace them.
+The APN property of every reported function, including the representatives of the four new classes, is checked
+independently from its full difference table.
+
+E. Classifying the leaves
+   Every leaf is matched to a known class by an explicit EA-equivalence. We first compute the ortho-derivative
+invariants of the leaf [20]. They select a known representative F with the same invariants, or show that the leaf is
+new. The certificate search is exhaustive: if it finds no equivalence, the leaf is not EA-equivalent to F , and we keep
+it as a possible new class. This never happened: every leaf whose invariants matched a known class was certified
+equivalent to it. Then we search for linear L1 , L2 and affine L3 with G = L1 ◦ F ◦ L2 + L3 . The search builds L2
+one basis vector at a time and derives L1 by linear algebra. Two observations reduce the cost of a test.
+   • Kernel partners. For a quadratic APN function, every nonzero linear form v defines a component whose polar
+      form has a radical KvF . If G = L1 ◦ F ◦ L2 + L3 , then KvG = L−1     KLF⊤ v . So L2 maps the points that share a
+                                                                                   
+                                                                        2       1
+      radical with y onto the points that share a radical with L2 y . The search chooses the next basis vector among
+      such partners whenever possible. Its image is then restricted to the partners of the image.
+   • Transitivity. For the Gold functions, the maps x 7→ ax act transitively on the nonzero inputs. So the image of
+      the first basis vector can be fixed.
+Each certificate (L1 , L2 , L3 ) is checked independently by recomputing L1 ◦F ◦L2 +L3 . With these two observations,
+a test takes between 0.2 and 1.4 seconds in Python on one core. Without them, a test against the Gold function x3
+took more than ten minutes.
+
+F. Results of the generic search
+  Table V lists the types in which the generic search finds APN functions. Every leaf was tested. Each one is
+EA-equivalent to a known class or to one of the four new classes of type 73. The other types searched by the
+generic method contain no APN function. Eight of them are not excluded by any lemma of Section IV: types 116,
+132, 198, 207, 208, 209, 235 and 255. For these, as for type 47 in Section VI, the search is the only proof.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                          12
+
+
+
+                                                       TABLE VI
+  T HE FOUR NEW QUADRATIC APN CLASSES OF F102 . M IS THE LARGEST DIMENSION OF A SPACE OF NON - BENT COMPONENTS . T HE
+                                                                                                 MULTIPLICITY
+             SPECTRUM IS THE DIFFERENTIAL SPECTRUM OF THE ORTHO - DERIVATIVE , WRITTEN AS VALUE               .
+
+                                  Class   ortho-derivative differential spectrum                   M
+                                           635846       317181   79085   13540   1725   145   30
+                                   N1     0       2       4      6      8     10 12                3
+                                   N2     0633636 2320446 479035 612670 81580 10180 125            4
+                                   N3     0635924 2316881 479575 613245 81660 10237 1225 145       4
+                                   N4     0634720 2318706 479315 613035 81575 10176 1220 145       4
+
+
+
+                                                    VI. T HREE HARD TYPES
+  Three types not excluded by proof are too large for a direct search with the basic settings: types 73, 24 and 47.
+For type 73 the generic search with all reductions is enough, on a large scale. Types 24 and 47 need a normal form
+and a dedicated solver.
+
+A. Type 73: coefficients in F4
+   Type 73 is the set of quadratic functions of F210 with coefficients in F4 , up to EA-equivalence (Section III). This
+is the case (n, m) = (10, 2) of the search with subfield coefficients of Ichanska et al., who report it as infeasible [7].
+Beierle and Leander ran a randomized, non-exhaustive search over most types in dimension ten [6]. Two of their
+new functions, Beierle–Leander #1 and #5, lie in type 73.
+   We split the tree into 192 shards. The run explored about 1.9 · 1012 nodes and took 12,600 core-hours. A second
+run, split into 3,072 shards, printed every leaf. Both runs agree piece by piece (16 shards of the second run for
+each of the 192 pieces of the first). They have the same number of nodes and the same 4,536 leaves. Every leaf
+was matched to a class by an exact certificate (Section V-E).
+Theorem 10 (computer-assisted). Up to EA-equivalence, there are exactly 24 quadratic APN functions of F210 with
+all coefficients in F4 . Twenty of them are published classes. Four are new.
+   Type 73 contains 20 published classes. Nine of them are the Gold functions x3 and x9 , Beierle–Leander #1 and
+#5 [6], and the triplicate functions #1, #3, #4, #5 and #6 of Budaghyan, Ivkovic and Kaleyski [10]. The other
+eleven come from known infinite families [9]. We call these families F3, F4, F12 and F13, as in the artifact [22].
+Type 73 contains two, two, two and five classes of them. The five published classes missing from type 73 are
+Beierle–Leander #3 and four F12 classes. They all lie in type 176.
+   Table VI lists the four new classes. Their ortho-derivative spectra differ from those of all published classes and
+from each other. So they are four new EA-classes, hence four new CCZ-classes. We use the conventions of [20], and
+we reproduced the spectra published in [11]. We computed M by listing all linear subspaces of N of dimension up
+to five; the artifact recomputes it. All four classes have M < 5, so none of them is CCZ-equivalent to a permutation.
+Each new class has a univariate representative with 24 to 26 terms and all coefficients in F4 . These representatives
+are listed in Appendix A and in the artifact [22].
+
+B. Type 24: coefficients in F32
+   Type 24 is the set of quadratic functions of F210 with coefficients in F32 . It has a special role for the big APN
+problem. In dimension six, the quadratic APN functions with coefficients in F8 form exactly two EA-classes: the
+Gold class and the class of Kim’s function. Kim’s function is x3 + x10 + gx24 on F64 , with g a primitive element.
+Its coefficients are not in F8 , but its EA-class contains ax5 + ax33 + x40 with a = g 54 ∈ F8 , where g is a root
+of x6 + x4 + x3 + x + 1; we checked an explicit certificate. Kim’s function is CCZ-equivalent to Dillon’s APN
+permutation [13]. The next lemma shows that the bound M ≥ n/2 never rules out this case.
+Lemma 11. Let n = 2m with m odd, and let F be a quadratic function of F2n with all coefficients in F2m . Then
+the components Tr(cF ) with c ∈ F∗2m are not bent. In particular M ≥ n/2.
+                                                    m
+Proof. Let A = B be the Frobenius x 7→ x2 , so that (1) holds. Put ϵ = A + I . Expanding β(Ax, Ay) = Bβ(x, y)
+gives β(ϵx, y) + β(x, ϵy) + β(ϵx, ϵy) = ϵβ(x, y). With x = ϵu and ϵ2 = 0 this becomes β(ϵu, ϵy) = ϵβ(ϵu, y). Let
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                              13
+
+
+
+c be a linear form with c ◦ ϵ = 0; these are the forms Tr(c ·) with c ∈ F2m . Put b = c ◦ β and γ(u, v) = b(ϵu, v).
+Then: (a) b(ϵu, ϵv) = 0; since ker ϵ = Fix(A), this shows that γ is defined on the quotient F2n / Fix(A) in both
+arguments, and this quotient has dimension m; (b) γ(u, v) + γ(v, u) = b(ϵu, ϵv) = 0 by the same identity, so γ is
+symmetric; (c) γ(u, u) = c(β(ϵu, u)) = 0, since β(ϵu, u) = β(Au, u) lies in Fix(B), and Fix(B) = Im ϵ ⊆ ker c.
+So γ is alternating in odd dimension m, hence degenerate. Take u ∈   / Fix(A) in its radical. Then ϵu ̸= 0 is in the
+radical of b.
+   So the simplest necessary condition for a permutation holds for every function of type 24. This makes type 24
+the place to look for an analogue of Kim’s function. Its search tree is large: about 9 · 1026 nodes for the generic
+search, even with a fixed Gold prefix. We use a normal form instead.
+   Write x = (s, t) with s, t ∈ F52 , and choose bases such that A(s, t) = (s, s + t) and B = A on the output. Then
+Fix(A) = {(0, t)}.
+Lemma 12 (Normal form). Every quadratic APN function with a self-equivalence of type 24 is EA-equivalent to
+a function                                                                      
+                      F (s, t) = G(s) + ν(s, s) + µ(s, t), R(s) + ν(t, s) + G(t) ,                      (4)
+where G is the Gold function x3 or x5 of F32 , µ is the polar form of G, ν is a bilinear map, and R is a quadratic
+map with polar form ρ. Conversely, every function (4) has the self-equivalence (A, A).
+Proof. Write β = (β1 , β2 ) for the two output halves, and βi ((a, b), (u, c)) = Xi (a, u) + Yi (a, c) + Yi (u, b) + Zi (b, c)
+with bilinear Xi , Yi , Zi . The equation β(Ax, Ay) = Aβ(x, y) has two halves. The first half reads β1 (Ax, Ay) =
+β1 (x, y). Expanding, it gives Z1 = 0 and Y1 (a, u) + Y1 (u, a) = 0. The second half reads β2 (Ax, Ay) + β2 (x, y) =
+β1 (x, y). Expanding, it gives Y1 = Z2 and X1 (a, u) = Y2 (a, u) + Y2 (u, a) + Z2 (a, u). The maps X2 , Y2 and Z2
+are free.
+   The restriction t 7→ F (0, t) has polar form (0, Z2 ). By Lemma 2, Z2 is the polar form of a quadratic APN
+function of F52 . By the classification of the APN functions of F52 [30], a quadratic one is EA-equivalent to x3 or
+x5 . The maps (s, t) 7→ (Ls, Lt) with L ∈ GL(5, 2) commute with A. Applying such maps on the input and the
+output, we may assume Z2 = µ. Put ν(c, u) = Y2 (u, c) and ρ = X2 . Then β1 ((a, b), (u, c)) = µ(a, u) + ν(a, u) +
+ν(u, a) + µ(a, c) + µ(b, u) and β2 ((a, b), (u, c)) = ρ(a, u) + ν(b, u) + ν(c, a) + µ(b, c). These are the polar forms
+of (4). Two quadratic functions with the same polar form differ by an affine map, which proves the first claim. The
+converse is the same computation read backwards.
+   Lemma 12 leaves the bilinear map ν (125 bits) and the alternating form ρ (50 bits). The next lemma turns APN
+into one condition per plane on ρ. A plane is a 2-dimensional subspace of F52 .
+Lemma 13 (Planes). Let F be as in (4). For linearly independent u, v ∈ F52 , let Σ(u, v) be the set of values
+ν(b, v) + ν(c, u) + µ(b, c), over all b, c ∈ F52 with µ(u, v) + ν(u, v) + ν(v, u) + µ(u, c) + µ(b, v) = 0. For a plane
+P , let Forb(P ) be the union of Σ(u, v) over the three bases {u, v} of P . Then F is APN if and only if
+  (i) ν(b, b) ∈
+              / Im µ(b, ·) for every b ̸= 0, and
+ (ii) ρ(u, v) ∈
+              / Forb(P ) for every plane P = ⟨u, v⟩.
+Proof. Since ρ is alternating, ρ(u, v) = ρ(u, u + v) = ρ(u + v, v), so ρ(u, v) depends only on P . By Lemma 2, F
+is APN if and only if β(x, y) ̸= 0 for all linearly independent x = (a, b) and y = (u, c). We use the formulas for
+β1 and β2 from the proof of Lemma 12.
+   Case a = u = 0. Then β(x, y) = (0, µ(b, c)), which is nonzero since G is APN.
+   Case a = 0, u ̸= 0. Then b ̸= 0, and β1 = µ(b, u) vanishes only for u = b. For u = b we get β2 = ν(b, b)+µ(b, c).
+So β(x, y) ̸= 0 for all such y if and only if (i) holds for b. The case a ̸= 0, u = 0 is the same, since β is symmetric.
+   Case a = u ̸= 0. Then β(x, y) = β(x, x + y), and x + y = (0, b + c). This is the previous case.
+   Case a, u independent. They span a plane P , and β2 = ρ(a, u) + ν(b, u) + ν(c, a) + µ(b, c). So β(x, y) = 0 for
+some b, c if and only if ρ(a, u) ∈ Σ(a, u). Since β is symmetric, Σ(a, u) = Σ(u, a). The ordered pairs (a, u) of
+independent vectors of P give the three bases of P . So this case is exactly (ii).
+  Lemma 13 turns APN into one “avoid a set” condition per plane on ρ. There are 155 planes in F52 . The search
+uses two groups of transformations that preserve the normal form (4) and the EA-class.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                           14
+
+
+
+   Translations of ν . For Y, Y ′ ∈ M5 (F2 ), the maps (s, t) 7→ (s, t+Y s) on the input and (u, v) 7→ (u, v+Y ′ u) on the
+output commute with A. They keep G and µ, change ρ, and replace ν by ν +θ with θ(x, y) = µ(x, Y y)+Y ′ µ(x, y).
+These θ form a space T of dimension 49. So only the coset ν + T matters. We take the unique element of the
+coset that vanishes on the pivot coordinates of a reduced echelon basis of T . This leaves 45 free bits for ν after
+condition (i) of Lemma 13. Under a translation, (b, c) 7→ (b + Y u, c + Y v) is a bijection of the solutions in the
+definition of Σ(u, v), and Σ(u, v) is shifted by a vector that depends only on the plane ⟨u, v⟩.
+                                                   k
+   Automorphisms of G. The maps L(x) = λx2 (λ ∈ F∗32 , 0 ≤ k < 5) satisfy G ◦ L = N ◦ G for a linear N . Such a
+map sends F to F ′ = diag(N −1 , N −1 )◦F ◦diag(L, L). Both coordinate changes commute with A, and F ′ keeps µ,
+since N −1 µ(Lx, Ly) = µ(x, y). It replaces ν by ν ′ (x, y) = N −1 ν(Lx, Ly). Hence ForbF ′ (P ) = N −1 ForbF (LP ),
+with the three parts permuted.
+                                       k
+Lemma 14. The 155 maps x 7→ λx2 act regularly on the 155 planes of F32 .
+Proof. It suffices to show that only the identity fixes a plane P . Let g ̸= id fix P . The group has order 155, which
+is prime to 3!. So g fixes each of the three nonzero points of P . If k = 0, then λa = a for a ̸= 0, so λ = 1. If
+                                           k
+k ̸= 0, the nonzero fixed points satisfy x2 −1 = λ−1 . Since gcd(2k − 1, 31) = 1, this has exactly one solution, so
+g has at most one nonzero fixed point.
+   The key of a plane. For each plane P we compute a key: the size of Forb(P ), the sorted sizes of its three parts,
+and, to break ties, the affine dimension, the sizes of the pairwise and triple intersections of the parts, and a hash
+of their multiplicity histograms. By the two previous paragraphs, the key of P is unchanged by translations of ν ,
+and keyF ′ (P ) = keyF (LP ) after an automorphism. Moreover Forb(P ) depends only on the columns ν(·, w) with
+w ∈ P . So the keys of the planes inside span{e0 , . . . , ej } are fixed once the first j + 1 columns of ν are chosen.
+   The solver. It runs for G = x3 and G = x5 separately.
+   1) Choose the columns ν(·, e0 ), ν(·, e1 ), ν(·, e2 ) in reduced form, each satisfying condition (i). After columns 2
+       and 3, reject the prefix if some plane inside the current span has a strictly smaller key than ⟨e0 , e1 ⟩.
+   2) List all values of ρ on span{e0 , e1 , e2 } that satisfy condition (ii) on its planes.
+   3) Choose column ν(·, e3 ), apply the key test, and extend ρ to span{e0 , . . . , e3 }.
+   4) For each option of column ν(·, e4 ), extend ρ to F52 and check condition (ii) on the remaining planes.
+   5) Every complete (ν, ρ) is a leaf. Its lookup table is rebuilt from (4) and checked to be APN.
+   Coverage. Let F be APN of type 24. By Lemma 12, it is EA-equivalent to a function (4). Choose a plane P0
+of smallest key. By Lemma 14, there is exactly one automorphism L of G with L⟨e0 , e1 ⟩ = P0 . For the resulting
+F ′ we have keyF ′ (⟨e0 , e1 ⟩) = keyF (P0 ) ≤ keyF (LP ) = keyF ′ (P ) for every plane P . Then reduce ν modulo T ;
+this does not change any key. The result has ⟨e0 , e1 ⟩ of smallest key among all planes. So it passes every key test,
+since the tests reject only strictly smaller keys. It satisfies conditions (i) and (ii), so it is a leaf. Hence every class
+of type 24 has at least one leaf.
+   The run is split into 4,096 jobs: for each G, job r ∈ {0, . . . , 2047} keeps the options of column 1 whose index
+is congruent to r modulo 2048. The artifact lists the expected job identifiers and the completion record of each
+job, and a script checks that all of them finished with exit code zero. The full run took about 7,500 core-hours. It
+printed every leaf: there are three. In our runs, contradictions appeared only at the last step, when ρ is extended to
+all of F52 .
+   We validated the solver in two ways. First, an earlier implementation of the same method finds exactly the Gold
+and Kim classes in dimension six. Second, we planted known functions of type 24 in all 155 positions given by
+the automorphisms of G. The production solver recovers x3 , x9 and x3 + Tr(x9 ) from every position allowed by
+the key rule.
+Theorem 15 (computer-assisted). Up to EA-equivalence, there are exactly three quadratic APN functions of F210
+with all coefficients in F32 : x3 , x9 , and x3 + Tr(x9 ).
+   All three have M = 5. Since F2 ⊂ F32 , Theorem 15 also covers the quadratic APN functions with coefficients
+in F2 . All three classes of Theorem 15 have representatives with coefficients in F2 . So there are exactly three
+such classes. This agrees with Yu et al., who also found three classes with a different method [15]. Only the two
+Gold functions pass the counting criterion, and they fail the projection test [12]. So, unlike dimension six, type 24
+contains no function CCZ-equivalent to a permutation.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                            15
+
+
+
+C. Type 47
+  In type 47, A = B has order three, with U = ker(A2 + A + I) ∼         = F34 and Z = Fix(A) of dimension four.
+Equivariance leaves four blocks of β . The block on U × U is a pair (κ, h), with κ into U and h into Z . The block
+on U × Z is an intertwiner τ (u, z) = Tz u into U , which is F4 -linear in u. The block on Z × Z is the polar form
+Q of a quadratic function from Z to Z .
+Lemma 16. If a function of type 47 is APN, then for every u ∈ U , u ̸= 0: rank h(u, ·) ≥ 3, and {x ∈ U : h(u, x) =
+0, κ(u, x) = 0} = {0, u}.
+Proof. The Z -part of β((u, 0), ·) is h(u, ·), and its U -part has rank at most dim U = 6. APN needs rank 9, so
+rank h(u, ·) ≥ 3. The second condition is Lemma 2 restricted to U .
+   We now describe the search. Identify U with F34 , with A acting as ω . The block h has four F2 -valued coordinates,
+and each is of the form hi (x, y) = Tr4/2 (x∗ Mi y) with Mi a 3 × 3 Hermitian matrix over F4 . Up to linear maps
+on the output Z , only the span S of M1 , . . . , M4 matters. The block κ is F4 -bilinear in (x̄, ȳ) and alternating, so
+it factors through the cross product: κ(x, y) = K ⊤ (x̄ × ȳ) for a 3 × 3 matrix K over F4 . An F4 -linear output map
+R sends K to KR⊤ , so only the column space V of K matters. Since (P̄ x̄) × (P̄ ȳ) = det(P̄ ) P̄ −⊤ (x̄ × ȳ), an
+input map P sends K to det(P̄ ) P̄ −1 K . An input map P ∈ GL(3, 4) acts by S 7→ P ∗ SP and V 7→ P̄ −1 V . For
+x ∈ U we have β(x, ωx) = (0, h(x, ωx)), and hi (x, ωx) vanishes for all i exactly when x∗ Mi x = 0 for all i. So
+APN requires S to be anisotropic: x∗ M x = 0 for all M ∈ S only if x = 0.
+   1) Pairs (S, V ). We list every subspace S ⊆ Herm3 (F4 ) of dimension at most four, keep the anisotropic ones,
+       and sort them into GL(3, 4)-orbits. Each orbit is checked to be complete: we compute the stabilizer of S by
+       brute force over all 181,440 elements of GL(3, 4), and check |Stab(S)| · |orbit| = | GL(3, 4)|. This gives 34
+       orbits of S . For each, we split the F4 -subspaces V of F34 into orbits of Stab(S). This gives 806 classes of
+       pairs (S, V ) with S anisotropic.
+   2) Lemma 16. It removes 703 classes; 103 remain.
+   3) Normal form of τ . Fix the point f0 = (1, 0, 0) ∈ U . The map z 7→ τ (f0 , z) is injective, since β(f0 , z) ̸= 0 for
+       z ̸= 0. Its image X is a 4-dimensional F2 -subspace of U , and APN at f0 requires X ∩ κ(f0 , ker h(f0 , ·)) = 0.
+       Input maps on Z act freely on the bases of X , so we may choose the basis z1 , . . . , z4 of Z such that τ (f0 , zi )
+       is the reduced echelon basis of X . The F4 -linear output maps that fix κ act on the possible X ; we keep
+       one representative per orbit, the one with the smallest bitset. A slice is a class of step 2 together with one
+       representative X . There are 8,056 slices.
+   4) Completion. In each slice, the solver enumerates all remaining values of τ and all Q, testing the APN condition
+       as it goes, as in Section V.
+   Coverage. Every APN function of type 47 is EA-equivalent, by maps that commute with A, to one whose pair
+(S, V ) is one of the 806 representatives. By Lemma 16 it is one of the 103. Changing the basis of Z and applying
+an output map that fixes κ, we reach a slice. The solver is exhaustive within a slice.
+   The solver was validated on the analogue in dimension six, with U ∼     = F24 and dim Z = 2. There we fixed the
+                     3                                              18
+blocks (κ, h) of x and compared with a brute force over all 2 completions (τ, Q). The brute force finds 144
+APN completions, and 6 after the same normalization of τ ; the solver finds the same 6, all with the ortho-derivative
+spectrum of x3 . The artifact lists the 806 classes, the 103 survivors and the 8,056 slices, and a script recomputes
+the split and checks that every slice finished with no APN function. All 8,056 slices finished. They took about
+13,300 core-hours. No choice of (τ, Q) reaches the last level.
+Theorem 17 (computer-assisted). No quadratic APN function of F10
+                                                              2 has a self-equivalence of type 47.
+
+
+                            VII. T HE OPEN TYPE : CANONICAL TRIPLICATE FUNCTIONS
+   In type 64, A is the multiplication by ω on F10        5
+                                                   2 = F4 and B = I . So the functions satisfy F (ωx) = F (x), up
+to affine terms. Up to EA-equivalence, these are the quadratic canonical triplicate functions of Budaghyan, Ivkovic
+and Kaleyski [10]. Baudrin, Canteaut and Perrin study them as a family of cyclotomic mappings [16]. No lemma
+of Section IV applies, and the type is too large for our searches (Section VII-C). It is the only type that we cannot
+settle. In this section we give a reformulation, the evidence we have, and the reasons why the type is hard.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                       16
+
+
+
+A. A Hermitian reformulation
+   Write x∗ for the conjugate transpose of x ∈ F54 , where conjugation is z 7→ z 2 . Let Herm5 (F4 ) be the space of
+5 × 5 Hermitian matrices over F4 . It is a vector space of dimension 25 over F2 . For H ∈ Herm5 (F4 ), the map
+x 7→ x∗ Hx takes values in F2 , and it is invariant under x 7→ ωx. Its polar form is (q, x) 7→ Tr4/2 (Hq)∗ x , where
+Tr4/2 (z) = z + z 2 . This polar form is zero only for H = 0. So H 7→ x∗ Hx is injective modulo affine terms. The
+quadratic Boolean functions invariant under x 7→ ωx, modulo affine terms, also form a space of dimension 25:
+type 64 has dim W (A, B) = 250, that is, 25 for each of the ten output coordinates. So these Boolean functions are
+exactly the Hermitian forms x∗ Hx, up to affine terms. So a function of type 64 is given by ten Hermitian matrices
+H1 , . . . , H10 :
+                                            F (x) = (x∗ H1 x, . . . , x∗ H10 x).
+Up to EA-equivalence, only their F2 -span V matters. If F is APN, then dim V = 10. Indeed, the coordinates of
+F are linearly independent modulo affine functions exactly when the values of β span F10
+                                                                                      2 . They span a space
+of dimension at least 9, since βa has rank 9 for a ̸= 0, and Lemma 6 with D = F10
+                                                                                2  excludes dimension 9. On
+Herm5 (F4 ) we use the nondegenerate F2 -bilinear form ⟨H, K⟩ = tr(HK), where tr is the matrix trace, and we
+write C = V ⊥ . Note that x∗ Hx = ⟨H, xx∗ ⟩.
+Proposition 18. Let F be of type 64 with dim V = 10. The following are equivalent.
+  1) F is APN.
+  2) Every point of PG(4, 4) is annihilated by exactly one nonzero matrix of V .
+  3) F is 3-to-1 on F54 \ {0}, with nonzero values.
+  4) The space C contains no nonzero matrix of rank at most two.
+Proof. (1)⇔(2). Fix q ̸= 0 and consider the F2 -linear map Φq : V → F54 , H 7→ Hq . Since the trace form on F54 is
+nondegenerate over F2 , the rank of βq equals dim Φq (V ) = 10 − dim ker Φq . By Lemma 2, F is APN if and only
+if rank βq = 9 for all q ̸= 0, that is, if and only if exactly one nonzero H ∈ V satisfies Hq = 0. This condition
+depends only on the point F4 q .
+   (3)⇔(4). We have F (y) = F (z) if and only if ⟨H, yy ∗ + zz ∗ ⟩ = 0 for all H ∈ V , that is, yy ∗ + zz ∗ ∈ C .
+Similarly F (y) = 0 if and only if yy ∗ ∈ C . Over F4 , the Hermitian matrices of rank one are the yy ∗ , and those
+of rank two are the yy ∗ + zz ∗ with y, z independent, since Hermitian forms of a given rank are congruent. Since
+F (ωy) = F (y), every nonzero fiber has at least three elements. So (3) says that C has no element of rank one or
+two.
+   (1)⇔(3) is the criterion of Budaghyan, Ivkovic and Kaleyski for triplicate functions [10, Thm. 1]. Its hypotheses
+hold: F (ωx) = F (x) holds exactly, F (0) = 0, and F is plateaued, as every quadratic function is.
+   Proposition 18 links type 64 to Hermitian rank-metric codes. Here C is an additive code of 215 Hermitian matrices
+with minimum rank distance 3. It meets the bound of Schmidt for additive Hermitian codes with equality [31,
+Theorem 1]. Since the distance 3 is odd, the rank distribution of C is determined by these parameters [31, Theorems 1
+and 3]. By duality, so is the rank distribution of V ; in particular every nonzero element of V has rank at least four.
+Then Proposition 18(2) gives the rest: a matrix of rank four annihilates exactly one point of PG(4, 4) and a matrix
+of rank five none. So V has 341 elements of rank 4, one for each point, and 1023 − 341 = 682 of rank 5. The
+code C has 1,705 elements of rank 3, 12,958 of rank 4 and 18,104 of rank 5. We also computed these numbers
+directly, by listing all elements of V and C , for the 16 known classes [22]. Since every nonzero element of V has
+rank at least four, the graphs {(x, Hx) : x ∈ F54 }, H ∈ V , pairwise meet in at most a point. In geometric terms,
+they are 1,024 generators of the Hermitian polar space H(9, 4) with this property [32]. Here H(9, 4) is defined
+on F10       5      5                                    ′ ′         ∗ ′    ∗ ′
+     4 = F4 × F4 by the Hermitian form ((x, y), (x , y )) 7→ x y + y x ; the graph of a Hermitian H is totally
+isotropic for it. Trombetti and Zullo study maximum additive Hermitian codes [33]. We found no classification of
+these codes for 5 × 5 matrices over F4 . To our knowledge, the realization of type 64 as subspaces of Herm5 (F4 )
+and the characterization of APN by the dual code C (Proposition 18) are new. The triplicate functions themselves
+and their 3-to-1 criterion are due to [10].
+   So type 64 is the same as the following problem. Classify the 10-dimensional F2 -subspaces V of Herm5 (F4 )
+such that every point of PG(4, 4) is annihilated by exactly one nonzero element of V . The group ΓL(5, 4) acts on
+these subspaces by H 7→ P ∗ H σ P . Equivalent subspaces give EA-equivalent functions. The converse is not clear,
+since an EA-equivalence need not respect the F4 -structure.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                       17
+
+
+
+B. What is known in type 64
+  Sixteen of the 29 classes of Theorem 1 lie in type 64. They are the Gold functions x3 and x9 , two F3 classes,
+two F4 classes, five F13 classes, and the triplicate functions #1, #3, #4, #5 and #6 of [10]. The triplicate function
+#2 of [10] is EA-equivalent to an F13 class; we checked an explicit certificate. All 16 classes also lie in type 73.
+  We explored type 64 with three search strategies. They are evidence, not proofs, and they are weaker than the
+searches of Sections V and VI in one respect. For speed, each search keeps only the first APN function it finds
+with a given fingerprint, the differential spectrum of the ortho-derivative stored as a 64-bit hash, and discards the
+others. The kept functions are then named by comparing their ortho-derivative invariants [20] with those of the
+29 known classes; no equivalence certificate is computed. The fingerprint is not a complete invariant. So what the
+searches show is that every APN function they found has the fingerprint of one of the 16 known classes of type 64.
+A new class with the same fingerprint as a known one would not be detected.
+                                                                           Pt
+  • Sparse polynomials, exhaustively. We listed all polynomials xb +                  ek
+                                                                              k=1 ck x , where the ek are t distinct
+                                             i    j
+     exponents among the 24 exponents 2 + 2 ̸= b with j − i odd, and the ck are nonzero. We ran b = 3 with
+     ck ∈ F4 and 5 ≤ t ≤ 10, P  b = 3 with ck ∈ F32 and 1 ≤ t ≤ 4, and b ∈ {9, 33} with ck ∈ F4 and 5 ≤ t ≤ 9. The
+                                    24         t
+     number of candidates is         t (q − 1) = 219,963,317,255 over these cases. This extends the search of [10,
+     Sec. 9.2] to more terms and to F32 . It found 37,044,315 APN functions, with the fingerprints of exactly the
+     16 classes.
+  • Switching in the Hermitian picture. For each of the 16 classes we took one space V . For each of its 174,251
+     subspaces V8 of dimension 8, we computed by linear algebra all spaces V ′ ̸= V of dimension 10 that contain
+     V8 and satisfy Proposition 18(2). This step has no cap. The program excludes V itself, which is a completion
+     of every V8 . It computes the fingerprint of every completion it finds. An independent program recounts the
+     completions on sampled subspaces V8 , and checks each of them to be APN with the full difference table [22].
+     This includes every switching of codimension one. The search found 529,903 pairs (V8 , V ′ ). All of them have
+     the fingerprints of 7 of the 16 classes. Since EA-equivalence need not respect the F4 -structure, one class may
+     contain several inequivalent spaces V ; we switched only from one space per class.
+                                                                                j  k
+  • Random sparse polynomials. Type 64 is spanned by the 25 monomials x2 (2 +1) with k odd. More than 4 · 108
+     random polynomials with 2 to 14 of these terms, and coefficients in F4 , F32 or F1024 , give the fingerprints of
+     the 16 classes again, and no other fingerprint.
+
+C. Why type 64 is hard
+  •  The generic search of Section V has a Knuth estimate of about 4.5 · 1057 nodes on type 64.
+  • A dedicated solver builds V point by point in PG(4, 4), with one matrix of rank four fixed. Its tree has about
+     4 · 1028 nodes, and about 3 · 1027 when it branches on the most constrained point. The constraints prune only
+     at the last two of ten levels.
+  • The estimates suggest that isomorph rejection alone is not enough. The group ΓL(5, 4) has order about 1.5·1015 .
+     The Knuth estimate of the tree at level eight is about 4·1028 partial spaces. Dividing by the group order suggests
+     that, even with perfect isomorph rejection, at least about 3 · 1013 inequivalent partial spaces remain there. This
+     is an estimate, not a proven bound: the nodes of the tree need not be distinct partial spaces, and the set of
+     explored nodes need not be invariant under the group.
+In short, valid spaces V are rare among partial ones, and the constraints act only at the end.
+  The evidence for the following conjecture is the three searches above. None of them is exhaustive on type 64.
+Conjecture 19. Every quadratic APN function of F10 2 with a self-equivalence of type 64 is EA-equivalent to one
+of the 16 known classes. Equivalently, every quadratic canonical triplicate APN function of F10
+                                                                                             2 is EA-equivalent
+to one of these 16 classes.
+   Since all 16 classes occur in type 73, Conjecture 19 and Theorem 1 together would give the following: a quadratic
+APN function of F10  2 has a nontrivial linear self-equivalence if and only if it is EA-equivalent to one of the 29
+classes.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                         18
+
+
+
+                                                          TABLE VII
+                                               H OW THE 299 TYPES ARE SETTLED .
+
+                            Settled by          types   remarks
+                            proof and search     242    no APN function
+                            proof only            38    search too large or not run; no APN function
+                            search only           18    9 empty, 9 with APN functions
+                            open                   1    type 64
+                            total                299
+
+
+                                                     TABLE VIII
+ T HE 29 QUADRATIC APN CLASSES OF F10
+                                    2 AND THE TYPES THAT CONTAIN THEM . NAMES OF THE PUBLISHED CLASSES FOLLOW THE
+                     ARTIFACT [22]; BIK REFERS TO [10]. N1–N4 ARE THE NEW CLASSES OF TABLE VI.
+
+
+                              Class                                  M         types
+                                      3
+                              Gold x                                  5        24, 64, 73, 129, 175
+                              Gold x9                                 5        24, 64, 73, 129, 180
+                              F4 a = 1 (x3 + Tr(x9 ))                 5        24, 64, 73
+                              F4 a = ω                                5        64, 73
+                              F3 i = 1                                4        64, 73, 170
+                              F3 i = 2                                4        64, 73, 171
+                              F12, two classes                       3, 4      73, 176
+                              F12, four classes                   3, 4, 3, 4   176
+                              F13 k = 0, four classes             5, 5, 4, 3   64, 73, 176
+                              F13 k = 2                               3        64, 73, 129
+                              Beierle–Leander #1                      3        73, 231
+                              Beierle–Leander #3                      5        176
+                              Beierle–Leander #5                      4        73, 129
+                              BIK triplicate #1, #3, #4, #5, #6       4        64, 73
+                              N1                                      3        73
+                              N2, N3, N4                              4        73
+
+
+
+                                                        VIII. R ESULTS
+A. How the 299 types are settled
+   Table VII shows how each type is settled. Most types are settled twice, by a proof and by a search. The per-type
+table, with the certificate of each proof and the cost of each search, is in the artifact [22].
+   The types settled by search only are the following. Types 47, 116, 132, 198, 207, 208, 209, 235 and 255 contain
+no APN function. Types 24, 73, 129, 170, 171, 175, 176, 180 and 231 contain APN functions. No other type
+contains an APN function, except possibly type 64.
+
+B. The 29 classes
+  Table VIII lists the 29 classes and the types that contain them. Every class lies in at least one type other than
+type 64. The published classes are the 25 classes of [6], [9]–[11], as collected in [12], with an explicit representative
+and an equivalence certificate for each. When we say “published classes”, we mean these 25. For some infinite
+families, [12] checked only sampled members in dimension ten, so we do not claim that every member of every
+published family is among them. The recent exhaustive searches of Ichanska and Kaleyski for extended biprojective
+functions in dimension ten find only Carlet’s classes and the classes of [11] [34, Sec. 7.1]. These are among the
+25.
+Proof of Theorem 1. Let F have a self-equivalence of prime order of type t ̸= 64. If t is one of the 280 types
+of Section IV, then F is not APN. The same holds for the nine empty types settled by search, including type 47
+(Theorem 17). Otherwise t is one of the nine types listed above. The searches of Section V and Theorems 10
+and 15 list all APN functions of these types. Each of them is EA-equivalent to a class of Table VIII, by an explicit
+certificate. Table VIII shows that each class occurs in such a type.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                             19
+
+
+
+C. Consequences
+     Every known class has a self-equivalence: Each of the 25 published classes has a linear self-equivalence of
+prime order. Table VIII gives, for each class, the types in which it occurs.
+     Permutations: None of the 29 classes is CCZ-equivalent to a permutation. For the 25 published classes this
+is shown in [12]. The four new classes have M < 5 (Table VI). So Theorem 1 gives the following.
+Corollary 20. Let F be a quadratic APN function of F10
+                                                     2 with a linear self-equivalence of prime order, of a type
+other than 64. Then F is not CCZ-equivalent to a permutation.
+
+                                                    IX. C ONCLUSION
+   We classified the quadratic APN functions of F10
+                                                  2 with a linear self-equivalence of prime order, for 298 of the
+299 types. There are 29 classes, four of them new, and none is CCZ-equivalent to a permutation. Elementary
+lemmas on the polar form settle 280 types without any search. The remaining types need exhaustive searches. The
+classification and confirmation searches took about 36,400 core-hours.
+   The open type 64 is a problem on Hermitian matrices. Classify the 10-dimensional spaces of 5 × 5 Hermitian
+matrices over F4 such that every point of PG(4, 4) is annihilated by exactly one nonzero matrix. As sets, these
+spaces are the duals of the maximum additive Hermitian codes of minimum distance three in this size. We expect
+that a proof of Conjecture 19 needs more structure than our searches use, for example a geometric argument in the
+Hermitian polar space H(9, 4).
+   Two questions remain open beyond type 64. First, the lemmas of Section IV hold in every dimension. However,
+we do not know whether the searches stay feasible in dimension twelve. Second, we do not know whether F10  2 has
+quadratic APN functions without any nontrivial linear self-equivalence.
+
+                                                      A PPENDIX A
+                                                T HE FOUR NEW CLASSES
+  Let g be a root of x10 + x3 + 1, so that F210 = F2 (g), and let ω = g 7 + g 6 + g 5 + g 3 + g 2 . Then ω 2 + ω + 1 = 0,
+so F4 = {0, 1, ω, ω 2 }. In the artifact, field elements are integers in the basis 1, g, . . . , g 9 , so ω is 236 and ω 2 is
+237. The following polynomials are representatives of the classes N1–N4 of Table VI. They are the shortest forms
+we found among the leaves of type 73. We checked independently, from the full difference table, that each one is
+APN. The artifact gives them also as lookup tables, in the file data/quadratic_classes.tsv [22].
+                        N1(x) = ωx3 + ωx5 + ω 2 x6 + ωx10 + ω 2 x20 + x24 + ωx34
+                                   + x36 + x65 + ω 2 x66 + ω 2 x68 + x72 + x80 + ω 2 x96
+                                   + ωx129 + x132 + x257 + ω 2 x260 + ω 2 x264 + ω 2 x288 + x513
+                                   + ω 2 x516 + ωx544 + ω 2 x576 + ω 2 x640
+
+                        N2(x) = x3 + ω 2 x5 + ωx12 + ω 2 x17 + x24 + ωx33 + ω 2 x48
+                                   + x65 + x72 + x80 + x96 + ω 2 x130 + ωx132 + ω 2 x144
+                                   + x192 + ωx258 + x320 + ω 2 x384 + ω 2 x514 + ω 2 x516 + x520
+                                   + ω 2 x528 + ω 2 x576 + x640
+
+                        N3(x) = x3 + ωx5 + ωx6 + x9 + ωx12 + ωx17 + ω 2 x18
+                                   + ω 2 x24 + x34 + ωx36 + ωx48 + ωx68 + x72 + x129
+                                   + ωx130 + x132 + x136 + ω 2 x160 + ω 2 x260 + ω 2 x272 + x288
+                                   + ωx384 + ωx514 + ωx520 + ω 2 x544 + ωx640
+
+                     N4(x) = x3 + x5 + x9 + ω 2 x17 + ω 2 x20 + x24 + ω 2 x33
+                                + x34 + x68 + ωx72 + ω 2 x96 + ωx130 + x132 + x136
+                                + ω 2 x257 + ω 2 x258 + x272 + ωx288 + ω 2 x320 + ω 2 x384 + ωx513
+                                + ωx514 + ωx516 + ω 2 x520 + ω 2 x528 + ω 2 x640
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                                         20
+
+
+
+                                                          C ODE AND DATA
+   The artifact holds the code, the supplied data and the regeneration instructions. It is available at https://github.
+com/peacker/apn10-self-equivalences. This paper refers to commit 6f8a932a9f93; it will be archived with a DOI
+at publication. The artifact contains the matrices of the 299 types, a basis of each space W (A, B), the exclusion
+certificates with an independent checker, the job lists and completion records of all searches with a checking script,
+and lookup tables of all 29 classes. It contains every leaf of types 24 and 73. The generic search also found APN
+functions in seven other types, with 4,851,099 leaves in all. For these, the artifact contains one record per leaf, with
+its invariant, its class and the result of its equivalence test, but not the lookup tables, which take about 8 GB. They are
+available on request, and the searches that print them take about 9 core-hours. For type 64, the artifact contains the
+classified fingerprints, not every function found. The file DATA.md lists all omitted data. An equivalence certificate
+was computed and checked for every leaf of the 298 settled types when the leaves were classified. The certificates
+themselves are not stored: the logs record the result, and the quick checks recompute a sample. For the 4,536 leaves
+of type 73, the full check takes about 20 minutes on one core. For the other 4,851,099 leaves it means regenerating
+the leaves and then about 1,300 core-hours of equivalence tests. A file of SHA-256 checksums identifies every
+file. The README separates three levels: consistency checks of the stored logs, independent checks of the stored
+certificates and representatives, which take minutes, and the full regeneration of the searches and equivalences.
+Field elements are integers in the polynomial basis: F210 is defined by x10 + x3 + 1, and F32 , in the type-24 solver,
+by x5 + x2 + 1.
+
+                                                        ACKNOWLEDGMENT
+   The author used a large language model, Claude (Anthropic), throughout this work. It was used to write and run
+the code of the artifact, to draft and edit the text of all sections, and to check proofs and references. All results
+were checked by the author. For the 298 settled types, every leaf used in the classification was matched to a known
+class by an explicit EA-equivalence certificate, which was checked directly (Sections V and VI). The exploratory
+searches of type 64 compute no certificates (Section VII). The exhaustive searches were validated on cases with a
+known answer (Sections V and VI). The author takes full responsibility for the content.
+
+                                                            R EFERENCES
+ [1] K. Nyberg, “Differentially uniform mappings for cryptography,” in Advances in Cryptology - EUROCRYPT ’93, Workshop on the
+     Theory and Application of Cryptographic Techniques, Lofthus, Norway, May 23-27, 1993, Proceedings, ser. Lecture Notes in Computer
+     Science, vol. 765. Berlin, Heidelberg: Springer, 1993, pp. 55–64.
+ [2] M. Matsui, “New block encryption algorithm MISTY,” in Fast Software Encryption (FSE 1997), ser. Lecture Notes in Computer
+     Science, vol. 1267. Springer, 1997, pp. 54–68.
+ [3] C. Carlet, Boolean Functions for Cryptography and Coding Theory. Cambridge: Cambridge University Press, 2021.
+ [4] C. Carlet, P. Charpin, and V. A. Zinoviev, “Codes, bent functions and permutations suitable for DES-like cryptosystems,” Des. Codes
+     Cryptogr., vol. 15, no. 2, pp. 125–156, 1998. [Online]. Available: https://doi.org/10.1023/A:1008344232130
+ [5] S. Yoshiara, “Equivalences of quadratic APN functions,” J. Algebraic Combin., vol. 35, no. 3, pp. 461–475, 2012. [Online]. Available:
+     https://doi.org/10.1007/s10801-011-0309-1
+ [6] C. Beierle and G. Leander, “New instances of quadratic APN functions,” IEEE Trans. Inf. Theory, vol. 68, no. 1, pp. 670–678, 2022.
+     [Online]. Available: https://doi.org/10.1109/TIT.2021.3120698
+ [7] N. Ichanska, S. Berg, N. S. Kaleyski, and Y. Yu, “Pushing the QAM method for finding APN functions further,” Cryptogr.
+     Commun., vol. 18, no. 3, pp. 727–762, 2026, preprint: Cryptology ePrint Archive, Paper 2024/1838. [Online]. Available:
+     https://doi.org/10.1007/s12095-025-00851-1
+ [8] C. Beierle, P. Langevin, G. Leander, A. A. Polujan, and S. Rasoolzadeh, “Millions of inequivalent quadratic APN functions in eight
+     variables,” CoRR, vol. abs/2508.04644, 2025, version 2, August 2026. [Online]. Available: https://doi.org/10.48550/arXiv.2508.04644
+ [9] L. Budaghyan, M. Calderini, and I. Villa, “On equivalence between known families of quadratic APN functions,” Finite Fields Their
+     Appl., vol. 66, 2020, Art. no. 101704. [Online]. Available: https://doi.org/10.1016/j.ffa.2020.101704
+[10] L. Budaghyan, I. Ivkovic, and N. S. Kaleyski, “Triplicate functions,” Cryptogr. Commun., vol. 15, no. 1, pp. 35–83, 2023. [Online].
+     Available: https://doi.org/10.1007/s12095-022-00587-2
+[11] T. Helleseth, N. Ichanska, and N. Kaleyski, “New infinite families of APN functions from the switching construction in even
+     dimension,” Cryptology ePrint Archive, Paper 2026/2401, 2026. [Online]. Available: https://eprint.iacr.org/2026/2401
+[12] E. Bellini, “Testing CCZ-equivalence to permutations via projections of Walsh zero spaces, with applications to APN
+     functions,” Cryptology ePrint Archive, Paper 2026/2800. Submitted to Cryptogr. Commun., 2026. [Online]. Available:
+     https://eprint.iacr.org/2026/2800
+[13] K. A. Browning, J. F. Dillon, M. T. McQuistan, and A. J. Wolfe, “An APN permutation in dimension six,” in Finite Fields: Theory
+     and Applications, ser. Contemporary Mathematics. Providence, RI: American Mathematical Society, 2010, vol. 518, pp. 33–42.
+PREPRINT, SUBMITTED TO IEEE TRANSACTIONS ON INFORMATION THEORY                                                                             21
+
+
+
+[14] J. Baudrin, C. Beierle, P. Felke, G. Leander, P. Neumann, L. Perrin, and L. Stennes, “Commutative cryptanalysis as a generalization
+     of differential cryptanalysis,” Des. Codes Cryptogr., vol. 93, no. 8, pp. 3243–3281, 2025.
+[15] Y. Yu, J. Li, N. Ichanska, and N. S. Kaleyski, “Classification of quadratic APN functions with coefficients in F2 in dimension 10,” Appl.
+     Algebra Eng. Commun. Comput., vol. 37, no. 6, pp. 1391–1409, 2026. [Online]. Available: https://doi.org/10.1007/s00200-025-00711-8
+[16] J. Baudrin, A. Canteaut, and L. Perrin, “Linear self-equivalence of the known families of APN functions: a unified point of view,”
+     Cryptology ePrint Archive, Paper 2026/1012, 2026. [Online]. Available: https://eprint.iacr.org/2026/1012
+[17] C. Beierle, M. Brinkmann, and G. Leander, “Linearly self-equivalent APN permutations in small dimension,” IEEE Trans. Inf. Theory,
+     vol. 67, no. 7, pp. 4863–4875, 2021. [Online]. Available: https://doi.org/10.1109/TIT.2021.3071533
+[18] F. Göloğlu and L. Kölsch, “Equivalences of biprojective almost perfect nonlinear functions,” Comb. Theory, vol. 5, no. 3, 2025, Art.
+     no. 7. [Online]. Available: https://doi.org/10.5070/C65365555
+[19] U. Dempwolff and Y. Edel, “Isomorphisms and automorphisms of extensions of bilinear dimensional dual hyperovals and quadratic
+     APN functions,” J. Group Theory, vol. 19, no. 2, pp. 249–322, 2016.
+[20] A. Canteaut, A. Couvreur, and L. Perrin, “Recovering or testing extended-affine equivalence,” IEEE Trans. Inf. Theory, vol. 68, no. 9,
+     pp. 6187–6206, 2022. [Online]. Available: https://doi.org/10.1109/TIT.2022.3166692
+[21] F. Göloğlu and J. Pavlů, “On CCZ-inequivalence of some families of almost perfect nonlinear functions to permutations,” Cryptogr.
+     Commun., vol. 13, no. 3, pp. 377–391, 2021. [Online]. Available: https://doi.org/10.1007/s12095-021-00476-0
+[22] E. Bellini, “Code and data for “quadratic APN functions of F10   2 with a self-equivalence of prime order”,” https://github.com/peacker/
+     apn10-self-equivalences, 2026.
+[23] D. E. Knuth, “Estimating the efficiency of backtrack programs,” Math. Comp., vol. 29, no. 129, pp. 121–136, 1975.
+[24] L. Kölsch, B. Kriepke, and G. M. Kyureghyan, “Image sets of perfectly nonlinear maps,” Des. Codes Cryptogr., vol. 91, no. 1, pp.
+     1–27, 2023.
+[25] R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., ser. Encyclopedia of Mathematics and its Applications. Cambridge University
+     Press, 1997, vol. 20.
+[26] R. Gow, “Rank-related dimension bounds for subspaces of bilinear forms over finite fields,” arXiv:1703.07266, 2017.
+[27] K.-T. Wong, “The eigenvalue problem λT x + Sx,” J. Differential Equations, vol. 16, no. 2, pp. 270–280, 1974.
+[28] G. Ivanyos, M. Karpinski, Y. Qiao, and M. Santha, “Generalized Wong sequences and their applications to Edmonds’ problems,” J.
+     Comput. Syst. Sci., vol. 81, no. 7, pp. 1373–1386, 2015.
+[29] Y. Yu, M. Wang, and Y. Li, “A matrix approach for constructing quadratic APN functions,” Des. Codes Cryptogr., vol. 73, no. 2, pp.
+     587–600, 2014. [Online]. Available: https://doi.org/10.1007/s10623-014-9955-3
+[30] M. Brinkmann and G. Leander, “On the classification of APN functions up to dimension five,” Des. Codes Cryptogr., vol. 49, no. 1–3,
+     pp. 273–288, 2008.
+[31] K.-U. Schmidt, “Hermitian rank distance codes,” Des. Codes Cryptogr., vol. 86, no. 7, pp. 1469–1481, 2018.
+[32] R. Gow, M. Lavrauw, J. Sheekey, and F. Vanhove, “Constant rank-distance sets of Hermitian matrices and partial spreads in Hermitian
+     polar spaces,” Electron. J. Combin., vol. 21, no. 1, 2014, Art. no. P1.26.
+[33] R. Trombetti and F. Zullo, “On maximum additive Hermitian rank-metric codes,” J. Algebraic Combin., vol. 54, no. 1, pp. 151–171,
+     2021.
+[34] N. Ichanska and N. S. Kaleyski, “Extended biprojective APN functions,” Cryptology ePrint Archive, Paper 2026/2451, 2026. [Online].
+     Available: https://eprint.iacr.org/2026/2451
+

@@ -19,7 +19,10 @@
 - **arXiv:2611.18358 (Nov 2026):** quadratic APN functions of F_2^10 with a prime-order self-equivalence. Different dimension, and again functions rather than permutations.
 - Targeted searches for settling classes 22 or 30, for SAT treatments, and for follow-ups to Theorem 4 returned nothing.
 
-## Status of our claim
+## UPDATE 2026-12-08 (evening): class 30 is already settled
+Baudrin et al. (*Des. Codes Cryptogr.* 2025, ePrint 2024/1678), Cor. 3 + Rem. 1, gives dim Fix(A) + dim Fix(B) ≤ n + 1 for APN F with F∘A = B∘F. Class 30 violates it (5 + 5 > 9). We found this via arXiv:2611.18358, eq. (2). **Only class 22 remains open**, as far as we know. See the NOTES correction.
+
+## Status of our claim (superseded for class 30)
 - As of 2026-12-08, in our search, classes 22 and 30 are **open**.
 - Settling either one would be **new**, in one of two ways:
   - an APN permutation in the class, which would be a major find: the first even-dimension example beyond n = 6;
