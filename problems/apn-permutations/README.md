@@ -1,0 +1,61 @@
+# Problem: APN permutations (the "Big APN problem")
+
+- **Status:** phase 0 (computational only). C1, C2 and C4 are `tested`. C3 (Big APN, n ≥ 8) is `open` and **not claimed**.
+- **Lean module:** none yet. No Lean file was touched in phase 0.
+- **Goal:** a **kernel-only** Lean proof of (i) no APN permutation of F_2^4 exists and (ii) an explicit APN permutation of F_2^6 exists. Phase 0 measures whether (i) is feasible and by which route; see [NOTES.md](NOTES.md#kernel-cost-estimate).
+
+## The problem in plain words
+
+Write vectors of F_2^n as integers 0 … 2^n − 1, with addition = XOR. For a map F : F_2^n → F_2^n and an input difference a ≠ 0, count how many x give each output difference b:
+
+DDT[a][b] = #{x : F(x ⊕ a) ⊕ F(x) = b}.
+
+The **differential uniformity** DU(F) = max over a ≠ 0 and b of DDT[a][b] (Nyberg, EUROCRYPT '93). It is always even and at least 2, because x and x ⊕ a give the same difference. F is **APN** (almost perfect nonlinear) if DU(F) = 2: every pair of inputs at distance a has its own output difference.
+
+**Tiny example.** Over F_8 = F_2[X]/(X^3+X+1), the map x ↦ x^3 is the table `0 1 3 4 5 6 7 2` (`apn_lib.power_map(3, 3)`). It is a permutation with DU = 2, so APN permutations exist for n = 3. Over F_16 = F_2[X]/(X^4+X+1), x^3 is still APN, but it is not a permutation: 1, 6 and 7 all map to 1.
+
+**Big APN problem** (open since the early 1990s): does an APN *permutation* of F_2^n exist for some even n ≥ 8?
+- n = 2, 4: none. For n = 4, Hou (2006) proved this with computer assistance. The first theoretical proof is Calderini–Sala–Villa, *Finite Fields Appl.* 46 (2017).
+- n = 6: yes. Browning–Dillon–McQuistan–Wolfe (2010) found one, up to CCZ-equivalence the only one known.
+- n ≥ 8 even: open.
+
+## Claim Family Summary
+
+| ID | Statement | Status | Artifact |
+|----|-----------|--------|----------|
+| C1 | An explicit 64-entry table is an APN permutation of F_2^6 | `tested` | [`claims/c1-dim6-existence.md`](claims/c1-dim6-existence.md) |
+| C2 | No permutation of F_2^4 has DU = 2 | `tested` | [`claims/c2-dim4-nonexistence.md`](claims/c2-dim4-nonexistence.md) |
+| C3 | Big APN problem, even n ≥ 8 | `open` (NOT claimed) | [`claims/c3-big-apn.md`](claims/c3-big-apn.md) |
+| C4 | Sanity anchors (x^3, inversion, AES, PRESENT) | `tested` | [`claims/c4-sanity-anchors.md`](claims/c4-sanity-anchors.md) |
+
+## How to run
+
+```bash
+python3 problems/apn-permutations/scripts/verify.py            # all anchors, ~2.5 s (CI)
+python3 problems/apn-permutations/scripts/dim4_backtrack.py --level L2+   # Route B reference, ~2 s
+cc -O2 -o /tmp/apn_bt problems/apn-permutations/scripts/dim4_backtrack.c
+/tmp/apn_bt 2 L1                                                # Route B L1, ~330 s
+python3 problems/apn-permutations/scripts/dim4_sat.py --level L2 --out /tmp/apn_sat   # Route S, ~15 s, 193 MB LRAT
+```
+
+## Dimension-6 table: source and provenance (read this)
+
+`DIM6_APN_PERM` in `scripts/verify.py` is the open-butterfly map H_α with α = X, over F_8 = F_2[X]/(X^3+X+1):
+R_k(t) = (t + αk)^3 + k^3, and H(x, y) = (R_z(y), z) with z = R_y^{-1}(x). Input and output pairs are packed as x + 8y.
+The butterfly structure comes from Perrin–Udovenko–Biryukov, "Cryptanalysis of a Theorem: Decomposing the Only Known Solution to the Big APN Problem", CRYPTO 2016, LNCS 9815, pp. 93–122; ePrint https://eprint.iacr.org/2016/539. They show that Dillon's permutation is affine-equivalent to an open butterfly.
+
+**Honest caveat.** We could **not** fetch the paper: eprint.iacr.org returned HTTP 403. We also found no verbatim 64-integer table in sboxU's sources, which store the 6-bit APN functions in a binary `apn6.db`. So:
+- the table was **not copied from a printed source**;
+- the butterfly formula above was written from memory of the paper, then checked by computation for all α ∈ F_8. Only α ∈ {X, X^2, X^2+X} (the nonzero trace-0 elements) give DU = 2;
+- we have **not** checked our α / packing conventions against the paper's text.
+
+As the brief notes, this does not affect correctness. `verify.py` asserts that the table is a permutation with DU = 2, and that check is the certificate. Only the attribution "this is Dillon's permutation, up to affine equivalence" is unverified here. Before C1 is cited as "the Dillon permutation", someone should compare it against a printed table, or check the equivalence computationally against sboxU's `apn6.db`.
+
+## Prior work (dated 2026-12-08)
+
+- Nyberg, "Differentially uniform mappings for cryptography", EUROCRYPT '93: defines DU.
+- Hou, "Affinity of permutations of F_2^n", Discrete Appl. Math. 154 (2006): n = 4 has no APN permutation (computer-assisted).
+- Calderini, Sala, Villa, "A note on APN permutations in even dimension", Finite Fields Appl. 46 (2017): first theoretical proof for n = 4.
+- Browning, Dillon, McQuistan, Wolfe, "An APN permutation in dimension six", Contemp. Math. 518 (2010).
+- Perrin, Udovenko, Biryukov, CRYPTO 2016 / ePrint 2016/539: butterfly decomposition.
+- **Formal work: not yet searched.** In this session the web-search tool refused our requests, so we **did not** survey proof assistants. We make no claim yet about whether a Lean, Coq/Rocq, Isabelle or HOL formalization of APN existence or nonexistence exists. This is a to-do for phase 1.

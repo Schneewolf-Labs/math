@@ -51,6 +51,9 @@ jobs:
       - name: goldbach-odd-composite
         run: python3 problems/goldbach-odd-composite/scripts/verify.py
 
+      - name: apn-permutations (sanity anchors, AES, dim-6 APN perm, n=4 L2+ search)
+        run: python3 problems/apn-permutations/scripts/verify.py
+
       - name: hasse-stepanov (Hasse bound)
         run: python3 problems/hasse-stepanov/scripts/hasse_check.py
 

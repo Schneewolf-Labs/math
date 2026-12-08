@@ -1,0 +1,123 @@
+# Lab Notebook — APN permutations
+
+## 2026-12-08 — Phase 0 (Vera): falsification + kernel-feasibility measurement
+
+Machine: 24 cores, 187 GiB RAM. CaDiCaL 2.1.3 at `~/.elan/toolchains/leanprover--lean4---v4.19.0/bin/cadical`, the same binary `sat-kernel-verify` uses.
+
+### Normalizations: exact justifications, each to be proved in Lean
+
+DDT_F[a][b] = #{x : F(x⊕a) ⊕ F(x) = b}. All the facts below are elementary.
+
+- **(N-trans) output translation.** G = F ⊕ c. Then G(x⊕a) ⊕ G(x) = F(x⊕a) ⊕ F(x), so DDT_G = DDT_F. G is a bijection iff F is. → **L1: F(0) = 0.** Take c = F(0).
+- **(N-lin) output linear bijection.** G = L∘F with L ∈ GL(n,2). Since L(u) ⊕ L(v) = L(u⊕v), DDT_G[a][L b] = DDT_F[a][b]. The rows are permuted, so the maximum is unchanged. G is a bijection iff F is. Also G(0) = L(0) = 0, so L1 is preserved.
+- **(N-indep) for L2.** Let F be a bijection with F(0) = 0 and DU(F) ≤ 2. Then F(1), F(2), F(3) are linearly independent:
+  - F(1) ≠ 0 = F(0), by injectivity.
+  - F(2) ∉ {0, F(1)}, by injectivity.
+  - F(3) ∉ {0, F(1), F(2)}, by injectivity.
+  - F(3) ≠ F(1) ⊕ F(2), because otherwise the pairs {0,3} and {1,2} both have input difference 3 and output difference F(3). Then DDT[3][F(3)] ≥ 4, contradicting DU ≤ 2. **This step uses APN, so L2 is not valid for the DU ≤ 4 sanity search.** That search uses L2b instead.
+
+  GL(4,2) acts transitively on ordered linearly independent triples. Extend the triple by any 4th basis vector and take the inverse of the change-of-basis matrix. So some L maps F(1), F(2), F(3) to 1, 2, 4. → **L2: F(0)=0, F(1)=1, F(2)=2, F(3)=4.**
+- **L2b: F(0)=0, F(1)=1, F(2)=2.** Same argument with only the pair F(1), F(2). No APN needed.
+- **(N-4th) L2+.** After L2, the L's that fix 1, 2, 4 still let us send any vector outside span{1,2,4} = {0..7} to 8. Case 1: F(4) ∉ {0..7}; normalize F(4) = 8. Case 2: F(4) ∈ {0..7} \ {0,1,2,4} = {3,5,6,7}. → **L2+: L2 and F(4) ∈ {3,5,6,7,8}.** In Lean: an explicit matrix in each case, or the general "extend a basis" lemma.
+- **L3 (input side, F∘A): not used.** DDT_{F∘A}[a][b] = DDT_F[A_lin a][b], so input-side affine maps also preserve DU and bijectivity. But our search fixes the input order 0, 1, 2, …. To combine input and output normalization we would need a canonical-form argument over the affine-equivalence (or CCZ) class, and we could not state a crisp one that composes with L2+ within phase 0. It is left for later. Inversion F ↦ F^{-1} is another candidate: DDT_{F^{-1}} is the transpose of DDT_F.
+
+### Route B (backtracking): results
+
+Algorithm (`scripts/dim4_backtrack.py`; the C port `dim4_backtrack.c` runs the identical search):
+- Assign F(0), F(1), … in order.
+- Assigning F(k) = v adds, for each j < k, the unordered pair {j,k}: difference a = j⊕k, output difference F(j)⊕v. Each pair contributes 2 to DDT[a][b].
+- Prune if v is already used, or if the pair count for (a,b) would exceed bound/2.
+- Node = accepted partial assignment, with the root counted.
+
+The C and Python ports give identical node counts and per-depth profiles at L2+ and L2. The Python checks run in `verify.py` for n=3 L0 and n=4 L2+.
+
+| Level | DU bound | Nodes | Solutions | Time | Notes |
+|---|---|---:|---:|---:|---|
+| L0 | 2 | **54,322,857,393** | 0 | 16 × ~330–345 s in parallel | run as 16 subtrees F(0)=c, c = 0..15. Each subtree: 3,395,178,587 nodes, 0 sol. Total = 1 + 16·3,395,178,587. Monolithic run killed at 20 min cap (827 s user, incomplete). Logs `logs/dim4_bt_L0_du2_F0_*.log` |
+| L1 | 2 | **3,395,178,587** | 0 | 326.6 s (C) | `logs/dim4_bt_L1_du2.log` |
+| L2b | 2 | **16,167,520** | 0 | 1.03 s (C) | Python hit its 25 s cap |
+| L2 | 2 | **1,347,297** | 0 | 0.087 s (C), 4.8 s (Py) | |
+| L2+ | 2 | **602,777** | 0 | 0.039 s (C), 2.2 s (Py) | ~9.6M candidate tests + ~12.0M DDT-cell lookups |
+| L0/L1/L2b | 4 | — | ≥1 (stopped at 1) | < 1 ms | first hit `0123467859cfbead` (DU=4 perm) |
+| n=3 L0 | 2 | 39,377 | 10,752 | 0.07 s | sanity: APN perms of F_8 exist |
+
+- Every subtree F(0)=c has the same node count as L1. This is expected from (N-trans).
+- L1/L2b ≈ 210 = 15·14, the number of (F(1), F(2)) choices. Again expected from (N-lin), since GL acts transitively.
+- Per-depth profile at L2+: `[1,1,1,1,1,5,49,358,1696,13568,65232,175376,196992,123624,18816,7056,0]`. **Surprise:** 7,056 partial maps survive to depth 15, so all 15 values fit, but none extends to 16. The obstruction bites at the very last value.
+- DU ≤ 4 counts: we did not finish counting. Full enumeration at L2b ran > 60 s and was stopped. Only existence is recorded (sanity PASS).
+
+### Route S (SAT): encoding
+
+Variables:
+- x(i,v) ⇔ F(i) = v: 256 variables.
+- d(a,p,b) for a = 1..15, p = one of the 8 unordered pairs {x, x⊕a}, b = 0..15: 1,920 variables.
+- Total 2,176.
+
+Clauses:
+- (P1) every i has some value.
+- (P2) every i has at most one value.
+- (P3) injectivity, pairwise.
+- (D) ¬x(x,v) ∨ ¬x(x⊕a, v⊕b) ∨ d(a,p,b): one-directional definition.
+- (A) for each (a,b), at most bound/2 of the 8 d's are true. Naive: every (bound/2+1)-subset is forbidden.
+- Symmetry-breaking units as in L1/L2b/L2.
+
+UNSAT soundness: any valid F gives a model with d := the actual pair differences. SAT models are decoded and re-checked with `apn_lib`.
+
+| Instance | Vars | Clauses | Result | Solve wall | LRAT bytes | Additions | Deletions | RAT steps |
+|---|---:|---:|---|---:|---:|---:|---:|---:|
+| DU≤2, L2 | 2,176 | 41,300 | UNSAT | 10.4–15.5 s | **193,176,420** | 689,288 | 183,239 | **0** |
+| DU≤2, L2b | 2,176 | 41,299 | timeout 300 s | — | > 3.49 GB when killed | | | |
+| DU≤2, L1 | 2,176 | 41,298 | killed ~5 min | — | > 4.6 GB when killed | | | |
+| DU≤2, L0 | | | not run | | | | | |
+| DU≤4, L1 | 2,176 | 48,017 | SAT (re-verified DU=4 perm) | 0.016 s | | | | |
+| DU≤4, L0 | 2,176 | 48,016 | SAT (re-verified) | 0.021 s | | | | |
+| n=3 DU≤2, L0 | 288 | 2,584 | SAT (re-verified APN perm) | 0.002 s | | | | |
+
+- **RAT count = 0** on the L2 certificate, so it fits `checkRup_sound` (RUP-only).
+- **Surprise / dead end:** the SAT route is far worse than backtracking. Weakening symmetry breaking from L2 to L2b grows the proof more than 18×, and the solve did not finish. The naive encoding gives CDCL no way to exploit structure.
+- Untested ideas: an L2+ split into 5 SAT instances; extra symmetry-breaking predicates; cardinality via sequential counters. The big LRATs were not committed. Regenerate them with `dim4_sat.py`.
+
+### Kernel cost estimate
+
+Calibration (from repo NOTES):
+- **sat-kernel-verify W(3,3):** 821,461-byte LRAT → 132 checking chunks, max 2.29 GiB RSS, 624 s wall for the 268-module build on 4 slots. That is ≈ 6.2 KB of LRAT per ≤3 GiB chunk, ≈ 19 s/chunk-slot.
+- **vdW cube leaves:** ~21–29 KB LRAT per leaf, 27–33 s, ≤ 2.93 GiB. This is the optimistic density.
+- **graceful-trees n=9:** 240 chunks × 168 certificate rows, 6.7–8.7 s and ≤ 1.68 GiB each. That is ≈ 46 ms of `decide +kernel` per row, where a row is a small all-distinct check over ~9 labels and 8 differences: very roughly 10^2 basic comparisons. So we estimate ~10^3–10^4 basic kernel steps/s, very loose.
+
+**Route S (L2 certificate, 193 MB):**
+- At 6.2 KB/chunk: ≈ 31,000 modules × ~19 s ≈ **165 CPU-hours**.
+- At 25 KB/chunk: ≈ 7,700 modules × ~30 s ≈ **64 CPU-hours**.
+- On top of that, we would have to prove the L1/L2 normalizations anyway. Not recommended.
+
+**Route B (L2+ in-kernel search via `decide +kernel` on a Bool search function):**
+- Work ≈ 9.6M candidate tests + 12.0M table lookups ≈ 2.2·10^7 basic steps. Plus the overhead of updating the count table, maybe 2–3×.
+- At 10^3–10^4 steps/s: ≈ **1–12 CPU-hours**.
+- To bound memory, split by prefix. The 358 depth-7 prefixes at L2+ give ~60k steps per module: ~10–60 s each, so **~360 modules** under 3 GiB. Use ~50 modules if depth-6 prefixes (49) fit.
+- A coverage module proves that the prefix list is exactly the set of depth-6 or depth-7 survivors. The search function enumerates them, so this is just another `decide`.
+- Wall time on 4 slots: roughly 0.5–3 h. **This is one to two orders of magnitude cheaper than Route S.** It is a far better fit than the 54-billion-node L0 or the 3.4-billion-node L1, which are infeasible for a kernel.
+
+**Recommendation: Route B at L2+, chunked by depth-6/7 prefix.**
+- Phase-1 first step: build one chunk and measure the real kernel steps/s before committing to it. The 10^3–10^4 figure is extrapolated from a different workload.
+- Lean obligations:
+  - (a) Soundness of the search: if `search prefix = false`, then no permutation extending the prefix has DU ≤ 2.
+  - (b) N-trans.
+  - (c) N-lin, including the existence of a basis-change L.
+  - (d) N-indep: F(3) ∉ span{F(1), F(2)} uses DU ≤ 2.
+  - (e) N-4th, the F(4) case split.
+  - (f) Prefix-coverage.
+- A fallback that avoids (c)–(e): L1 only. But that is 3.4·10^9 nodes ≈ 10^11 steps, which is not feasible in the kernel. So the normalization proofs are mandatory.
+
+### Dim-6 provenance (dead end on sourcing)
+
+- The ePrint 2016/539 PDF returned 403.
+- sboxU keeps its 6-bit APN functions in a binary `apn6.db`, with no printed table in the source.
+- Perrin's website has no table.
+- We used the open-butterfly formula instead (see README). Of the 8 values of α, 3 give an APN permutation: α ∈ {2,4,6}, exactly the nonzero trace-0 elements. Variant (R^{-1}_{R_x(y)}(x), R_x(y)) gave DU = 10 for every α. The check certifies the table; the attribution is not verified.
+
+## Current Frontier
+- Phase 1: measure the kernel cost of one Route-B chunk. Then decide.
+- Search the prior work on formal APN results. It was not done this session because the tool was refused.
+
+## Dead Ends & Obstructions
+- SAT with the naive encoding at L1/L2b: proofs of multiple GB. Only L2 is tractable, and it gives 193 MB.
+- Monolithic L0 backtracking in C: > 20 min. Done instead as 16 parallel subtrees.
