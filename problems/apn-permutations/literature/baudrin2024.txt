@@ -1,0 +1,2125 @@
+          Commutative Cryptanalysis as a Generalization of
+                    Differential Cryptanalysis
+     Jules Baudrin1 , Christof Beierle2 , Patrick Felke3 , Gregor Leander2 , Patrick
+                     Neumann2 , Léo Perrin1 , and Lukas Stennes2
+                                          1
+                                     Inria, Paris, France
+                               firstname.lastname@inria.fr
+                      2
+                        Ruhr University Bochum, Bochum, Germany
+                                firstname.lastname@rub.de
+             3
+               University of Applied Sciences Emden/Leer, Emden, Germany
+                              patrick.felke@hs-emden-leer.de
+
+
+
+                                                   Abstract
+          Recently, Baudrin et al. analyzed a special case of Wagner’s commutative diagram crypt-
+      analysis, referred to as commutative cryptanalysis. For a family (Ek )k of permutations on a
+      finite vector space G, commutative cryptanalysis exploits the existence of affine permutations
+      A, B : G → G, I ∈ / {A, B} such that Ek ◦ A(x) = B ◦ Ek (x) holds with high probability, taken
+      over inputs x, for a significantly large set of weak keys k. Several attacks against symmetric
+      cryptographic primitives can be formulated within the framework of commutative cryptanalysis,
+      most importantly differential attacks, as well as rotational and rotational-differential attacks.
+      Besides, the notion of c-differentials on S-boxes can be analyzed as a special case within this
+      framework. We discuss the relations between a general notion of commutative cryptanalysis,
+      with A and B being arbitrary functions over a finite Abelian group, and differential cryptanal-
+      ysis, both from the view of conducting an attack on a symmetric cryptographic primitive, as
+      well as from the view of a theoretical study of cryptographic S-boxes.
+      Keywords: block cipher, differential uniformity, c-differentials, distinguisher, weak keys (MSC:
+      94A60, 94D10, 06E30)
+
+
+1     Introduction
+Symmetric cryptography is a crucial building block for protecting our everyday communication.
+The security of symmetric cryptographic primitives is measured by the absence of any discovered
+attack through years of public scrutiny by the scientific community and should be supported by
+arguments why known classes of attacks do not apply. On of the most promising and widely-studied
+attack vectors is differential cryptanalysis [8], a statistical attack that aims to break a cipher by
+    Parts of the results were presented by the second author as an invited talk at WCC 2024.
+
+
+
+                                                       1
+tracing the propagation of pairs of inputs (x, x + α) for a fixed input difference α. In a nutshell,
+a family of permutations (Ek )k is considered broken by differential cryptanalysis if there exists a
+non-zero input difference α and an output difference β for which the probability (originally taken
+over all keys k and inputs x) that Ek (x + α) = Ek (x) + β holds is higher than one would expect
+for a permutation chosen uniformly at random.
+    Strictly speaking, the probability does not have to be taken over the whole key space and an
+empirical estimation of this probability could already give information about the key. Moreover, a
+cipher would already be broken if the probability is higher than expected for a significant subset
+of all possible keys. This case, that is much harder to analyze in general, is referred to as the
+weak-key model and keys for which the probability is large are called weak keys. As we will see
+below, weak-key attacks are, inherently, of interest in the more general setting.
+    Because differential cryptanalysis poses a serious threat to cryptographic primitives, designers
+are expected to provide sufficient arguments for the resistance of their proposed ciphers against these
+attacks. For key-alternating substitution-permutation-networks (SPNs), one of the most employed
+arguments is the so-called wide-trail strategy [17] that estimates the security of a cipher from a
+security analysis of its building blocks, i.e., their S-boxes (that are functions on a small input size)
+and linear layer. The Advanced Encryption Standard (AES) [18] is the most prominent example
+of a symmetric cryptographic primitive employing the wide-trail strategy for arguing its security.
+    At EUROCRYPT 1993, Nyberg introduced the notion of differential uniformity of a function
+between two finite Abelian groups as a measure for the resistance against differential attacks.
+Definition 1 ([35]). Let S : G1 → G2 be a function between two finite Abelian groups G1 and G2 .
+The differential uniformity of S is defined as
+
+                          ∆S :=        max         |{x ∈ G1 | S(x + α) = S(x) + β}|.
+                                  α∈G1 \{0},β∈G2
+
+    The wide-trail strategy suggests that choosing an S-box with low differential uniformity together
+with a ”suitable” linear layer provides sufficient resistance against differential cryptanalysis. This
+motivates the study of the differential uniformity (and more general the differential spectrum, i.e.,
+the multiset of values |{x ∈ G1 | S(x + α) = S(x) + β}| over all α ̸= 0 and β) of S-boxes in a kind
+of isolated manner. Indeed, the definition of differential uniformity triggered a significant amount
+of research in mathematics and cryptography. The most prominent line of research focuses on
+functions with optimal values for their differential uniformity in case of G1 and G2 being elementary
+Abelian p-groups. From a cryptographic point of view, the case of p = 2 is the most important (as
+most of the ciphers are defined over an F2 -vector space).1 In that case, the optimal value on the
+differential uniformity ∆S is 2 and in the case of G1 = G2 = Fn2 , functions achieving this optimal
+value are called almost perfect nonlinear (APN) functions. In the case of odd p and G1 = G2 , the
+optimal value on ∆S is 1 and functions achieving this optimum are called perfect nonlinear or planar
+functions. APN and planar functions are also of interest in finite geometry and combinatorics. We
+refer to the book by Carlet [13, Chapter 11] and the survey by Pott [36] for more information on
+the significant amount of research conducted in this area. Within the recent years, the notion of
+differential uniformity was generalized in various ways and studied from a mathematical point of
+view. A particular kind of generalization, attracting lots of interest, is the notion of c-differential
+uniformity.
+   1 Recently, there is a significant amount of research on so-called arithmetization-oriented primitives, with many
+
+ciphers defined over a field of odd characteristic.
+
+
+
+                                                         2
+Definition 2 ([20]). Let S : G → G be a function on a finite field G and let c ∈ G. The c-differential
+uniformity of S is defined as
+
+                    c ∆S :=          max            |{x ∈ G | S(x + α) = c · S(x) + β}|.
+                              α∈G,β∈G,α̸=0 if c=1
+
+    The notion of differential uniformity corresponds to the notion of c-differential uniformity for c =
+1. Quite some papers appeared studying the general notion of c-differential uniformity (and more
+generally the c-differential spectrum) of functions, see e.g., [34, Section 5] for a survey. However, to
+the best of our knowledge, the notion of c-differential uniformity (with c ̸= 1) was never successfully
+applied to attack a cryptographic primitive and an application of the framework of c-differentials
+to cryptography is yet to be shown. The preprint [2] already questioned its applicability for building
+cryptographic attacks due to a non-deterministic propagation of c-differentials through a linear
+layer and a key addition within a cipher.
+    c-differentials, as well as other existing cryptographic attacks such as rotational cryptanalysis [27]
+and rotational-differential cryptanalysis [1] can be formulated within the unifying framework of
+commutative cryptanalysis [37, 4]. In a nutshell, if (Ek )k is a family of permutation on a finite
+Abelian group G, commutative cryptanalysis exploits the existence of functions A, B : G → G such
+that Ek ◦A(x) = B ◦Ek (x) holds with high probability (taken over inputs x) for a significantly large
+set of weak keys k. In this framework, it is crucial to impose further restrictions on the choice of A
+and B to avoid trivial properties (e.g., both A and B being the identity). Besides differential attacks,
+as well as rotational attacks and rotational-differential attacks, we have examples of commutative
+attacks (with probability 1) in the weak-key model, when A and B are restricted to be affine
+permutations on a finite vector space G, see [4].
+
+Our Contribution. In this work, we discuss the relations between a general commutative attack
+and differential cryptanalysis. Our results are grouped into four parts:
+
+   1. In Section 3, we discuss the applicability of the general framework of commutative crypt-
+      analysis with respect to conducting an attack against a cryptographic primitive. Under some
+      simplifying assumptions, we outline why a commutative attack more general than a differential
+      attack is necessarily in the weak-key model, and is not applicable in the case of independent
+      whitening keys. In particular, we see that c-differentials with c ̸= 1 belong to the class of
+      distinguishers from this framework that has the least potential for an attack. The main results
+      of this section are stated in Corollaries 1 and 2.
+   2. Motivated by applications of the commutative framework and the existing examples in the
+      fixed/weak key model, in Section 4 we then study S-boxes that are vulnerable to commutative
+      attacks and show lower bounds on the differential uniformity of such S-boxes. These bounds
+      link the number of inputs for which a commutative property holds to the number of weak-keys
+      in a trail-based attack and to the differential uniformity. As the most important special case,
+      the focus is on commutative properties with affine permutations A, B (in which case G is a
+      finite vector space). In a nutshell, we show that an S-box possessing a non-trivial deterministic
+      affine commutative property (i.e., a non-trivial affine self-equivalence) that allows for many
+      weak keys necessarily has high differential uniformity.
+
+   3. We discuss in Section 5 the mathematically interesting question of how to generate affine
+      permutations A, B having the same cycle type and from this the question how to generate all
+
+
+                                                        3
+       S-boxes S for which S ◦ A = B ◦ S. The first question is a classical problem studied in a series
+       of papers and our contribution is to give an, as far as we know, first comprehensive survey on
+       this topic. We close this section by analyzing the effect on the self-equivalence if the order of
+       A and thus B is not a power of p.
+    4. As the last part, we discuss in Section 6 a generalization of differential cryptanalysis using
+       alternative group operations (see [15]) and present links between these kind of generalized
+       attacks, differential cryptanalysis of conjugate ciphers, and the commutative cryptanalysis
+       framework. We show in particular that the “alternative differential” trails considered in [15]
+       can be interpreted as commutative trails, or as regular differential trails of a conjugate cipher.
+       We then provide a detailed analysis of some of the toy ciphers illustrating those earlier results
+       using our own framework.
+
+
+2     Preliminaries
+Throughout this work, let (G, +) be a finite Abelian group. For an element α ∈ G, we denote by
+Tα : G → G the translation x 7→ x + α. As an important and relevant special case, we will focus
+on G having the additional structure of a vector space, i.e., G = Fnp for a prime p. We denote
+by GL(n, Fp ) the general linear group of degree n over Fp . By AGL(n, Fp ), we denote the set of
+all affine bijections over Fnp and by I the identity in AGL(n, Fp ). With e1 , . . . , en we denote the
+canonical unit vectors in Fnp , i.e. e1 = (1, 0 . . . , 0)t , e2 = (0, 1, 0, . . . , 0)t , . . . .
+    A function S : Fnp → Fnp can be uniquely expressed in its algebraic normal form, i.e., a multi-
+variate polynomial expression of the form
+                                                         X
+                                            S(x) =              au xu ,
+                                                     u∈Fn
+                                                        p
+
+
+              Qn−1
+where xu := i=0 xui i and au ∈ Fnp . The algebraic degree of S is defined as the degree of its
+                                   Pn−1
+algebraic normal form, i.e., max{ i=0 ui | au ̸= 0}. The affine functions are exactly those of
+algebraic degree 1. A function of algebraic degree 2 is called quadratic.
+    For a function S : G → G and functions A, B : G → G, let
+
+                             ΓS (A, B) := |{x ∈ G | S ◦ A(x) = B ◦ S(x)}|.
+
+The notion of differential uniformity then corresponds to the maximum taken over translations A, B
+of ΓS (A, B), i.e., ∆S = maxα∈G\{0},β∈G ΓS (Tα , Tβ ). If G is a finite field Fq and mc : G → G, x 7→ cx
+the multiplication by c ∈ G, for the c-differential uniformity c ∆S of S, we have
+
+                                c ∆S =         max           ΓS (Tα , Tβ ◦ mc ).
+                                         α,β∈G,α̸=0 if c=1
+
+   For a mapping A : G → G, we denote by Fix(A) the set of fixed points of A, i.e., {x ∈ G |
+A(x) = x}. For C ∈ AGL(n, Fp ), we have
+                                  (
+                                    0                if cC ∈
+                                                           / Im(I − LC )
+                      |Fix(C)| =      dim ker(I−LC )
+                                                                         ,
+                                    p                otherwise
+
+
+
+                                                      4
+where C = LC + cC with LC = C + C(0) being linear and cC = C(0). In case Fix(C) is non-empty,
+it forms an affine subspace of Fnp . By ord(C), we denote the order of C, i.e.,
+                                                                   i times
+                                                         z     }|        {
+                      ord(C) := min{i ∈ N \ {0} | C i := C ◦ C ◦ · · · ◦ C = I}.
+
+   A block cipher over G is a finite family of permutations on G, indexed by a key from a finite key
+space κ. The notion of pseudorandom permutation security is formalized as follows (see e.g., [33]).
+Definition 3 (Pseudorandom permutation distinguisher). Let E = (Ek )k∈κ be a finite family of
+permutations on G (indexed by a key k from the finite key space κ). A PRP-distinguisher against
+E is an algorithm A that interacts with an oracle O : G → G and outputs a bit b ∈ {0, 1}.
+   The CPA-security game works as follows:
+  1. With probability 21 , the oracle O is instantiated with Ek for a uniformly random choice
+     k ∈ κ. With probability 12 , the oracle O is instantiated with a permutation P : G → G chosen
+     uniformly at random from the set of all permutations on G, denoted Perm(G).
+  2. A runs with oracle access to O and outputs b ∈ {0, 1}.
+  3. A wins the security game if               (
+                                                   1       if O = Ek
+                                          b=                         .
+                                                   0       if O = P
+
+We write AO = b for indicating the event that A interacts with O and outputs b.
+Definition 4 (Advantage). Let E = (Ek )k∈κ be a finite family of permutations on G. The advan-
+tage of the PRP-distinguisher A against E is defined as
+
+                              AdvA := Pr[AEk = 1] − Pr[AP = 1] ,
+
+where k is chosen uniformly at random from κ and P is chosen uniformly at random from Perm(G).
+    The PRP-security of a block cipher is then specified by an upper bound on the advantage over
+all PRP-distinguishers A against it, where A is only allowed a limited amount of computational
+resources (like number of computation steps, number of oracle queries, or memory).
+    In the commutative cryptanalysis framework, we focus on one special kind of PRP-distinguisher.
+Definition 5 (Commutative Distinguisher). Let A, B : G 7→ G. A commutative distinguisher is a
+PRP-distinguisher C(A, B) that operates the following way:
+  1. C(A, B) encrypts x and A(x) for a uniformly random choice of x ∈ G.
+  2. C(A, B) returns 1 if O(A(x)) = B(O(x)) and 0 otherwise.
+   In other words, a commutative distinguisher test for a uniformly random choice of plaintext,
+whether A commutes with B over O for this particular input. We stress that for a simplified
+analysis, a commutative distinguisher is only allowed one choice for x ∈ G, i.e., only two queries to
+O. The benefit is that we can ignore the data complexity of the distinguisher in the analysis and
+that we obtain a simple expression of the advantage, as discussed in the next section.
+
+
+                                                       5
+3        On the Advantage of a Commutative Distinguisher
+                                                                                    P
+For a permutation P over G and A, B : G 7→ G, we denote by Pr[A → B] the probability that
+P (A(x)) = B(P (x)) over uniform random choices of x ∈ G, i.e.,
+
+                                   P                                           ΓP (A, B)
+                             Pr[A → B] = Prx∈G [P ◦ A(x) = B ◦ P (x)] =                  .
+                                                                                  |G|
+
+For a finite family E = (Ek )k∈κ of permutations over G, the expected commutative probability
+(ECP) is defined as
+                                     E        1 X        E
+                              ECP[A → B] :=         Pr[A →k B].
+                                             |κ|
+                                                                k∈κ
+                                                                                                  P
+     For a commutative distinguisher C(A, B), we then have Pr[C(A, B)P = 1] = Pr[A → B], so that
+                                              E
+                   AdvC(A,B) = |ECP[A → B] − PrP ∈Perm(G),x∈G [P ◦ A(x) = B ◦ P (x)]|.
+
+   The term PrP ∈Perm(G),x∈G [P ◦A(x) = B ◦P (x)] can be given explicitly based on the fixed points
+of A and B, as we show in the following lemma.
+Lemma 1. Let A, B : G → G. Then,
+                                                          |G| − |Fix(A)| − |Fix(B)| + |Fix(A)| · |Fix(B)|
+        PrP ∈Perm(G),x∈G [P ◦ A(x) = B ◦ P (x)] =                                                         .
+                                                                          |G| · (|G| − 1)
+Proof. First, we note that
+                                                      1 X
+PrP ∈Perm(G),x∈G [P ◦ A(x) = B ◦ P (x)] =                · PrP ∈Perm(G),x∈G [P ◦ A(x) = B(y) | P (x) = y].
+                                                     |G|
+                                                          y∈G
+
+If we consider the restriction of the sum to the fixed points of B, we get
+            X
+                   PrP ∈Perm(G),x∈G [P ◦ A(x) = B(y) | P (x) = y]
+               y∈Fix(B)
+                 X
+           =              PrP ∈Perm(G),x∈G [P ◦ A(x) = y | P (x) = y] = |Fix(B)| · Prx∈G [A(x) = x].
+               y∈Fix(B)
+
+For the remaining part we get
+        X
+              PrP ∈Perm(G),x∈G [P ◦ A(x) = B(y) | P (x) = y]
+        y∈G\Fix(B)
+           X
+    =                PrP ∈Perm(G),x∈G [P ◦ A(x) = B(y) ̸= P (x) | P (x) = y]
+        y∈G\Fix(B)
+                                 X
+    =Prx∈G [A(x) ̸= x] ·                   PrP ∈Perm(G),x∈G [P ◦ A(x) = B(y) | P (x) = y ̸= B(y), A(x) ̸= x]
+                              y∈G\Fix(B)
+                                                 1
+    =Prx∈G [A(x) ̸= x] · |G \ Fix(B)| ·               ,
+                                              |G| − 1
+
+
+                                                           6
+where the last step comes from the fact that A(x) ̸= x and P (x) = y, which means that P ◦ A(x)
+is drawn uniformly at random from G \ {y}. In total, this means that
+
+         PrP ∈Perm(G),x∈G [P ◦ A(x) = B ◦ P (x)]
+                 1
+       = 2                 · ((|G| − 1) · |Fix(A)| · |Fix(B)| + (|G| − |Fix(A)|) · (|G| − |Fix(B)|))
+         |G| · (|G| − 1)
+                 1
+       =                 · (|G| − |Fix(A)| − |Fix(B)| + |Fix(A)| · |Fix(B)|).
+         |G| · (|G| − 1)
+
+
+
+   In the special case of G = Fnp , we then get for the distinguishing advantage
+
+                              E        pn − |Fix(A)| − |Fix(B)| + |Fix(A)| · |Fix(B)|
+      AdvC(A,B) = ECP[A → B] −
+                                                        pn · (pn − 1)
+                       1   1 X                pn − |Fix(A)| − |Fix(B)| + |Fix(A)| · |Fix(B)|
+                  =      ·     Γ E   (A, B) −                                                .
+                      pn |κ|       k
+                                                                 pn − 1
+                              k∈κ
+
+    Because the distinguishing advantage of a commutative distinguisher C(A, B) depends on the
+cardinality of the sets of fixed points of A and B, the notion of affine uniformity as defined in [4]
+is only meaningful if we take the maximum restricted to sets A ⊆ AGL(n, Fp )2 such that for all
+(A, B), (C, D) ∈ A, we have |Fix(A)| = |Fix(C)|, and |Fix(B)| = |Fix(D)|. This is consistent with
+the notions of differential uniformity and c-differential uniformity (except for the cases where α = 0
+or β = 0, which have to be analyzed separately).
+
+3.1    Commutative Distinguishers over Iterated Permutations
+In the following, we consider the permutation F : G → G, where F = F3 ◦ F2 ◦ F1 for permutations
+F1 , F2 , F3 : G → G. Let A, B : G 7→ G. We now study how the the quantity ΓF (A, B) can be
+expressed by means of commutative trails. For C1 , C2 : G → G, we define
+
+                ΓF1 ,F2 ,F3 (A, C1 , C2 , B) := |{x ∈ G |F1 ◦ A(x) = C1 ◦ F1 (x),
+                                                         F2 ◦ F1 ◦ A(x) = C2 ◦ F2 ◦ F1 (x),
+                                                         F ◦ A(x) = B ◦ F (x)}|
+
+as the number of inputs x following
+                            S            the commutative trail A → C1 → C2 → B. Since for any
+P : G → G, we have G = γ∈G {x | P ◦ A(x) = P (x) + γ}, we obtain that ΓF (A, B) can be
+expressed as a sum over ΓF1 ,F2 ,F3 (A, Tγ , Tδ , B) for all translations Tγ , Tδ , i.e.,
+                                            XX
+                          ΓF (A, B) =                 ΓF1 ,F2 ,F3 (A, Tγ , Tδ , B).
+                                           γ∈G δ∈G
+
+
+    If we consider the keyed permutation F (k1 ,k2 ) : G → G, where F (k1 ,k2 ) = F3 ◦ Tk2 ◦ F2 ◦ Tk1 ◦ F1 ,
+see Figure 1, we can generalize the well-known trail formula from [29] on the expected differential
+probability over iterated ciphers (with independent round keys) as follows.
+
+
+
+                                                     7
+                                                     k1                    k2
+                       x                                                                           y
+                                          F1                      F2                  F3
+                      A(x)                                                                       B(y)
+                                                    Tγ 1                  Tδ1
+                          A                         Tγ 2                  Tδ2                      B
+                                                      .                       .
+                                                      .                       .
+                                                    Tγ|G|
+                                                      .                  Tδ|G|
+                                                                           .
+
+
+
+
+  Figure 1: A commutative distinguisher over an iterated cipher containing commutative trails.
+
+
+Proposition 1 (Trail Formula). Let F = (F k )k∈G×G be the family of permutations defined by
+F (k1 ,k2 ) = F3 ◦ Tk2 ◦ F2 ◦ Tk1 ◦ F1 for permutations F1 , F2 , F3 : G → G and let A, B : G → G. We
+have                  X                   XX
+                           ΓF k (A, B) =         ΓF1 (A, Tγ ) · ΓF2 (Tγ , Tδ ) · ΓF3 (Tδ , B),
+                    k∈G×G                    γ∈G δ∈G
+
+or equivalently,
+               F           1      X            Fk
+                                                            XX                    F         F                F
+     ECP[A → B] =                        Pr[A → B] =                   Pr[A →1 Tγ ] · Pr[Tγ →2 Tδ ] · Pr[Tδ →3 B].
+                          |G|2
+                                 k∈G×G                      γ∈G δ∈G
+
+Proof. This is an immediate consequence of the fact that
+             X
+                    ΓTk1 ◦F1 ,Tk2 ◦F2 ,F3 (A, Tγ , Tδ , B) = ΓF1 (A, Tγ ) · ΓF2 (Tγ , Tδ ) · ΓF3 (Tδ , B),
+          (k1 ,k2 )∈G×G
+
+for any γ, δ ∈ G.
+   For the case of F1 = F3 = idG we get the following corollary, which gives an upper bound on
+the advantage of a commutative distinguisher against an Even-Mansour construction.
+Corollary 1. Let F = (F k )k∈G×G be the family of permutations defined by F (k1 ,k2 ) = Tk2 ◦ R ◦ Tk1
+for a permutation R : G → G and let C(A, B) be a commutative distinguisher against F . Then,
+                                                                   
+                                            ∆R         1       1
+                         AdvC(A,B) ≤ max         −         ,          .
+                                             |G|    |G| − 1 |G| − 1
+Moreover, if one of A − idG or B − idG is a permutation, we have AdvC(A,B) = 0.
+Proof. Applying Proposition 1 to the case where F1 = F3 = idG and F2 = R yields
+         F                                                                             R
+                 XX
+ ECP[A → B] =            Prx∈G [(A − idG )(x) = γ] · Prx∈G [(B − idG )(x) = δ] · Pr[Tγ → Tδ ]
+                     γ∈G δ∈G
+  |Fix(A)| · |Fix(B)|            X       X                                                                           R
+=                     +                        Prx∈G [(A − idG )(x) = γ] · Prx∈G [(B − idG )(x) = δ] · Pr[Tγ → Tδ ],
+        |G|2
+                            γ∈G\{0} δ∈G\{0}
+
+                                                              R                                          R
+where the second equality holds because Pr[Tγ → Tδ ] = 1 if γ = δ = 0 and Pr[Tγ → Tδ ] = 0 if
+                                                                          R
+exactly one of γ or δ is zero. We can bound above Pr[Tγ → Tδ ] by ∆
+                                                                  |G| , which yields
+                                                                    R
+
+
+
+
+                                                             8
+                                                                                                        R
+                X         X
+       J :=                        Prx∈G [(A − idG )(x) = γ] · Prx∈G [(B − idG )(x) = δ] · Pr[Tγ → Tδ ]
+              γ∈G\{0} δ∈G\{0}
+              ∆R      X         X
+        ≤                              Prx∈G [(A − idG )(x) = γ] · Prx∈G [(B − idG )(x) = δ]
+              |G|
+                    γ∈G\{0} δ∈G\{0}
+              ∆R      X                                       X
+        =                     Prx∈G [(A − idG )(x) = γ]             Prx∈G [(B − idG )(x) = δ]
+              |G|
+                    γ∈G\{0}                               δ∈G\{0}
+
+              ∆R |G| − |Fix(A)| |G| − |Fix(B)|
+        =         ·            ·               .
+              |G|     |G|            |G|
+
+Further, we have
+
+|Fix(A)||Fix(B)| |G| − |Fix(A)| − |Fix(B)| + |Fix(A)||Fix(B)|   (|G| − |Fix(A)|)(|G| − |Fix(B)|)
+                −                                             =                                  .
+      |G|2                       |G|(|G| − 1)                            −|G|2 (|G| − 1)
+
+   Let us define K := (|G|−|Fix(A)|)(|G|−|Fix(B)|)
+                              |G|2 (|G|−1)         . We obtain for the advantage
+                                                          (
+                                                           J −K            if J ≥ K
+                                   AdvC(A,B) = |−K + J| =
+                                                           K −J            if J < K.
+                                                                                              
+In the first case, AdvC(A,B) = J − K ≤ (|G|−|Fix(A)|)(|G|−|Fix(B)|)
+                                                  |G|2              ·            ∆R      1
+                                                                                 |G| − |G|−1       ≤∆       1
+                                                                                                    |G| − |G|−1 . In
+                                                                                                      R
+
+
+                                              1
+the second case, AdvC(A,B) = K − J ≤ K ≤ |G|−1   .
+   Suppose now that one of A − idA or B − idG is invertible. Without loss of generality, let us
+assume B − idG is invertible. Then, Prx∈G [(B − idG )(x) = δ] is equal to 1/|G| independently of δ
+and we get
+
+                               F          1 X                           X       R
+                     ECP[A → B] =             Prx∈G [(A − idG )(x) = γ]   Pr[Tγ → Tδ ]
+                                         |G|
+                                             γ∈G                              δ∈G
+                                         1 X                              1
+                                      =      Prx∈G [(A − idG )(x) = γ] =     .
+                                        |G|                              |G|
+                                             γ∈G
+
+Moreover, we have |Fix(B)| = 1, so that
+
+                              |G| − |Fix(A)| − |Fix(B)| + |Fix(A)||Fix(B)|    1
+                                                                           =
+                                              |G|(|G| − 1)                   |G|
+
+and thus AdvC(A,B) = 0.
+
+   If we assume R in Corollary 1 to be a keyed permutation as well, we can take F as being a
+key-alternating block cipher (with independent round keys). We then obtain the following bounds
+on the advantage.
+
+
+
+
+                                                          9
+Corollary 2. Let κ = G × κm × G and let E = (Ek )k∈κ be a finite family of permutations defined
+                           km                                              km
+by E(k1 ,km ,k2 ) = Tk2 ◦ Em  ◦ Tk1 for a finite family of permutations (Em   )km ∈κm . Let C(A, B) be a
+commutative distinguisher against E. Then,
+                                                                                    
+                                                           Em          1        1
+                   AdvC(A,B) ≤ max        max ECP[Tγ → Tδ ] −               ,           .
+                                       γ,δ∈Fnp ,γ̸=0                |G| − 1 |G| − 1
+
+Moreover, if one of A − idG or B − idG is a permutation, we have AdvC(A,B) = 0.
+Proof. The proof is similar to the proof of Corollary 1, the only difference is that we express
+        F
+ECP[A → B] as
+
+            1   X XX                                                                km
+                                                                                   Em
+                     Prx∈G [(A − idG )(x) = γ] · Prx∈G [(B − idG )(x) = δ] · Pr[Tγ →   Tδ ]
+          |κm |
+              km ∈κm γ∈G δ∈G
+          XX                                                                    1   X        km
+                                                                                            Em
+      =             Prx∈G [(A − idG )(x) = γ] · Prx∈G [(B − idG )(x) = δ] ·           Pr[Tγ →   Tδ ],
+                                                                              |κm |
+          γ∈G δ∈G                                                                 km ∈κm
+
+                                                           km
+                                                          Em                                E
+and for γ ̸= 0, δ ̸= 0, we have |κ1m |                                                       m
+                                         P
+                                           km ∈κm Pr[Tγ     → Tδ ] ≤ maxγ,δ∈Fnp ,γ̸=0 ECP[Tγ → Tδ ].
+
+    Those bounds show that the security of a key-alternating block cipher (on average over all
+round keys) against commutative attacks is the same as the security against differential attacks.
+This fact is caused by the addition of the whitening keys and is not surprising, as a similar result
+has been shown in the context of t-wise independence [31, Lemma 2] (the proof is found in the full
+version [32]). However, that result uses the probability distribution of all differentials with fixed
+input difference – a quantity that is typically infeasible to compute. In contrast, the adversary we
+consider makes use of one differential only – an assumption which is in line with most differential
+attacks in current literature.
+    What we showed further is that, using c-differentials with c ̸= 1, a block cipher cannot be
+distinguished from a random permutation at all (because the advantage would be zero since Tβ ◦
+mc − I has full rank).
+    To summarize, a commutative cryptanalysis attack more general than a differential attack only
+makes sense when considering the fixed-key or weak-key model.
+
+
+4     Relations Between ΓS (A, B) and ∆S
+As outlined in [4], for the case of G = Fn2 and A, B ∈ AGL(n, F2 ), there exist examples of commu-
+tative attacks over SPNs in the weak-key model, i.e., if the round keys of the cipher fulfill certain
+properties. Our goal now is to study more generally what a high value of ΓS (A, B), where A, B
+allow many weak keys, means for the differential uniformity of S.
+
+4.1       On the Number of Weak Keys
+We first analyze the commutative property over a key addition, as already studied for the case of
+G = Fn2 in [4, Section 4.1]. Here, we put a slightly different focus and consider the more general
+case of G = Fnp for a prime p.
+
+
+                                                       10
+     Let A, B ∈ AGL(n, Fp ). For cryptanalytic attacks, we would like that ΓTk (A, B) is large for
+as many keys (or constants) k as possible, so that we can build an iterative commutative trail for
+many keys. Let us denote A = LA + cA and B = LB + cB , where LA and LB are linear maps and
+cA , cB constants. Note that we have
+
+                                      Tk ◦ A(x) = B ◦ Tk (x)
+                                                                                                      (1)
+                            ⇔     (LA − LB )(x) = (LB − I)(k) + cB − cA .
+
+     In the case where LA = LB = I, i.e., differential cryptanalysis, this is equivalent to 0 = cB − cA ,
+i.e.,                                            (
+                                                   pn if cA = cB
+                                 ΓTk (A, B) =                      ,
+                                                   0     else
+independently of the key k. Hence, for the choice of cA = cB , the transition over the key addition
+holds with probability 1 for all keys k. This is the best situation from an attacker’s point of view.
+     In the case where LA = I and LB corresponds to multiplication with an element c ∈ Fpn \ {0, 1},
+                                                                                                    cB −cA
+i.e., c-differentials, this corresponds to (1 − c) · x = (c − 1) · k + cB − cA , i.e., x = c−1
+                                                                                           1−c · k + 1−c .
+Hence, we have ΓTk (A, B) = 1 for each key k, so c-differentials are on the opposite side of the
+spectrum and cannot be used to construct exploitable iterative trails over the key addition.
+     Intuitively, what we require in order to build a potential attack is that Equation 1 has a high
+number of solutions (x, k) ∈ (Fnp )2 , i.e., the matrix
+
+                                     MA,B := [LA − LB | I − LB ]
+
+is of low rank. Indeed, if LA − LB is of low rank, we obtain that ΓTk (A, B) is large for some suitable
+k (and appropriate cA , cB ). If LB − I is of low rank, then we can control ΓTk (A, B) for many keys
+k.
+    The only case in which MA,B is of rank 0 is if LA = LB = I, i.e., the case of differential
+attacks. In case of c-differentials, we have rank(MA,B ) = n, which is maximally unfortunate from
+the attacker’s point of view.
+    Now, we restrict to the case where ΓTk (A, B) = pn , i.e., if k is a weak key, we want that the
+commutative property holds over the key addition with probability one. From Equation 1, we
+obtain that there exists k such that ΓTk (A, B) = pn if and only if LA = LB . In that case, k is a
+weak key if and only if (LB − I)(k) = cA − cB , which implies that the number of weak keys equals
+pn−dB , where dB := rank(LB − I). Hence, to maximize the number of weak keys, we want dB to be
+low. This observation is precisely what was already shown in [4, Corollary 1] for the case of p = 2.
+
+4.2    Bounds on ΓS (A, B) with Respect to ∆S
+Suppose we are given a function S : G → G (e.g., an S-box, a cryptographic permutation, or a
+fixed-key instance of a block cipher) and mappings A, B : G → G, one can deduce an upper bound
+on the quantity ΓS (A, B) based on the differential uniformity of S.
+Proposition 2. Let S, A, B : G → G. Then,
+                  (
+                    |Im(A − idG )| · |Im(B − idG )| · ∆S                         if Fix(A) = ∅
+      ΓS (A, B) ≤                                                                              .
+                    (|Im(A − idG )| − 1) · |Im(B − idG )| · ∆S + |Fix(A)|        else
+
+
+                                                   11
+Proof. Let us denote by A′ the mapping A − idG and by B ′ the mapping B − idG . Further, for
+a, b ∈ G, we define the sets µa := {x ∈ G | A′ (x) = a} and νb := {x ∈ G | B ′ (S(x)) = b}. We then
+have
+
+             {x ∈ G | S(A(x)) = B(S(x))} = {x ∈ G | S(A′ (x) + x) = B ′ (S(x)) + S(x)}
+                [       [
+           =                {x ∈ µa ∩ νb | S(A′ (x) + x) = B ′ (S(x)) + S(x)}
+               a∈Im(A′ ) b∈Im(B ′ )
+                  [         [
+           =                          {x ∈ µa ∩ νb | S(x + a) = S(x) + b},
+               a∈Im(A′ ) b∈Im(B ′ )
+
+hence
+                                         [         [
+                   ΓS (A, B) = |                          {x ∈ µa ∩ νb | S(x + a) = S(x) + b}|
+                                      a∈Im(A′ ) b∈Im(B ′ )
+                                        X         X
+                               =                         |{x ∈ µa ∩ νb | S(x + a) = S(x) + b}|.
+                                   a∈Im(A′ ) b∈Im(B ′ )
+
+
+               / Im(A′ ), i.e., Fix(A) = ∅, we immediately get ΓS (A, B) ≤ |Im(A′ )| · |Im(B ′ )| · ∆S .
+In case that 0 ∈
+Otherwise, we get
+                                                             X
+             ΓS (A, B) ≤ (|Im(A′ )| − 1) · |Im(B ′ )| · ∆S +    |{x ∈ µ0 ∩ νb | 0 = b}|
+                                                                      b∈Im(B ′ )
+                                         ′                   ′
+                          = (|Im(A )| − 1) · |Im(B )| · ∆S + |µ0 ∩ ν0 |,
+
+and the result follows since |µ0 ∩ ν0 | ≤ |Fix(A)|.
+   For the case of G being a finite vector space and A, B affine mappings, we get the following
+corollary by applying the rank-nullity theorem.
+Corollary 3. Let p be a prime and let S : Fnp → Fnp and A, B ∈ AGL(n, Fp ), where A = LA +cA , B =
+LB + cB with LA , LB linear. Let dA and dB denote the rank of LA − I and LB − I, respectively.
+We then have
+                            (
+                              pdA +dB · ∆S                    if cA ∈
+                                                                    / Im(I − LA )
+               ΓS (A, B) ≤      dA          dB         n−dA
+                                                                                  .             (2)
+                              (p − 1) · p · ∆S + p            else
+
+   Suppose S : Fnp → Fnp has a non-trivial affine self-equivalence S ◦A = B ◦S, plugging ΓS (A, B) =
+p into Equation (2) yields pn−(dA +dB ) ≤ ∆S in both cases. If we want to allow many weak keys,
+ n
+
+dA and dB should be rather small, as discussed in Section 4.1. Hence, the differential uniformity of
+such S would be relatively high (unless n is very small).
+Remark 1. Suppose S : Fnp → Fnp has a non-trivial affine self-equivalence S ◦ A = B ◦ S. For ∆S ≤ p
+we obtain dA + dB ≥ n − 1. In [5], it was shown that if S : F82 → F82 is an APN permutation with
+a non-trivial linear self equivalence S ◦ LA = LB ◦ S, then there are essentially only two possible
+classes of (LA , LB ) to consider ([5, Theorem 4]). With our argument, we can exclude the second
+class from consideration, as dA = dB = 3, which is a contradiction to dA + dB ≥ n − 1 = 7.
+
+
+
+                                                                 12
+                                                                                             i
+Example 1. If we identify Fnp by the finite field Fpn and take L as the mapping x 7→ xp , where i
+divides n, we get ker(L − I) = Fpi , hence rank(L − I) = n − i. If S : Fpn → Fpn is such that its
+interpolating polynomial in Fpn [X] only has coefficients in the subfield Fpi , we have ΓS (L, L) =
+pn . There are examples of such S with ∆S ≤ p (e.g., x 7→ x2 fulfills ∆S = 1 for p odd, for
+p = 2, the mapping x 7→ x3 fulfills ∆S = 2). If n is even, we can take i = n/2, in which case
+rank(L − I) + rank(L − I) = n > n − 1.
+
+4.2.1   The Differential-Affine Case
+The case where only one of A or B is a translation and the other an arbitrary affine bijection was
+discussed in [7, Example 1]. We now want to study this special case in more detail.
+    Let A = Tα for α ̸= 0 and B = LB + cB ∈ AGL(n, Fp ) with LB linear and dB = rank(LB − I).
+For S : Fnp → Fnp , Equation (2) yields that ΓS (A, B) ≤ pdB · ∆S . In the case that (A, B) defines a
+self-equivalence of S, i.e., ΓS (A, B) = pn , we obtain ∆S ≥ pn−dB . In case S is a permutation, this
+lower bound on the differential uniformity of S can be improved, as we show in the following.
+    First, we observe the following properties of the order of the linear parts.
+Lemma 2. Let A ∈ AGL(n, Fp ), let LA be the linear part of A, as well as cA = A(0). Then
+                       Pord(L )−1 i
+Aord(LA ) = Tc for c := i=0 A    LA (cA ) and
+                                       (
+                                          ord(LA )     if c = 0
+                              ord(A) =
+                                          p · ord(LA ) otherwise.
+
+Proof. The proof follows from noting that
+                                                                 ord(LA )−1
+                                              ord(LA )
+                                                                    X
+                            Aord(LA ) (x) = LA           (x) +                LiA (cA )
+                                                                    i=0
+                                                 ord(LA )−1
+                                                    X
+                                          =x+                 LiA (cA )
+                                                    i=0
+
+for all x ∈ Fnp and that the order of Tc is either 1 (if c = 0) or p (if c ̸= 0).
+
+    This directly implies that if ord(A) ̸= ord(LA ) we can consider S ◦Tc = S ◦Aord(LA ) = B ord(LA ) ◦
+S, instead of S ◦ A = B ◦ S, and arrive in the differential-affine case.
+    Focusing on the case in which A is a translation, again, this implies that the order of the linear
+part LB of B needs to divide p.
+Lemma 3. Let S : Fnp → Fnp be bijective. Let A, B ∈ AGL(n, Fp ) such that S ◦ A = B ◦ S. Then,
+ord(A) = ord(B). Especially, if A = Tα for α ∈ Fnp \ {0}, and denoting by LB the linear map
+B − B(0), then LpB = I.
+Proof. From S ◦ Tα = B ◦ S it follows that S ◦ A ◦ S −1 = B holds for all x ∈ Fnp . We then have
+S ◦ Ar ◦ S −1 = B r , which implies ord(A) = ord(B). If A = Tα then Lemma 2 implies that ord(LB )
+is either p = ord(Tα ) or 1. In both cases, we get that LpB = I.
+   We then obtain an upper bound on dB .
+
+
+                                                    13
+Lemma 4. Let S : Fnp → Fnp be bijective. Let α ∈ Fnp \{0} and B ∈ AGL(n, Fp ) with B = LB +cB for
+                                                                                        j      k
+a linear mapping LB and cB ∈ Fnp , such that S ◦ Tα = B ◦ S. Then, dB = rank(LB − I) ≤ n(p−1)
+                                                                                           p    .
+
+Proof. By Lemma 3, we obtain (LB − I)p = LpB − I = 0, hence rank((LB − I)p ) = 0. By Sylvester’s
+rank inequality, this yields
+
+                           0 = rank((LB − I)p ) ≥ p · rank(LB − I) − (p − 1)n.
+
+The result follows by rearranging terms and the fact that rank(LB − I) is an integer value.
+                                                                                     np−n           np−n    n
+    Plugging this upper bound on dB into ∆S ≥ pn−dB yields ∆S ≥ pn−⌊ p ⌋ = p⌈n− p ⌉ = p⌈ p ⌉ .
+In summary, we obtain the following corollary which can be seen as a generalization of [7, Item 1
+of Lemma 10].2
+Corollary 4. Let S : Fnp → Fnp . Let A, B ∈ AGL(n, Fnp ), where A = LA + cA and B = LB + cB for
+linear mappings LA , LB and cA , cB ∈ Fnp , respectively, such that ord(A) ̸= ord(LA ) and S ◦ A = B ◦
+                       
+                         ord(LA )
+                                                                                      
+                                                                                          ord(LA )
+                                                                                                      
+                 n−rank LB        −I                                        ⌈n ⌉ n−rank LB         −I
+S. Then, ∆S ≥ p                        . If S is bijective, then ∆S ≥ max p , p
+                                                                             p                           .
+
+Example 2. The (bijective) 5-bit S-box S : F52 → F52 given in [7, Example 1] is an example of an
+S-box for which exists α ̸= 0 and B ∈ AGL(n, Fp ) with dB = 1 such that ΓS (Tα , B) = 25 , but
+differential uniformity strictly lower than 25 and non-maximal linearity.
+
+4.2.2   Tightness and Application
+Let m be a positive integer and f1 , f2 : Fm        m
+                                             p → Fp . Let n := 2m. We study the permutation on
+Fp defined as S : Fp → Fp , (l, r) 7→ (l , r ) with l′ = ℓ + f1 (r), r′ = r + f2 (l′ ). Such a form of S
+  n                 n     n             ′ ′
+
+is known as the 2-round Feistel construction, see Figure 2. As we explain now, by suitable choices
+for the functions f1 and f2 , we can guarantee the existence of A, B ∈ AGL(n, Fp ) with A being a
+translation such that ΓS (A, B) takes the maximal value pn on the one hand, but fulfilling ∆S < pn
+on the other hand.
+Proposition 3. Let f1 , f2 : Fm          m            n    n
+                                  p → Fp and S : Fp → Fp be the 2-round Feistel construction defined
+by f1 and f2 (with n = 2m). Let α ∈ Fp . If f2 has algebraic degree 2, then the mapping Bα : Fnp →
+                                            m
+
+Fnp , (x, y) 7→ (x + α, y + f2 (x + α) − f2 (x)) is in AGL(n, Fp ) and we have
+
+  1. S ◦ T(α,0) = Bα ◦ S, i.e., ΓS (T(α,0) , Bα ) = pn .
+  2. ∆S = pm · max{∆f1 , ∆f2 }.
+Proof. The fact that Bα is affine follows because x 7→ f2 (x + α) − f2 (x) is affine if f2 is of algebraic
+degree 2. Because Bα is a permutation, we have Bα ∈ AGL(n, Fp ). Statement 1 then follows from a
+simple computation (see also Figure 2 for the propagation of the difference (α, 0) through the Feistel
+construction). Statement 2 follows since the two-round Feistel construction defined by f1 and f2 is
+CCZ-equivalent to a parallel application of f1 and f2 . We recall that S : Fnp → Fnp and T : Fnp → Fnp
+are called CCZ-equivalent [14] if there exists A ∈ AGL(2n, Fp ) such that {(x, T (x)) | x ∈ Fnp } =
+A({(x, S(x)) | x ∈ Fnp }) and that CCZ-equivalence preserves the differential uniformity.
+  2 The remaining results of [7, Lemma 10] are easily generalizable, too, but out of scope for this work.
+
+
+
+
+                                                        14
+                                l                                  r
+                               l+α                                 r
+                                                f1
+                                    ′
+                                 l
+                                ′
+                               l +α
+                                                f2
+                                    ′
+                                 l                              r′
+                                ′
+                               l +α                   r + f2 (l + α) − f2 (l′ )
+                                                       ′       ′
+
+
+
+                             Figure 2: A 2-round Feistel construction.
+
+
+Example 3. Let p = 2 and identify Fm                                                     3
+                                   2 by F2m . For f1 and f2 take the APN function x 7→ x over
+                                        2     2                       m+1    n−rank(L    −I)
+F2m . Then, rank(LBα − I) = rank(x 7→ αx + α x) = m − 1 and ∆S = 2        =2          Bα     .
+Example 4. Let p be odd and identify Fm p by Fpm . For f1 and f2 take the planar function x 7→ x
+                                                                                                 2
+
+over Fpm (from the planarity property, we have ∆f1 = ∆f2 = 1). Then, rank(LBα − I) = rank(x 7→
+2αx) = m and ∆S = pm = pn−rank(LBα −I) .
+    These examples show the tightness of the bound given in Corollary 4. Instead of using APN,
+resp., planar functions for f1 and f2 , one can construct S with various tradeoffs between low
+differential uniformity and low rank of LBα − I.
+    If we allow having an arbitrary mapping A ∈ AGL(n, Fp ) in the input instead of a translation,
+we could extend the 2-round Feistel by one more round in the input, to get a 3-round Feistel
+construction. This way, it is possible to obtain a permutation S with ΓS (A, B) = pn for some
+A, B ∈ AGL(n, Fp ), but differential uniformity lower than 2m+1 , resp, pm , as is the limit for the
+2-round Feistel construction.
+    Several ciphers from the literature use S-boxes based on 3-round Feistel networks, and those
+indeed have non-trivial commutants. It is the case of the S-box of iScream [25], as pointed out
+in [4], as well as the ZUC stream cipher (that is part of the 3GPP standard) [22].
+
+
+5    Classification of Linear and Affine Permutations Sharing
+     the Same Cycle Type
+Computing a bijective S-Box S with ΓS (A, B) = pn and A, B affine permutations can be done as
+follows. Choose two affine permutations A, B which share the same cycle type. Then determine
+the cycle structure and compute the corresponding S-boxes via Algorithm 1.
+    One question arising in this context is how to construct all affine bijective mappings which share
+the same cycle type. Once this question is settled, all S-Boxes with the desired property can in
+principle be computed. Indeed those kind of affine mappings exist and its classification has been
+studied since the late 50’s / early 60’s at least. For instance Elspas [21] and Crowell [16] studied
+the linear case, while Wang [38] and Fripertinger [23] focused on the affine one. Proposition 9 and
+10, and their proofs appear in [9, Prop. 2.1]. We give a survey about the whole theory, which has
+not been done before, to our best knowledge. Here, we put a focus on concrete constructions. To
+do so we rewrote the above two propositions and add some details to the proofs. Moreover, we
+
+
+
+                                                 15
+Algorithm 1 S-box Generation
+Require: A, B ∈ AGL(n, Fp ) of the same cycle type
+Ensure: Permutation S with S ◦ A = B ◦ S
+ 1: for all divisors ℓ ∈ N of ord(A) do
+         (A)
+ 2:    Cℓ ← {x ∈ Fnp | ordA (x) = ℓ}
+         (B)
+ 3:     Cℓ ← {x ∈ Fnp | ordB (x) = ℓ}
+ 4: end for
+ 5: initialise empty S-box S
+ 6: for all divisors ℓ ∈ N of ord(A) do
+                (A)
+ 7:    X ← Cℓ                                                                          ▷ X: inputs not used yet
+              (B)
+ 8:    Y ← Cℓ                                                                         ▷ Y : outputs not used yet
+ 9:    while X ̸= ∅ do
+10:       x ←$ X                                                    ▷ sample (not necessarily) random element
+11:       y ←$ Y                                                                    ▷ sample random element
+12:       for j ∈ {0, 1, . . . , ℓ − 1} do
+13:          X ← X \ {Aj (x)}
+14:          Y ← Y \ {B j (y)}
+15:          S(Aj (x)) ← B j (y)                                                                 ▷ define S-box
+16:       end for
+17:    end while
+18: end for
+
+
+
+apply these results to generate A, B with the desired property. We first recall some definitions and
+results on matrices and polynomials.
+Definition 6. Let P (X) ∈ Fp [X] be a nonzero polynomial. If P (0) ̸= 0, then the least positive
+integer e for which P (X) divides X e − 1 is called the order of P (X) and denoted by ord(P (X)).
+If P (0) = 0 then P (X) = X h G(X), G(0) ̸= 0, where h ∈ N and G(X) are uniquely determined;
+ord(P (X)) is then defined to be ord(G(X)).
+Remark 2. If P (X) is an irreducible polynomial of order e then P (X)d has order pt e, where t is
+smallest integer s.t. pt ≥ d (see e.g. [30], Theorem 3.8., p. 86). Hence if two irreducible polynomials
+have the same order then also any power of them. In the sequel we will denote with e instead of
+ord(P (X)) if P (X) is clear from the context for ease of notation.
+Definition 7. Given A ∈ GL(n, Fp ). The characteristic polynomial χA (X) is defined as det(XI −
+A). The minimal polynomial mA (X) = X d + md−1 X d−1 + · · · + m0 is the polynomial of lowest
+positive degree with the property that mA (A) = 0.
+Definition 8. The matrix                                                  
+                                         0       0    ...     0    −a0
+                                       1
+                                                0    ...     0    −a1     
+                                                                           
+                                       0
+                                                1    ...     0    −a2     
+                                                                           
+                                       ..       ..   ..      ..   ..      
+                                       .         .      .     .    .      
+                                             0   0    ...     1    −an−1
+                                                                               Pn−1
+is called the companion matrix of the polynomial P (X) = X n +                          i
+                                                                                i=0 ai X .
+
+
+                                                             16
+   Proofs for the following theorem and proposition can be found in e.g. [24, pp. 190-192].
+Theorem 1. Given A ∈ GL(n, Fp ) with characteristic polynomial χA (X). If χA (X) decomposes
+                Qr ′
+into the product i=1 Pi (X)ei of prime factors Pi (X) then A is similar to
+                                                          
+                                      A1 0         ... 0
+                                    0      A2     ... 0 
+                                                           .
+                                                          
+                                    ..    .. . . ..
+                                    .      .    . .       
+                                           0    0      ...   Ar
+                                                 t
+Thereby Aj is the companion matrix of a Pi j (X), tj ≤ ei . Moreover for each Pi (X) the powers tj
+sum up to ei for the corresponding companion matrices Aj of Pi (X)tj . This matrix is unique for
+A apart from the order of the blocks and called Weierstraß normal form.
+Proposition 4. Given A ∈ GL(n, Fp ) where χA (X) is equal to the minimal polynomial mA (X).
+Then there exists a vector v s.t. A0 v, . . . , An−1 v forms a basis of Fnp . Such a vector is called cyclic.
+If A is a companion matrix of P (X) with P (0) ̸= 0 then e1 is cyclic.
+    A direct consequence of Theorem 1 is the following.
+                                                      Qr
+Corollary 5. Given A ∈ GL(n, Fp ) where χA (X) = i=1 Pi (X)ei = mA (X). Then we have the
+following isomorphisms of algebras:
+                          ( l         )                     m
+                                        ∼ Fp [X]/(χA (X)) =
+                                                          ∼
+                           X                                Y
+                               i
+                Fp [A] :=     A |l ∈ N =                      Fp [X]/(Pi (X)ei ).
+                             i=0                                    i=1
+
+Remark 3. Note, that Fp [X]/(P (X)e ) is a local ring. Indeed its ideals are
+
+                          0 = (P (X)e ) ⊂ P (X)e−1 ⊂ · · · ⊂ (P (X))
+                                                      
+
+
+and the latter is maximal. Hence the invertible elements Fp [X]/(P (X)e )∗ are exactly those not lying
+in (P (X)) and any element U (X) ∈ Fp [X]/(P (X)e ) has a representation of the form E(X)P (X)t , 1 ≤
+t ≤ e with E(X) ∈ Fp [X]/(P (X)e )∗ .
+Proposition 5. Given A ∈ GL(n, Fp ) with χA (X) = mA (X). The linear map ψA,v : Fp [X]/(χA (X)) →
+Fnp , P (X) 7→ P (A)v for a cyclic vector v is a bijection.
+Proof. By Proposition 4 and Corollary 5 the mapping φA,v : Fp [A] → Fnp ,             P (A) 7→ P (A)v is a
+bijection and Fp [A] isomorphic to Fp [X]/(χA (X)).
+Definition 9. Given an affine mapping A = Ta ◦ LA ∈ AGL(n, Fp ) with LA linear.
+  1. For polynomials P (X), U (X) ∈ Fp [X] we define the mappings φP (X) : Fp [X]/(P (X)) →
+     Fp [X]/(P (X)), Q(X) 7→ XQ(X) and φP (X),U (X) : Fp [X]/(P (X)) → Fp [X]/(P (X)), Q(X) 7→
+     XQ(X) + U (X).
+
+  2. We also set φA : Fnp → Fnp , v 7→ Av = LA v + a.
+
+
+
+
+                                                     17
+  3. If additionally χLA (X) = mLA (X) then for u ∈ Fnp and a cyclic vector v of LA , we have
+           P            
+              n−1      i
+     u =      i=0  ui LA v for uniquely determined u0 , . . . , un−1 ∈ Fp . We denote with ULA (X)
+                      Pn−1        i
+                                                                 Pn−1      i
+     the polynomial
+               P        i=0 ui X . Vice Versa given U (X) = i=0 ui X ∈ Fp [X] we denote with
+                   n−1      i
+     uLA ,v =      i=0 ui LA v. If LA and v is clear from the context we just write U (X) or u
+     respectively.
+   Item 2 is introduced to ease notation in the sequel.
+                                                                            −1
+Corollary 6. Given A ∈ GL(n, Fp ) with χA (X) = mA (X). Then φχA (U (X)) = ψA,e 1
+                                                                                  ◦ φA ◦
+ψA,e1 (U (X)).
+                                                                         Qr′
+Definition 10. Let AL∈ GL(n, Fp ) as in Theorem 1 with χA (X) = i=1 Pi (X)ei . Let Fnp be
+                            r
+decomposed as Fnp =         i=1 Xi so that each block Ai has Xi as domain andLcodomain. Let j ∈
+{1, · · · , r}. We define the Pj (X)-primary component Yj as the direct sum    i∈Jj Xi where Jj =
+                  t
+{i | χAi (X) = Pj j (X)for some tj }. Let x ∈ Fn2 be decomposed as x = (x1 , . . . , xr ) with xi ∈ Xi .
+We similarly say that x belongs to Yj if:
+                                                                       t
+                            ∀i ∈ {1, · · · r}, xi ̸= 0 =⇒ χAi (X) = Pj j (X).
+                                          Lm
+Remark 4. It is well known that Fnp =        i=1 Xi .
+
+
+5.1    The Linear Case
+Proposition 6. Given A, B ∈ GL(n, Fp ) where the characteristic polynomials of A and B have
+                                         Qr                           Ql
+the prime factor decomposition χA (X) = i=1 Pi (X)ei and χB (X) = i=1 Qi (X)hi respectively.
+A and B share the same cycle type if and only if l = r and for every Pi (X) there exists a Qj (X)
+with ei = hj and ord(Pi (X)) = ord(Qj (X)).
+Proof. Let us first consider the case that χA (X) = P (X)e with P (X) irreducible, deg(P (X)) = d
+and χA (X) is equal to the minimal polynomial of A. By assumption the matrix A is similar to
+the companion matrix of P (X)e . Thus, without loss of generality, we can assume that A is already
+the companion matrix as the similarity relation preserves the cycle structure. From Proposition
+4 we have that A0 e1 , . . . , An−1 e1 forms a basis of Fnp , where n := de. Given u ∈ Fnp , then u =
+Pn−1             P               
+          i          n−1        i
+  i=0 ui A e1 =      i=0 ui A       e1 for uniquely determined u0 , . . . , un−1 ∈ Fp . Computing the cycle
+of u, i.e. computing A0 u, . . . , Ad u until Ai u = u is equivalent to compute
+                                         n−1                n−1
+                                                    !                 !
+                                         X                  X
+                                      i           i                 i
+                                    A         ui A e1 =         ui A e1 .
+                                       i=0                i=0
+
+Note, that since A is bijective we do not have to deal with preperiods. Computing the cycle of u
+is equivalent to compute the cycle of U (X) among the mapping φP e (X) due to Proposition 5 and
+Corollary 6. This boils down to considering when X i (U (X)) = U (X). If U (X) ∈ F[X]/(P (X)e )∗
+then the length of its cycle is the order X which is the order of P (X)e . If U (X) is not invertible,
+then U (X) = E(X)(P (X))t , 1 ≤ t ≤ e with E(X) ∈ F[X]/(P (X)e )∗ by Remark 3. Thus the cycle
+length of U (X) is equal to the order of X in F[X]/(P (X)e−t ), which is the order of P (X)t−e . Indeed
+
+
+                                                    18
+since E(X) ∈ Fp [X]/(P (X)e )∗ , it holds that X i (U (X)) = U (X) if and only if (X i − 1)P (X)t = 0
+in Fp [X]/(P (X)e−t ), i.e. P (X)e−t divides (X i − 1). Hence if P (X) and Q(X) have the same order
+then any matrix B similar to the companion matrix of Q(X)e will share the same cycle type with
+A by Remark 2.
+    Now consider the general case, i.e. matrices with Weierstraß normal form
+                                                                
+                                            A1 0          ... 0
+                                          0       A2 . . . 0 
+                                   A= .          .. . . ..      ,
+                                                                
+                                          ..      .    . .      
+                                              0    0        ...   Ar
+                  Qr                                                          Pr
+where χA (X) = i=1 Pi (X)ei . Any u ∈ Fnp can uniquely be written as u = i=1 ui , where ui ∈ Xi
+according to Definition 10. Hence the length of the cycle of u is equal to lcm(l1 , . . . , lr ), where li is
+the length of the cycle of ui with respect to Ai . Thus this case boils down to Case 1 as each Ai can
+be treated independently. This proves the statement for Case 2 and finally the proposition.
+    In order to construct two A, B ∈ GL(n, Fp ) with the same cycle type, but not similar, one
+can start with a matrix A in Weierstraß normal form, where mA (X) = χA (X). Then some or all
+irreducible polynomials Pi (X) of χA (X) are exchanged by some polynomials Qi (X) with Qi (X) ̸=
+Pi (X) and ord(Pi (X)) = ord(Qi (X)). The corresponding Weierstraß normal form B is computed
+based on A by modifying some of the blocks Aj according to the change of the irreducible factors.
+Then, any pair (A′ , B ′ ) = (SAS −1 , T BT −1 ), S, T ∈ GL(n, Fp ) is a solution.
+
+5.2    The Affine Case
+Proposition 7 ([26]). Given an affine mapping A = Ta ◦ LA ∈ AGL(n, Fp ) with LA linear. Let
+LA be similar to                                        
+                                    B1 0       ... 0
+                                  0    B2      ... 0 
+                                                         ,
+                                                        
+                                  ..   .. . . ..
+                                  .     . . .           
+                                    0   0       . . . Br
+where w.l.o.g. the (X −1)-primary component, if it exists, corresponds to the last blocks. Then there
+exists a w ∈ Fnp s.t. T−w ◦ A ◦ Tw = Tu ◦ LA , where u belongs to the (X − 1)−primary component.
+Proof. According to Remark 4, we decompose Fnp as Fnp = V ⊕ U, where Q U is the (X − 1)−primary
+                                                                        r
+component or UQ  = {0}. Thus a = v + u, v ∈ V, u ∈ U. It is χ(LA )(X) = i=1 Pi (X)ei (X − 1)e and
+                  r
+χ(LA |V )(X) = i=1 Pi (X)ei . Therefore LA − I is invertible over V and there exists an element
+w ∈ V with (LA − I)(w) = −v. It follows that T−w ◦ A ◦ Tw (X) = LA (X) + LA (w) − w + u + v =
+Tu ◦ LA (X) as requested.
+Corollary 7 ([38]). Given A ∈ AGL(n, Fp ), where (X − 1) ∤ χ(LA ). Then the cycle structure of A
+equals the one of LA .
+
+Proof. In this case U = {0} and thus u = 0.
+    Hence, to generalize Proposition 6 to the affine case it is sufficient to consider affine mappings
+of the form Tu ◦ LA , where u is an element of the (X − 1)− primary component or 0. The parts not
+
+
+                                                       19
+affected by the (X − 1)-primary component are covered by Proposition 6. Therefore we can restrict
+to consider the subcase A = Tu ◦ LA where LA is a companion matrix with minimal polynomial
+(X − 1)e . Let A ∈ GL(n, Fp ) a matrix with cyclic vector e1 ∈ Fnp . To prove the linear case we used
+that φχA (X) and φA share the same cycle structure. We will generalize this fact to the affine case.
+Proposition 8. Let P (X) be a polynomial of degree n, a ∈ Fnp and A = Tu ◦ LA , where LA is the
+companion matrix of P (X). Then φP (X),U (X) and φA share the same cycle type.
+                                                      −1
+Proof. By Proposition 5, ψA,e1 is bijective and thus ψA,e 1
+                                                            exists. It is
+
+                                   A(ψLA ,e1 (Q(X))) = LA (q(A)e1 ) + u                                  (3)
+                −1                                                              −1
+and therefore ψL  A ,e1
+                        ◦ φA ◦ ψLA ,e1 (Q(X)) = XQ(X) + U (X). It follows that ψA,e1
+                                                                                     ◦ φA ◦ ψA,e1 =
+φP (X),U (X) and eventually that φA and φP (X),U (X) share the same cycle structure.
+   We will now show that LA + u and B = LB + u′ ∈ AGL(n, Fp ) share the same cycle structure
+only if mLB (X) is also equal to (X − 1)e and u′ fulfills certain conditions depending on u.
+Corollary 8. Let u ∈ Fnp . Then u belongs to a cycle of length ℓ of A if and only if U (X) belongs
+to a cycle of length ℓ of φA,e1 .
+Proposition 9 ([9, 21]). Let q > 1 be a power of prime p. Let e ≥ 1 and s be its size (in base p)
+s := ⌈logp (e)⌉. Let G(X) = P (X)e be a power of an irreducible polynomial P (X) ̸= X − 1 of degree
+d. Then the permutation φG(X) has the following cycle count:
+
+                cycle length   1   ord(P (X))    ord(P (X))pi , i ∈ J1, s − 1K   ord(P (X))ps
+                                                             i    i−1                     s−1
+                                       q d −1             q dp −q dp              q de −q dp
+                cardinality    1    ord(P (X))            ord(P (X))pi            ord(P (X))ps
+
+
+Proof. First, P (X) = 0 is a fixed point. Let Q(X) ̸= 0 and i ≥ 1 such that φi (Q(X)) = Q(X). It
+is
+                        φiG(X) (Q(X)) = Q(X) ⇐⇒ (X i − 1)(Q(X)) = 0.                         (4)
+    Decomposing Q(X) as Q(X) = Q(X)′ P (X)j with q ′ (X) invertible and 0 ≤ j < e, we obtain
+
+              φiG(X) (Q(X)) = Q(X) ⇐⇒ (X i − 1)P (X)j = 0 ⇐⇒ X i − 1 ∈ (P (X)e−j ),                      (5)
+
+so the least i verifying this equation is precisely ord(P (X)e−j ). With e − j = 1, we conclude  that
+the elements lying on cycles of length ord(P (X)) are the ones belonging to P (X)e−1 \ {0}; there
+                                                                                        
+
+are q d − 1 of them. Otherwise, e − j > 1 and ord(P (X)e−j ) = p⌈logp (e−j)⌉ ord(P (X)). In that
+case, the elements on cycles of length pk ord(P (X)) with 1 ≤ k < s correspond to the elements
+              k              k−1                  k      k−1
+of (P (X)e−p ) \ (P (X)e−p ). There are q dp − q dp          of them. Elements
+                                                                                on cycles of length
+                                                                                            s−1
+ps ord(P (X)) are the remaining ones, that is elements of Fq [X]/(Q(X)) \ P (X)e−p                ; there are
+          s−1
+q de − q dp     of them.
+Proposition 10 ([9, 23]). Let 1 < q be a power of prime p. Let e ≥ 1 and s be its size (in base
+p) s := ⌈logp (e)⌉. Let G(X) = (X − 1)e . Then the cycle structure of φG(X),U (X) depends on the
+nature of U (X) as follows:
+
+
+                                                     20
+  1. if X − 1 | U then its cycle count is:
+
+                              cycle length    1       pi , i ∈ J1, s − 1K          ps
+                                                             i        i−1               s−1
+                                                           q p −q p         q e −q p
+                              cardinality     q                 pi               ps
+
+
+  2. if X − 1 ∤ U and:
+       (a) e is a power of p then all cycles are of length ps+1 (and there are q e /ps+1 of them),
+       (b) e is not a power of p then all cycles are of length ps (and there are q e /ps of them).
+Proof. With ν(Q(X)) we denote the (X − 1)-valuation of Q(X) ∈ Fp [X], i.e. the maximal l ≥ 0
+with (X − 1)l |Q and ν(0) = ∞.
+                                         i
+   Let i ≥ 0 and consider the equation φp (Q(X)) = Q(X) in F[X]/(G(X)). It follows
+   i                           i                                                        i
+ φp (Q(X)) = Q(X) ⇐⇒ X p Q(X) + U (X)S(X)pi = Q ⇐⇒ (X − 1)p Q + U (X)S(X)pi = 0. (6)
+
+   In particular for i ≥ s, Eq. (6) becomes
+
+                                     0Q(X) + U (X)S(X)pi = 0                                         (7)
+
+which has either none or all Q(X) as solutions, depending on whether U (X)S(X)pi ̸= 0 or not,
+that is, whether ν(U (X)S(X)pi ) < e or not.
+
+Case 1) X − 1 | U With i = s , we get ν(U Sps ) = ν(U ) + ν(S(X)ps ) ≥ 1 + (ps − 1) ≥ e so
+U (X)S(X)pi = 0 and all Q(X) are solutions of Eq. (7). Therefore all Q(X) lies on cycles of length
+dividing ps .
+   For i ∈ J0, s − 1K, by decomposing U (X)S(X)pi = (X − 1)ν(U (X)S(X)pi ) Z with X − 1 ∤ Z, Eq. (6)
+becomes:
+              i                              i
+                                                                               i
+                                                                                   
+           φp (Q(X)) = Q(X) ⇐⇒ (X − 1)p Q(X) + (X − 1)ν(U (X)S(X)pi )−p Z = 0
+                                                                               i
+                            ⇐⇒ Q(X) ∈ I − (X − 1)ν(U (X)S(X)pi )−p Z
+                                                  i                                           i
+where I is the ideal generated by (X − 1)e−p . So there are exactly |I| = q p elements located on
+                                                                                i      i−1
+cycles whose length divides pi . Therefore for any i ∈ J0, s − 1K, there are q p − q p     elements on
+cycles of length pi and q e − q s−1 elements on cycles of length ps .
+
+Case 2b) X − 1 ∤ U (X), e not a power of p In that case, ν(U (X)S(X)ps ) = ν(U (X)) +
+ν(S(X)ps ) = 0 + (ps − 1) ≥ e. Therefore, every Q(X) is solution of Eq. (7) (with i = s) and thus
+every Q(X) lies on cycles of length dividing ps . However for i < s, Eq. (6) becomes
+                                                       i
+                              U (X)−1 (X − 1)p Q(X) = −S(X)pi                         (8)
+                                                   i
+                                                      
+but the left-hand side belongs to the ideal (X − 1)p while on the right-hand side we have
+                   i
+                                  i
+                                      
+S(X)pi ∈ (X − 1)p −1 \ (X − 1)p which means that no Q(X) lies on cycles of length pi for
+i < s.
+
+
+                                                      21
+Case 2a) X − 1 ∤ U , e = ps In that case, ν(S(X)ps+1 ) = ps+1 − 1 ≥ ps = e so Eq. (7) with
+i = s + 1 admits all Q(X) as solutions. Thus, all Q(X) lie on cycles of length divisible by ps+1 .
+But for i ≤ s, Eq. (8) has no solution for the same reasons as above, so all Q(X) lie on cycles of
+length ps+1 .
+   So from Proposition 9 and 10 it follows that LA and LB + u with χLA = (P (X))l and χ(LB ) =
+(X − 1)ldeg(P (X)) cannot have the same cycle structure.
+   Thus given an affine mapping A = Tu ◦ LA ∈ AGL(n, Fp )
+                                                            
+                                       A1 0         ... 0
+                                     0      A2 . . . 0 
+                                     ..    .. . . ..        ,
+                                                            
+                                     .      . . .           
+                                       0     0      . . . Ar
+
+where w.l.o.g. Ai are companion matrices, the (X − 1)-primary component, if exists, is made of
+the last blocks and u belongs to the (X − 1)-primary component. To get another affine mapping
+B with the same cycle structure one just has to exchange all blocks Ai conforming to Proposition
+Proposition 6. The blocks belonging to the (X − 1)-primary component stay the same. Here u can
+be exchanged by u′ , where U (X) and u′ (X) fulfill the same condition of Proposition 10. The pairs
+(A′ ,B ′ ), where A′ = M AM −1 , B ′ = N BN −1 , M, N ∈ GL(n, F) cover the sought for general case.
+    In the next section we will prove some facts about the Weierstraß normal form depending on
+the order of A. This has interesting implications for the self-equivalence S ◦ A = B ◦ S.
+
+5.3    Affine and Linear Self-Equivalences – Orders Not a Power of p
+We will now assume that S ◦ A = B ◦ S (i.e., ΓS (A, B) = pn ) and take a deeper look at the
+implications of ord(A) not being a power of p. Hence, let us write ord(A) = pm · d with m maximal.
+                                                                                       m
+Without loss of generality, we can assume that m = 0, as we can simply consider Ap instead of
+A. Thus, we will assume that ord(A) = d is not divisible by p. Then, we note that by Lemma 2,
+ord(A) ∈ {ord(LA ), p · ord(LA )}, implying that ord(A) = ord(LA ). But then ord(LA ) is not a
+multiple of p, implying that LA is similar to a certain block-diagonal matrix. The next lemma is
+a well-known consequence on the theory given before. Still we give the proof to ease following the
+results.
+Lemma 5. Let L be a linear permutation of Fnp and let k = dim(Fix(L)). If ord(L) is not a multiple
+of p, then L is similar to                       
+                                            I 0
+                                                    ,
+                                            0 L′
+where I is the k × k identity matrix and L′ a linear permutation on Fn−k
+                                                                     p   without any non-trivial
+fixed points.
+
+Proof. By Remark 2 we have that mL (X) is the product of distinct irreducible polynomials of
+multiplicity 1. Moreover in case of k ≥ 1, we have mL (X) = (X − 1)G(X) with G(1) ̸= 0. Hence
+in the Weierstraß normal form the Blocks Ai belonging to the (X − 1)-primary component are
+1 ∈ GL(1, Fp ). This ends the proof.
+   This similarity can easily be translated to affine maps.
+
+
+                                                22
+Proposition 11. Let A ∈ AGL(n, Fp ) and let A = LA + cA with LA linear and cA ∈ Fnp . If ord(A)
+is not a multiple of p, then there exist Q ∈ AGL(n, Fp ) such that
+                                                          
+                                           −1       I 0
+                                         Q AQ =
+                                                    0 L′
+where I is the k × k identity matrix (k = dim(Fix(LA ))) and L′ a linear permutation on Fn−k
+                                                                                           p
+without any non-trivial fixed points. Additionally, Fix(A) = Fix(LA ) + cQ with cQ = Q(0).
+Proof. We know from Lemma 2 that ord(A) ∈ {ord(LA ), p·ord(LA )}. Since ord(A) is not a multiple
+of p, this implies that ord(A) = ord(LA ), and ord(LA ) cannot be a multiple of p. Hence, we know
+from the previous lemma that there exists a linear permutation LQ such that
+                                                          
+                                                    I 0
+                                      L−1  L L
+                                            A Q  =           ,
+                                       Q             0 L′
+where I is the k × k identity matrix and L′ a linear permutation on Fn−k
+                                                                     p   without any non-trivial
+fixed points. Hence, L−1
+                      Q  AL Q is the affine map defined  by
+                                               
+                                           I 0
+                                   x 7→           · x + L−1
+                                                         Q (cA ).
+                                           0 L′
+But ord(A) = ord(LA ) also implies that
+                                         ord(LA )−1              i
+                                            X           I    0
+                                0=                                     · L−1
+                                                                          Q (cA ).
+                                                        0    L′
+                                            i=0
+
+Hence, the first k coordinates of L−1                              ′
+                                   Q (cA ) need to be zero. Since L has no non-trivial fixed points,
+                ′                                           ′
+meaning that L − I has full rank, there needs to exist a cQ ∈ 0 × Fn−k
+                                                                 k
+                                                                     p   such that
+                                              
+                                     I    0
+                                                   · c′Q − c′Q = −L−1
+                                                                   Q (cA ).
+                                     0    L′
+By defining cQ as LQ (c′Q ) and Q as the map x 7→ LQ (x) + cQ , we get that
+                                                        
+                                                   I 0
+                                       Q−1 AQ =            .
+                                                   0 L′
+   At last, we note that 0 = Q−1 AQ(0) has to hold, which implies that 0 = A(cQ ) − cQ . In other
+words, cQ is a fixed point of A, and therefore Fix(A) = Fix(LA ) + cQ .
+   Since ord(A) = ord(B) has to hold if S is bijective, and the argument applies for both, A and
+B, we get the following corollary.
+Corollary 9. Let S : Fnp → Fnp be bijective and A, B ∈ AGL(n, Fp ) with S ◦ A = B ◦ S. Let
+LA = A − A(0) be the linear part of A. If ord(A) = dpm for d not a multiple of of p, there exist
+affine maps QA , QB ∈ AGL(n, Fp ) such that for Ŝ defined as QB ◦ S ◦ QA it holds that
+                                                        
+                                      I 0           I    0
+                                Ŝ ◦           =             ◦ Ŝ,
+                                       0 L′A        0 L′B
+                                                                  m
+where I is the k × k identity matrix (k = dim(Fix(LpA ))) and L′A , L′B are linear permutations on
+Fn−k
+ p   without any non-trivial fixed points.
+
+                                                        23
+Proof. The result follows from the previous proposition and the fact that, if ord(A) = dpm , then
+       m                                                                         m      m
+ord(Ap ) = d and a self-equivalence S ◦A = B◦S implies the self-equivalence S ◦Ap = B p ◦S.
+   In other words, if (A, B) is an affine self-equivalence of S with ord(A) = ord(B) not being a
+multiple of p then S is affine equivalent to S ′ with a linear self-equivalence, and the mappings
+belonging to the linear self-equivalences are similar to the block-diagonal matrix described above.
+
+
+6     Differential Attacks Against Conjugate Ciphers
+As hinted in [4, Appendix A], commutative cryptanalysis has an intricate relationship with differen-
+tial cryptanalysis, but also with differential cryptanalysis of conjugate ciphers. Such a methodology
+consists in studying a function F : Fn2 → Fn2 by considering equations of form
+
+                          H ◦ F ◦ H −1 (x + ∆in ) = H ◦ F ◦ H −1 (x) + ∆out ;
+
+where H : Fn2 → Fn2 is a well-chosen bijection. This is in line with the work of Beierle, Canteaut &
+Leander [6] which first investigated the relationship between non-linear invariants/approximations
+of F and the linear invariants/approximations of H ◦ F ◦ H −1 .
+    Standard differential cryptanalysis naturally corresponds to H = I and such a generalization is
+actually interesting only if H is non-linear as the differential properties of a function are preserved
+by affine equivalence.
+    Another line of papers [12, 15, 11, 10] tackles a similar problem from a group-theoretic perspec-
+tive. In particular, Civino, Blondeau & Sala [15] consider equations of a vectorial Boolean function
+F : Fn2 → Fn2 of the form
+                                      F (x ⋄ ∆in ) = F (x) ⋄ ∆out ;
+where ⋄ : Fn2 × Fn2 → Fn2 is an Abelian group operation for Fn2 . This generalizes the usual case which
+corresponds to the case where ⋄ is the bitwise addition.
+    The objective of this section is to bridge the gap between these three cryptanalysis approaches.
+The link between commutative cryptanalysis and differential cryptanalysis of conjugates is recalled
+in Section 6.1, while the link between the latter technique and differential cryptanalysis with alterna-
+tive group laws is detailed in Section 6.3. Finally, we provide examples extracted from [15, 10, 4, 3]
+to illustrate these intricate links. In the following, for any bijection H : Fn2 → Fn2 and any function
+F : Fn2 → Fn2 , we denote by F H the conjugate of F by H, that is, F H := H ◦ F ◦ H −1 .
+
+6.1    Differential Cryptanalysis of Conjugates and Commutative Crypt-
+       analysis
+Let us recall the link between commutation and conjugation that is shown in [4, Appendix A]. Let
+                                                                                              FH
+F, H : Fn2 → Fn2 with H a bijection and ∆in , ∆out ∈ Fn2 . A probability-1 differential ∆in −−→ ∆out
+corresponds to a constant derivative of F H , i.e.:
+
+                    ∀x ∈ Fn2 ,   H ◦ F ◦ H −1 (x + ∆in ) − H ◦ S ◦ H −1 (x) = ∆out .                (9)
+
+Eq. (9) can equivalently be written as T∆out ◦ H ◦ F ◦ H −1 = H ◦ F ◦ H −1 ◦ T∆in , but also as
+ H −1             H −1                                            −1
+T∆ out ◦ F = F ◦ T∆in , by conjugating the latter expression by H    .
+
+
+
+                                                   24
+    This proves that the differentials with probability 1 of the conjugate function F H correspond
+to commutation relations with probability 1 through the original function F . In the probabilistic
+case, the same reasoning proves that:
+                                                              −1     −1
+                                                           H       H
+                               ΓF H (T∆in , T∆out ) = ΓF (T∆ in , T∆out );                        (10)
+   This is summarized in the following proposition.
+Proposition 12 (Conjugation and commutation). Let F, H : Fn2 → Fn2 , with H a bijection. Study-
+ing the differential properties of F H is equivalent to studying the commutative properties of F with
+                                               −1
+respect to commutants among the group {TcH | c ∈ Fn2 } = H −1 T H; where the group of translations
+is denoted by T := {Tc | c ∈ Fn2 }.
+    Proposition 12 is the differential counterpart of the work of Beierle, Canteaut & Leander [6].
+Indeed, commutative properties of a block cipher are related to differential properties of its conju-
+gates, in the same way as non-linear approximations (and in particular invariants) are related to
+linear properties of the conjugates.
+    However, Proposition 12 also points out that the considered class of commutants is really re-
+strictive. Indeed, H −1 T H is a conjugate of the group T and this implies that, like T , H −1 T H is
+an Abelian 2-elementary regular group.
+    A group G is said to be 2-elementary if each non-zero element is of order 2. A group G ⊆
+Perm(Fn2 ) is said to be regular if it satisfies
+                                 ∀(x, y) ∈ Fn2 ,   ∃! g ∈ G, g(x) = y.
+   The conjugation of T (or the regularity) in particular implies that H −1 T H \ {I} contains only
+involutions without fixed points.
+   For these reasons, differential cryptanalysis of a conjugate cipher can only provide exact results
+                                                                         F
+about (either deterministic or probabilistic) commutations relations A − → B where A, B : Fn2 → Fn2
+are strongly constrained. For instance, it cannot exactly handle pairs (A, B) where one of the
+commutants is not a fixed-point-free involution (because of the 2-elementarity) or pairs for which
+there exists x ∈ Fn2 , such that A(x) = B(x) (because of the regularity). Nonetheless, for any of
+these situations, it is still possible to approximate A and B by two elements of a given H −1 T H to
+                                                                             F
+obtain an approximation on the number of solutions of a given relation A −   → B.
+
+6.2    Elementary Regular Subgroups of the Symmetric Group
+In the following, 0 always stands for the identity element of the group (Fn2 , +). In their paper [15],
+Civino, Blondeau & Sala present a cryptanalysis framework based on alternative group laws. Such
+an operation is built by first considering a regular 2-elementary Abelian subgroup G ⊆ Perm(Fn2 )
+of the symmetric group. In particular, if G is regular, then {g(0) | g ∈ G} is the full space Fn2 .
+We can then enumerate G as G = {ga | a ∈ Fn2 } where ga is the unique function g ∈ G that
+satisfies g(0) = a. Such a group mimics the group of translations T := {Ta : x 7→ x + a} which is
+indeed made of fixed-point-free involutions (except T0 = I), which commute one with the others,
+and where the only one that satisfies Ta (x) = y is Tx+y . For these reasons, we reserve the notation
+T = {Ta | a ∈ Fn2 } to regular subgroups of Perm(Fn2 ) where for any a ∈ Fn2 , we have Ta (0) = a.
+    Let us clarify this mimicry. First, it is possible to build a group law ⋄ for which the group of
+translations is any regular 2-elementary (Abelian) subgroup of Perm(Fn2 ). The following proposition
+is the keystone of [15].
+
+
+                                                   25
+Proposition 13 (Group law based on a regular subgroup). Let T ⊆ Perm(Fn2 ) be a regular Abelian
+subgroup of the symmetric group. Let us define the operator ⋄ : Fn2 × Fn2 → Fn2 as:
+
+                                       ∀x, y ∈ Fn2 ,   x ⋄ y := Tx (y).
+
+Then (Fn2 , ⋄) is an Abelian group whose identity element 0⋄ satisfies 0⋄ = 0. Furthermore T
+coincides with its group of translations.
+Proof. Let us first observe that ⋄ is well-defined. It is a commutative operator because for any
+x, y ∈ Fn2 we have:
+
+                        x ⋄ y = Tx (y) = Tx (Ty (0)) = Ty (Tx (0)) = Ty (x) = y ⋄ x.
+
+Furthermore, for any x ∈ Fn2 , we have by definition x ⋄ 0 = Tx (0) = x so 0 is the identity element.
+As Tx−1 ∈ T , there exists y such that Tx−1 = Ty . We then observe that
+
+                             x ⋄ y = Tx (y) = Tx (Ty (0)) = Tx (Tx−1 (0)) = 0;
+
+which makes y the inverse of x. Finally for any x, y, z ∈ Fn2 , we observe that:
+
+                  x ⋄ (y ⋄ z) = Tx (Ty (z)),   and     (x ⋄ y) ⋄ z = Tx (y) ⋄ z = TTx (y) (z).
+
+But TTx (y) satisfies TTx (y) (0) = Tx (y) and Tx ◦ Ty belongs to T and also satisfies Tx ◦ Ty (0) = Tx (y).
+By the regularity of T , we necessarily have that TTx (y) = Tx ◦ Ty and therefore ⋄ is associative. So
+(Fn2 , ⋄) is indeed an Abelian group. Furthermore, for any a ∈ Fn2 , the function x 7→ x ⋄ a coincides
+by construction with Ta .
+Remark 5. The previous proposition is stated without supposing that T is 2-elementary. If it is
+the case, then for any x ∈ Fn2 , we have Tx−1 = Tx and therefore x is its own inverse for the group
+law ⋄. In the following, this will always be the case. Furthermore, by construction we have 0⋄ = 0.
+Therefore, we no longer make a distinction between the two identity elements and always use the
+notation 0 for the identity element.
+   We can also go further in the parallel between such a group T and the group of translations
+thanks to the following well-known result.
+Proposition 14. Up to isomorphism, there exists a single 2-elementary group of order 2n , which
+is Fn2 .
+
+    So any 2-elementary regular subgroup T of Perm(Fn2 ) is isomorphic to the group of translations
+T . But due to a result of Dixon [19, proof of Lemma 1], we can be even more precise as two
+isomorphic regular subgroups of Sn are necessarily conjugate.
+Proposition 15 (Isomorphic and conjugate regular subgroups [19]). Let n ≥ 1 and let Sn be the
+symmetric group of J0, n − 1K. Let G, K be two regular subgroups of Sn such that there exists a
+group isomorphism ϕ : G → K. Then there exists σ ∈ Sn such that σKσ −1 = G.
+Proof. (Adapted from [19, Proof of Lemma 1]) Let us define the bijection σ : J0, n − 1K → J0, n − 1K
+as:
+                                 ∀g ∈ G, σ(g(0)) := ϕ(g)(0).                                    (11)
+
+
+                                                       26
+The bijection σ is well-defined. Indeed, G is regular so {g(0) | g ∈ G} = J0, n − 1K, but we also
+have {ϕ(g)(0) | g ∈ G} = {k(0) | k ∈ K} = J0, n − 1K because ϕ is bijective and K is regular. By
+definition we also note that:
+                                  ∀g ∈ G, g(0) = σ −1 (ϕ(g)(0)).                             (12)
+     Let us enumerate K as K = {ki | i ∈ J0, n − 1K} where ki ∈ K is the unique k ∈ K such that
+ki (0) = i.
+     Let g ∈ G and let us consider σ ◦ g ◦ σ −1 . Let i ∈ J0, n − 1K and let us denote ge = ϕ−1 (ki ) and
+observe that by construction we have:
+                                   g )(0) = ϕ(ϕ−1 (ki ))(0) = ki (0) = i.
+                                 ϕ(e                                                                (13)
+Then it holds that:
+                                 σ ◦ g ◦ σ −1 (i) = σ ◦ g ◦ σ −1 (ϕ (e
+                                                                     g ) (0))                       (14)
+                                                  = σ ◦ g (e
+                                                           g (0))                                   (15)
+                                                  = σ (g ◦ ge(0))                                   (16)
+                                                  = ϕ (g ◦ ge) (0)                                  (17)
+                                                  = ϕ(g) ◦ ϕ(e
+                                                             g )(0)                                 (18)
+                                                  = ϕ(g)(i).                                        (19)
+Eq. (14) comes from Eq. (13); Eq. (15) from Eq. (12); Eq. (16) is only a different bracket grouping;
+Eq. (17) comes from Eq. (11); Eq. (18) is due to the morphism property of ϕ and finally Eq. (19)
+is again due to Eq. (13).
+    All in all, it holds that σgσ −1 = ϕ(g), and this implies that σGσ −1 = K.
+    Let T = {Ta | a ∈ Fn2 } be a 2-elementary regular subgroup of Perm(Fn2 ) and T = {Ta : x 7→
+x + a | a ∈ Fn2 } be the group of translations for the usual addition law.
+    There therefore exists σ such that σT σ −1 = T . This also implies that there exists a bijection
+ψ : Fn2 → Fn2 which satisfies:
+                                   ∀a ∈ Fn2 , σ ◦ Tψ(a) ◦ σ −1 = Ta .                           (20)
+By evaluating the previous equations at point σ(0), we obtain:
+                 ∀a ∈ Fn2 ,   σ ◦ Tψ(a) (0) = σ(0) + a,        ⇐⇒     σ(ψ(a)) = σ(0) + a.
+                                            −1
+In other words, for a given σ such σT σ = T , there exists a single ψ satisfying Eq. (20) and it is
+defined as:
+                                ∀a ∈ Fn2 , ψ(a) := σ −1 (σ(0) + a).
+   Let c, a ∈ Fn2 . The group T being Abelian, it holds that Tc ◦ Tψ(a) = Tψ(a) ◦ Tc , i.e., Tc ◦ Tψ(a) ◦
+  −1
+Tc = Tψ(a) . But as T is also 2-elementary, any element is its own inverse so Tc ◦ Tψ(a) ◦ Tc = Tψ(a) .
+   This implies that for any σ, ψ satisfying Eq. (20), it also holds that for any c ∈ Fn2 :
+                               ∀a ∈ Fn2 ,   σ ◦ Tc ◦ Tψ(a) ◦ Tc ◦ σ −1 = Ta .                       (21)
+   In other words, σ can be replaced by σ ◦ Tc for any c ∈ Fn2 . In particular, with c = σ −1 (0), we
+observe that σ ◦ Tσ−1 (0) (0) = σ(σ −1 (0)) = 0, so without loss of generality, we can always consider
+                                            −1
+σ such that σ(0) = 0. In that case ψ = σ          and Eq. (20) can be simplified into:
+                                  ∀a ∈ Fn2 ,     σ ◦ Tσ−1 (a) ◦ σ −1 = Ta .
+   We restate this in the following proposition.
+
+
+                                                      27
+Proposition 16. Let T = {Ta | a ∈ Fn2 } be a 2-elementary regular subgroup of Perm(Fn2 ) and
+T = {Ta : x 7→ x + a | a ∈ Fn2 } be the group of translations for the usual addition law. Then there
+exists σ ∈ Perm(Fn2 ) such that:
+                                   ∀a ∈ Fn2 ,    σ ◦ Tσ−1 (a) ◦ σ −1 = Ta .                            (22)
+
+6.3     Differential Cryptanalysis of Conjugates and ⋄-Differential Crypt-
+        analysis
+6.3.1   Comparative Study
+As already explained, the authors of [15], but also the ones of [10], consider equations of a Boolean
+function F : Fn2 → Fn2 of the form:
+                                        F (x ⋄ ∆in ) = F (x) ⋄ ∆out ;
+where ⋄ : Fn2 ×Fn2 → Fn2 is an Abelian group operation defined as in Proposition 13 for a 2-elementary
+regular subgroup T ⊆ Perm(Fn2 ). This is equivalent to saying that they only consider group laws ⋄
+that are commutative and for which each element x ∈ Fn2 is its own inverse. In the following, we
+translate the framework of [15, 10] into the differential cryptanalysis of some conjugate function.
+Remark 6. We stress that the relation between alternative group laws and conjugation is beyond
+any doubt well-known by the authors of [12, 15, 11, 10] and mentioned at multiple times in these
+papers. The novelties of the following formulation is that it relates this technique to commonly-used
+tools and notions of standard cryptanalysis. Furthermore, this dictionary used in one way or the
+other provides more examples to each approach.
+    The notion of ⋄-differential probability is defined in [15] for any ordered pair (∆in , ∆out ) ∈ (Fn2 )2
+as:
+                                          1
+                     p⋄F (∆in , ∆out ) := n |{x ∈ Fn2 | F (x ⋄ ∆in ) = F (x) ⋄ ∆out }|.
+                                         2
+    We can introduce the size of the associated set of solutions Γ⋄F (∆in , ∆out ) that we define as:
+                       Γ⋄F (∆in , ∆out ) := |{x ∈ Fn2 | F (x ⋄ ∆in ) = F (x) ⋄ ∆out }|.
+By Proposition 16, there exists H : Fn2 → Fn2 such that:
+                                  ∀a ∈ Fn2 ,    H ◦ TH −1 (a) ◦ H −1 = Ta .
+   Then, Γ⋄F (∆in , ∆out ) can be given as
+        Γ⋄F (∆in , ∆out ) = |{x ∈ Fn2 | T∆out ◦ F (x) = F ◦ T∆in (x)}|
+                        = |{x ∈ Fn2 | H −1 ◦ TH(∆out ) ◦ H ◦ F (x) = F ◦ H −1 ◦ TH(∆in ) ◦ H(x)}|
+                              −1                     
+                                H            H −1
+                        = ΓF TH(∆    in ) , TH(∆out )   .
+
+   Combined with Eq. (10), we obtain the following proposition.
+Proposition 17 (⋄-differential, conjugation & commutation). Let (Fn2 , ⋄) be an Abelian group
+such that T := {x 7→ x ⋄ c | c ∈ Fn2 } is 2-elementary and regular. Let H : Fn2 → Fn2 such that:
+∀a ∈ Fn2 , H ◦ TH −1 (a) ◦ H −1 = Ta . Then, it holds that
+                                       −1                   
+                                                    H −1
+               Γ⋄F (∆in , ∆out ) = ΓF TH(∆
+                                        H
+                                                                                          
+                                            in ) , TH(∆out )   = ΓF H TH(∆in ) , TH(∆out ) . (23)
+
+
+                                                      28
+    In other words, Proposition 17 states that studying the ⋄-differential properties of F is equiv-
+alent to either studying the differential properties of its conjugate F H or the commutation with
+                                     −1
+commutants among the group T H .
+    Stated otherwise, the two methodologies from [15, 10] and from [4] coincide: despite the clear
+difference of flavors, they both study the differential properties of a conjugate cipher EkH decomposed
+as
+                                                 (R)         (1)
+                                   EkH = H ◦ Fk ◦ . . . ◦ Fk ◦ H −1 ,
+                                                                             (r)
+by leveraging weaknesses of the conjugate round functions (Fk )H for any r. We also note that
+both approaches are nourished from the other point-of-view.
+   In order to use this dictionary in both ways, we clarify that such H is in practice easy to build.
+Lemma 6 (Characterization of H). Let (Fn2 , ⋄) be an Abelian group such that T := {x 7→ x ⋄ c | c ∈
+Fn2 } is 2-elementary and regular. Let H : Fn2 → Fn2 . Then H satisfies ∀a ∈ Fn2 , H ◦TH −1 (a) ◦H −1 =
+Ta if and only if H is a group isomorphism from (Fn2 , ⋄) to (Fn2 , +).
+
+Proof. The mapping H satisfies the first condition if and only if it holds that:
+
+                           ∀ x, y ∈ Fn2 ,      x ⋄ y = Ty (x) = H −1 ◦ TH(y) ◦ H(x).
+
+This is naturally equivalent to:
+
+                         ∀ x, y ∈ Fn2 ,     H(x ⋄ y) = TH(y) (H(x)) = H(x) + H(y).
+
+
+
+     Because (Fn2 , ⋄) is actually an n-dimensional F2 -vector space, we can fix ourselves a basis
+(b1 , . . . , bn ) such that any element x ∈ Fn2 can be uniquely decomposed as x = y1 b1 ⋄ y1 b1 ⋄ . . . ⋄ yn bn ,
+with yi ∈ F2 for all i. By Lemma 6, an isomorphism H must therefore satisfy:
+                                                                n
+                                                                X
+                                          ∀x ∈ Fn2 ,   H(x) =         yi H(bi ).
+                                                                i=1
+
+  Building such a H is therefore equivalent to selecting a basis (B1 , . . . , Bn ) of (Fn2 , +), defining
+H(bi ) = Bi for any i, and expanding the definition by linearity.
+
+6.3.2    About the Weak-Key Space of [15].
+The authors of [15] introduced a weak-key space denoted by W ⋄ , which is defined as:
+
+                                            W ⋄ := {k ∈ Fn2 | Tk = Tk }.
+
+Remark 7. The set W ⋄ is defined as W ⋄ = {k ∈ Fn2 | Tk ∈ T } in [11]. Both definitions coincide
+because T is regular, so the condition Tk ∈ T necessarily implies that Tk and Tk must coincide
+because Tk (0) = k = Tk (0).
+   From the conjugate point-of-view, W ⋄ can be described as:
+
+      W ⋄ = {k ∈ Fn2 | Tk = Tk } = {k ∈ Fn2 | Tk = H −1 ◦ TH(k) ◦ H} = {k ∈ Fn2 | TkH = TH(k) }.
+
+
+
+                                                         29
+   In other words, W ⋄ is the set of k for which the conjugate of Tk is still a constant addition,
+with a possibly different constant. But as function F : Fn2 → Fn2 is affine with L as linear part if
+and only if it satisfies:
+                                                           1 if ∆out = L(∆in )
+                                         h          i 
+                                              F
+                   ∀∆in , ∆out ∈ Fn2 , Pr ∆in −
+                                              → ∆out =                           ;
+                                                           0     otherwise
+
+we obtain the following definition of W ⋄ .
+Lemma 7 (W ⋄ as a weak-key space). Let (Fn2 , ⋄) be an Abelian group such that T := {x 7→ x⋄c | c ∈
+Fn2 } is 2-elementary and regular. Let H : Fn2 → Fn2 such that: ∀a ∈ Fn2 , H ◦ TH −1 (a) ◦ H −1 = Ta .
+Then,                                                               
+                                                               TH
+              W ⋄ = {k ∈ Fn2 | ∀ ∆in , ∆out ∈ Fn2 ,    Pr ∆in −−k→ ∆out = 1∆in (∆out )};
+
+where 1x (y) = 1 if x = y and 0 otherwise.
+     The description of W ⋄ in Lemma 7 explains the fact that it is indeed a weak-key space: whenever
+k belongs to W ⋄ , any differential transition through TkH is deterministic. Stated otherwise, such a
+transition only depends on the differences and is independent of the actual values of the considered
+pair.
+     While Lemma 7 clearly outlines the importance of the set W ⋄ in such a study, its structure can
+still be clarified. This is the purpose of Lemma 8, which relies on the notion of linear structures. In
+the following, we denote by D∆ F the derivative of a function F : Fn2 → Fn2 with respect to ∆ ∈ Fn2
+for the usual addition law, i.e. D∆ F (x) = F (x + ∆) − F (x).
+Definition 11 (Linear structure). Let F : Fn2 → Fn2 . Let ∆ ∈ Fn2 . The difference ∆ is said to be a
+linear structure of F if the derivative D∆ F is a constant function. The set of linear structures of
+F is denoted by EF , that is:
+
+                        EF := {∆ ∈ Fn2 | ∀ x ∈ Fn2 , D∆ F (x) = F (∆) − F (0)}.
+
+Lemma 8 (W ⋄ as linear space of H). Let (Fn2 , ⋄) be an Abelian group such that T := {x 7→ x⋄c | c ∈
+Fn2 } is 2-elementary and regular. Let H : Fn2 → Fn2 such that: ∀a ∈ Fn2 , H ◦ TH −1 (a) ◦ H −1 = Ta .
+Then, W ⋄ = EH .
+Proof. Starting from the first definition of W ⋄ , we observe that:
+
+                               W ⋄ = {k ∈ Fn2 | Tk = Tk }
+                                   = {k ∈ Fn2 | Tk = H −1 ◦ TH(k) ◦ H}
+                                   = {k ∈ Fn2 | H ◦ Tk = TH(k) ◦ H}
+                                   = {k ∈ Fn2 | ΓH (Tk , TH(k) ) = 2n }
+                                   = EH ;
+
+where we use the fact that commutations with constant addition corresponds to differential tran-
+sitions. The last equality holds because the value of a constant derivative Dk H is necessary
+H(k) − H(0) but we have by construction that H(0) = 0.
+    In the light of the following standard results, see for instance [28], the notion of linear structure
+is relatively well understood and gives new insight on this set of weak keys.
+
+                                                      30
+Lemma 9 (Standard properties of linear structures). Let F : Fn2 → Fn2 . Then:
+  1. EF is a linear space and the restriction of F to EF is affine.
+  2. If F is bijective then EF −1 = F (0) + F (EF ) and in particular dim(EF ) = dim(EF −1 ).
+  3. [28, Theorem 3] Let r = dim(EF ). Then there exists a linear bijection A such that F ◦ A can
+     be decomposed as:
+
+                          F ◦ A(x1 , . . . , xn ) = L(x1 , . . . , xr ) + Fe(xr+1 , . . . , xn );
+
+     where L : Fr2 → Fn2 is linear and Fe : Fn−r
+                                             2   → Fn2 satisfies EFe = {0}.
+Corollary 10 (Dimension of EF ). Let F : Fn2 → Fn2 . Then, deg(F ) ≤ n − dim(EF ). If F is not
+affine, then dim(EF ) ≤ n − 2. In particular, if dim(EF ) = n − 2, we have deg(F ) = 2.
+Proof. The fact that for any F , it holds that deg(F ) ≤ n − dim(EF ) is a consequence of the third
+item of Lemma 9: F is equivalent to a function which can only be non-linear in its n − dim(EF )
+last variables. If dim(EF ) = n − 2, then F is of degree at most 2. However, it must be of degree
+exactly 2 because the linear space of an affine function is the full space Fn2 .
+
+Upper bound on W ⋄ = EH . This understanding of linear structures can then be applied to our
+case. Recall that in order to be an interesting a change of variables, H must be non-linear. In light
+of Corollary 10, it then satisfies dim(EH ) ≤ n − 2. The fact that dim(W ⋄ ) ≤ n − 2 that is stated in
+[11, Proposition 4.1] can then be seen as a consequence of this more general case.
+
+Lower bound on W ⋄ = EH . Civino, Blondeau & Sala actually choose H with at least one
+non-trivial linear structure. This is guaranteed whenever T is a subgroup of the affine group. The
+following proposition is adapted from the work of Caranti, Dalla Volta & Sala [12] where it is stated
+in a more general context.
+Proposition 18 (Non-trivial weak-key space [12]). Let T be a 2-elementary regular subgroup of
+the affine group AGL(n, F2 ). Then T ∩ T ̸= {I}, and thus W ⋄ = {k ∈ Fn2 | Tk ∈ T ∩ T } =
+                                                                                        ̸ {0}.
+Proof. (Adapted from [12]) For any x, we can by hypothesis decompose Tx as Tx = Tx ◦ Lx where
+Lx is linear. Because Tx2 = I, it holds for any z ∈ Fn2 that:
+
+                           z = Lx (Lx (z) + x) + x = L2x (z) + Lx (x) + x.
+
+In particular with z = 0, we observe that Lx (x) = x. Therefore, we also get L2x = I. Let x, y ∈ Fn2 .
+Then:
+
+                                       Tx Ty Tx = Tx Lx Ty Tx Lx
+                                                  = Tx Lx Ty+x Lx
+                                                  = Tx TLx (y+x) Lx Lx
+                                                  = Tx+Lx (y+x)
+                                                  = TLx (x)+Lx (y+x)
+                                                  = TLx (y) ;                                       (24)
+
+
+                                                        31
+where we successively use the decomposition of Tx , the fact that Ty Tx = Ty+x , the fact that
+Lx Ty+x = TLx (y+x) Lx because Lx is linear, then L2x = I and finally x = Lx (x) and the linearity
+of Lx again. In particular, we observe that Tx Ty Tx ∈ T for any x, y ∈ Fn2 . This implies that the
+function F : T × T → T that is defined as:
+
+                                       F : (Tx , Ty ) 7→ Tx Ty Tx ;
+
+is actually well-defined. It corresponds to the action by conjugation of T on the set T as Tx−1 = Tx
+for any x in our case. As for any action of a p-group H on a set Z, the orbit-stabilizer theorem
+states that the number of elements that are H-invariants is equal to |Z| modulo p. In our case, the
+set Z of T -invariants is defined by:
+
+                                 Z := {Ty | Tx Ty Tx = Ty ∀x ∈ Fn2 }
+
+and it must be of even cardinality. As it contains T0 = I, it must contain at least a non-trivial
+element. To conclude, we now show that Z is actually equal to T ∩ T . Indeed, we have:
+
+                                Z = {Ty | TLx (y) = Ty , ∀ x ∈ Fn2 }
+                                  = {Ty | Lx (y) + y = 0, ∀ x ∈ Fn2 }
+                                  = {Ty | Ly (x) + x = 0, ∀ x ∈ Fn2 }
+                                  = {Ty | Ly = I}
+                                  = {Ty | Ty = Ty }
+                                  = T ∩ T.
+
+The third equality holds because for any x, y ∈ Fn2 , we have:
+
+                     Lx (y) + y = Tx (y) + y + x = Ty (x) + y + x = Ly (x) + x.
+
+
+
+Corollary 11. Let H : Fn2 → Fn2 be bijective. Let us suppose that H ◦ Tc ◦ H −1 is affine for any
+c ∈ Fn2 . Then dim(EH ) ≥ 1.
+
+The case dim(W ⋄ ) = dim(EH ) = n − 2. Civino, Blondeau & Sala [15] finally studies the case
+dim(W ⋄ ) = n − 2 in more detail. Let H be a bijection such that dim(EH ) = n − 2. Because of
+the third item of Lemma 9, H can be written as H = H ′ ◦ A−1 , where A is a linear bijection and
+H ′ : Fn2 → Fn2 a function whose components are made only of constant terms, affine terms and the
+quadratic term x1 x2 . Note that x1 x2 must appear in at least one coordinate, but not necessarily
+all of them. In particular there exists a bijective linear mapping B such that B ◦ H ′ has a single
+coordinate containing x1 x2 while all others are affine. However, the differential properties of F H
+and the ones of F B◦H are identical as F B◦H = B ◦ F H ◦ B −1 . This implies that the choices of
+change of variables H made by the authors of [15, 10] are similar to the choices made by the authors
+of [4, 3] for the analysis of conjugate Midori.
+     Note that, because of Lemma 9, the specific case dim(EH ) = n−2 implies that dim(EH −1 ) = n−2,
+and due to Corollary 10, both H and H −1 are quadratic.
+     Examples where both T ⊆ AGL(n, F2 ) and dim(W ⋄ ) = n − 2 are given in [15, 10]. Another one
+based on [4] is given in Section 6.4.
+
+
+                                                   32
+6.3.3      About the Weak-Key Space of [4].
+As shown in Lemma 7, whenever a key belongs to W ⋄ , the actual key used does not matter anymore
+as the behavior is deterministic and independent of the key, and the actual differences. This enables
+to launch any kind of differential attack as it is done in the classical way.
+    However, contrary to the standard case, the fraction of the keys cannot exceed one quarter of
+the key space. In the setting where the change of variable is a parallel application of a non-linear
+change of variables of the size of the S-box, this fraction is in practice way smaller.
+    But W ⋄ is a conservative choice of weak-key space in the sense that it enables any differential
+attack. On the contrary, if we are instead interested in a specific attack taking advantage of some
+specific transition, we can hope for a bigger set of weak keys. Let ∆in , ∆out ∈ Fn2 , and let us consider
+      TH
+∆in −−k→ ∆out . In that case, we actually want to consider the set W (∆in , ∆out ) that is defined as:
+                                                        H
+                                                                  
+                          in  out           n        in Tk    out
+                    W (∆ , ∆ ) := {k ∈ F2 | Pr ∆ −−→ ∆              = 1}
+
+                                    = {k ∈ Fn2 | ∆in ∈ ETkH , ∆out = D∆in TkH (0)}.
+
+In other words, we would like to consider linear structures shared by multiple TkH , for which the
+corresponding constant derivatives are equal. A direct corollary of Lemma 7 is that for a given
+∆ ∈ Fn2 we have:
+                                        EH ⊆ W (∆, ∆).
+   However, in practice EH can be a strict subset of W (∆, ∆). An example is given in Section 6.4.
+                                     TH
+Furthermore, while transitions ∆ −−k→ ∆ with probability 1 imitate the standard differential case
+for the bitwise addition, there might exist ∆in ̸= ∆out such that W (∆in , ∆out ) ̸= ∅. Therefore,
+                 TH
+transitions ∆in −−k→ ∆out with probability 1 can also be considered in a weak-key setting. This is
+in particular important in the case where TkH is affine for any k. In that specific case, W (∆in , ∆out )
+becomes
+                          W (∆in , ∆out ) = {k ∈ Fn2 | D∆in TkH (0) = ∆out };
+because any derivative of any TkH is constant. This also means that for a fixed ∆in ∈ Fn2 , the sets
+W (∆in , ∆out ) for all ∆out ∈ Fn2 partition the set of round keys:
+                                   G
+                                        W (∆in , ∆out ) = {k ∈ Fn2 } = Fn2 .
+                               ∆out ∈Fn
+                                      2
+
+
+
+6.4     Complementing Some Examples from [15, 10, 4, 3].
+
+
+6.4.1      A Conjugate of the Block Cipher Midori.
+Let us take a closer look at the analysis of conjugate Midori that is addressed in [4, Appendix A] and
+in more detail in [3]. As a reminder of these works, there exists a change of variables H : F42 → F42
+               SH
+for which ∆ −−→ ∆ holds with probability 1 for ∆ = 0xd. This can be easily verified from the
+look-up tables given in Table 1.
+
+
+                                                   33
+                Table 1: A specific change of variables for the S-box of Midori64.
+                x        0 1 2 3 4 5 6 7 8 9 a b c d e                                     f
+               H(x)      0 3 4 7 2 1 6 5 8 a c e b 9 f                                     d
+                S H (x)     b   e   f    c   9   5    d   7   8   4   a   0   3   6   1    2
+             S H (x + ∆)    6   3   2    1   4   8    0   a   5   9   7   d   e   b   c    f
+
+
+   Furthermore the 16-time parallel application of H, that we denote by H : (F42 )16 → (F42 )16 ,
+                       SH
+naturally satisfies ∇ −−→ ∇ with probability 1 where S : (F42 )16 → (F42 )16 is the full S-box layer,
+                                                               L
+and where ∇ = (∆, . . . , ∆). It can also be verified that ∇ − → ∇ holds with probability 1 for the
+linear layer of Midori. Let us then take a closer look at the constant addition. The ANF of H and
+of T H : (x, k) 7→ TkH (x) are given by:
+
+                                                                                                 
+          x1 x4 + x1 + x3 x4                        x1 + x2 k4 + x4 k1 + x4 k3 + k1 k4 + k1 + k3 k4
+                x1 + x3                                              x2 + k1 + k3
+                                        TkH (x) = 
+                                                                                                 
+ H(x) =                     ,                                                                     ;
+                  x2                                                x3 + k2                      
+                   x4                                                  x4 + k4
+
+where the input bits are listed from the LSB x1 to the MSB x4 and the output coordinates are
+listed top to bottom from the least significant one to the most significant one.
+    In particular, we are here studying properties of conjugate functions of the form F H . By
+Proposition 17, this is equivalent to studying the ⋄-differential properties for the law ⋄ whose group
+                                                                               −1
+of translations is T = H −1 T H. For this reason, we can also look at all TkH . Their ANFs, as well
+as the ANF of ⋄ are given by:
+                                                                                        
+                                                 x1 + k1 + (x1 + x3 )k4 + x4 (k1 + k3 )
+                                    H −1                         x2 + k2
+            ∀x, k ∈ F42 , x ⋄ k := TH(k)
+                                                                                        
+                                         (x) = 
+                                                x3 + k3 + (x1 + x3 )k4 + x4 (k1 + k3 )  .
+                                                                                                  (25)
+                                                                 x4 + k4
+
+   From this ANF, we can easily observe that:
+
+                W ⋄ = {k ∈ F42 | Tk = Tk } = {k ∈ F42 | k4 = 0, k1 = k3 } = ⟨0x2, 0x5⟩ .
+
+Because of Lemma 8, we can determine W ⋄ without this explicit formula for ⋄. Indeed, it suffices
+to look at the linear structures of H. From the ANF of H, it is clear that:
+                                                                                        
+                                      ∆1 + x4 (∆1 + ∆3 ) + ∆4 (x1 + x3 ) + ∆4 (∆1 + ∆3 )
+                                                          ∆1 + ∆ 3
+        ∀x, ∆ ∈ F42 , D∆ H(x) = 
+                                                                                        
+                                                                                         .
+                                                           ∆2                           
+                                                            ∆4
+
+The derivative D∆ H is therefore constant if and only if ∆1 = ∆3 and ∆4 = 0, and, as expected,
+the same set W ⋄ is obtained.
+
+
+
+                                                     34
+                                                                TH
+   However, when focusing on the specific transition ∆ −−k→ ∆ for a given ∆ ∈ F42 , we can compute
+W (∆, ∆). Let k ∈ F42 . Because TkH is affine, its derivative is constant and equal to:
+                                                                                   
+                                                   ∆1 + ∆ 2 k 4 + ∆ 4 k 1 + ∆ 4 k 3
+                                                                ∆2
+                  ∀ x ∈ F42 , D∆ TkH (x) := 
+                                                                                   
+                                                                                    .
+                                                               ∆3                  
+                                                                ∆4
+
+In the specific case where ∆ = 0xd = 0b1101, we obtain:
+                                                                  
+                                                       1 + k1 + k3
+                                                            0
+                            ∀ x ∈ F42 , D∆ TkH (x) = 
+                                                                  
+                                                                   .
+                                                           1      
+                                                            1
+
+We then conclude in that case that D∆ TkH = ∆ if and only if k1 + k3 = 0 and therefore W (∆, ∆)
+is equal to:
+                     W (∆, ∆) = {k ∈ F42 | k1 + k3 = 0} = ⟨0x2, 0x5, 0x8⟩ .
+                                                                                                    (0) H
+                                                                                               (F        )
+   In particular, W (∆, ∆) is strictly bigger than W ⋄ and the differential trail ∇ −−−
+                                                                                      k
+                                                                                        −−→ ∇ →
+                                                                                              −
+         (R−1) H
+    (F  k      )
+· · · −−− −−−−→ ∇ holds with probability 1 if all nibbles of all rounds keys and round constants
+belong to W (∆, ∆).
+                                                                                                SH
+    Finally in this case, because of Proposition 17, the differential transition ∆ −−→ ∆ that
+holds with probability 1, can equivalently be considered as a probability-1 ⋄-differential transi-
+tion H −1 (∆) → H −1 (∆) for the law ⋄ given above, or as probability-1 commutation with the
+                       H −1
+affine function A := T∆     where ∆ = 0xd. Its ANF can easily be deduced from Eq. (25) using
+k = H −1 (∆) = 0xf = 0b1111 and is given below:
+                                                      
+                                                x3 + 1
+                                              x2 + 1 
+                                     A(x) := 
+                                              x1 + 1  .
+                                                                                             (26)
+                                                x4 + 1
+
+6.4.2     The Toy Cipher of [15, 10].
+The toy cipher of [15] In [15], a block cipher with a 15-bit state is proposed to illustrate ⋄-
+differential cryptanalysis. It has an standard SPN structure where the S-box layer is the 5-time
+parallel application of a single 3-bit S-box S : F32 → F32 .
+    The look-up table of S is given in Table 2.
+
+
+                       Table 2: The S-box used in [15] and a suitable change of variables H.
+  x        0       1     2   3   4   5   6   7                        x     0   1   2   3   4        5       6   7
+ S(x)      0       6     2   1   5   7   4   3                       H(x)   0   1   2   3   6        7       5   4
+
+   In order to study this S-box, the authors introduced the law ⋄ : F32 × F32 → F32 that is defined as:
+
+                                                        35
+                                                                            
+                                                     x1 + y1 + x2 y3 + x3 y2
+                          ∀x, y ∈ F32 ,   x ⋄ y :=         x2 + y2          .
+                                                            x3 + y3
+We can computationally verify that this S-box is APN, however it has a probability-1 ⋄-differential
+               S
+transition ∆in −
+               → ∆out , where ∆in = 0x6, ∆out = 0x4. This can be equivalently understood as
+                 ⋄
+probability-1 commutative property, or as a probability-1 differential of S H for some H.
+   We found out by hand that H defined by
+                                                                                  
+                                   x1 + x2 x3                       x1 + x3 + x2 x3
+              ∀x ∈ F32 , H(x) :=  x2 + x3  , H −1 (x) =              x2 + x3      
+                                       x3                                  x3
+                                    −1
+                                 H
+satisfies the equality x ⋄ y = TH(y)  (x) for any x, y. Because of Lemma 6, any isomorphism between
+  3            3
+(F2 , ⋄) and (F2 , +) actually works. We focus here on this arbitrary case. In particular, we consider
+A and B that we define as:
+                                                                      
+                                     −1
+                                                          x1 + x2 + x3
+                                   H
+                           A := TH(∆   in ) = x ⋄ 0x6 =
+                                                             x2 + 1    , and
+                                                              x3 + 1
+                                                                  
+                                   −1
+                                                          x1 + x2
+                                 H
+                          B := TH(∆   out ) = x ⋄ 0x4 =
+                                                            x2    .
+                                                           x3 + 1
+
+    By Proposition 17, it holds that S ◦ A = B ◦ S. This can be verified from the ANF of S that is
+given below, together with the one of S H .
+
+                                                                                                    
+                             x1 x2 + x2 x3 + x3                                         x1 + x3
+   ∀x ∈ F32 ,   S(x) :=      x1 + x2 x3 + x2     ,               S H (x) =  x1 x2 + x2 x3 + x2 + x3  .
+                          x1 x2 + x1 x3 + x1 + x3                                 x1 x2 + x1 + x2 x3
+
+                                                              SH
+   We also easily observe that the differential 0x5 −−→ 0x6 holds with probability 1. This is again
+due to Proposition 17, because H(∆in ) = 0x5 and H(∆out ) = 0x6.
+
+The toy cipher of [10]. The recent work of Calderini, Civino & Invernizzi [10] deals with the
+resistance against ⋄-differential cryptanalysis of S-boxes which are optimal with respect to standard
+differential cryptanalysis. They in particular show that such S-boxes have no reason to be optimal
+for other laws ⋄, and among an affine equivalence class, two distinct S-boxes can have two distinct
+uniformities with respect to ⋄.
+    To illustrate their work, they build a similar SPN than before, this time with a 16-bit block size
+that is decomposed into 4 cells of four bits. The used 4-bit S-box S is given in Table 3.
+    Its differential uniformity is 4, but, for a law ⋄ built in the same way as before, it has a
+                                              S
+probability-1 ⋄-differential transition ∆in − → ∆out , where ∆in = 0x7, ∆out = 0x6. The law is
+                                                 ⋄
+defined3 as:
+  3 A look-up table can be found in the slides of the presentations at WCC 2024.
+
+
+
+
+                                                         36
+                                       Table 3: The S-box used in [10].
+                x          0   1   2       3    4   5   6    7   8   9   a   b   c   d   e   f
+               S(x)        0   e   b       1    7   c   9    6   d   3   4   f   2   8   a   5
+
+
+                                                                                 
+                                                          x1 + y1 + x3 y4 + x4 y3
+                                                                 x2 + y2
+                           ∀x, y ∈ F42 ,
+                                                                                 
+                                               x ⋄ y :=                          .
+                                                                x3 + y3          
+                                                                 x4 + y4
+This corresponds to a commutation with probability 1 from A = T0x7 to B = T0x6 , or a probability-1
+                      SH
+differential H(∆in ) −−→ H(∆in ) for a suitable H. We can for instance use:
+                                                            
+                                             x1 + x3 x4 + x4
+                                                  x2        
+                                    H :=                    .
+                                                  x3        
+                                                   x4
+
+Acknowledgments. This work was funded by the Deutsche Forschungsgemeinschaft (DFG, Ger-
+man Research Foundation) under Germany’s Excellence Strategy - EXC 2092 CASA – 390781972,
+by the ERC advanced grant 101097056 (SYMTRUST) and the ERC starting grant 101041545
+(ReSCALE), and by ANR (French National Research Agency) grant ANR-20-CE48-0017 (SE-
+LECT).
+
+
+References
+ [1] T. Ashur and Y. Liu. Rotational cryptanalysis in the presence of constants. IACR Trans.
+     Symmetric Cryptol., 2016(1):57–70, 2016.
+
+ [2] D. Bartoli, L. Kölsch, and G. Micheli. Differential biases, c-differential uniformity, and their
+     relation to differential attacks. CoRR, abs/2208.03884, 2022.
+ [3] J. Baudrin. Phd thesis, Sorbonne Université, Dec. 2024. Submitted.
+ [4] J. Baudrin, P. Felke, G. Leander, P. Neumann, L. Perrin, and L. Stennes. Commutative
+     cryptanalysis made practical. IACR Trans. Symmetric Cryptol., 2023(4):299–329, 2023.
+ [5] C. Beierle, M. Brinkmann, and G. Leander. Linearly self-equivalent APN permutations in
+     small dimension. IEEE Trans. Inf. Theory, 67(7):4863–4875, 2021.
+ [6] C. Beierle, A. Canteaut, and G. Leander. Nonlinear approximations in cryptanalysis revisited.
+     IACR Trans. Symmetric Cryptol., 2018(4):80–101, 2018.
+ [7] C. Beierle, P. Felke, G. Leander, P. Neumann, and L. Stennes. On perfect linear approximations
+     and differentials over two-round SPNs. In H. Handschuh and A. Lysyanskaya, editors, Advances
+     in Cryptology - CRYPTO 2023 - 43rd Annual International Cryptology Conference, CRYPTO
+
+
+                                                            37
+    2023, Santa Barbara, CA, USA, August 20-24, 2023, Proceedings, Part III, volume 14083 of
+    Lecture Notes in Computer Science, pages 209–239. Springer, 2023.
+ [8] E. Biham and A. Shamir. Differential cryptanalysis of DES-like cryptosystems. J. Cryptol.,
+     4(1):3–72, 1991.
+
+ [9] A. Bors and Q. Wang. Coset-wise affine functions and cycle types of complete mappings. Finite
+     Fields Their Appl., 83:102088, 2022.
+[10] M. Calderini, R. Civino, and R. Invernizzi. Optimal s-boxes against alternative operations.
+     CoRR, abs/2403.20059, 2024.
+[11] M. Calderini, R. Civino, and M. Sala. On properties of translation groups in the affine general
+     linear group with applications to cryptography. J. Algebra, 569:658–680, 2021.
+[12] A. Caranti, F. Dalla Volta, and M. Sala. Abelian regular subgroups of the affine group and
+     radical rings. Publ. Math. Debrecen, 69(3):297–308, 2006.
+[13] C. Carlet. Boolean functions for cryptography and coding theory. Cambridge University Press,
+     2021.
+[14] C. Carlet, P. Charpin, and V. A. Zinoviev. Codes, bent functions and permutations suitable
+     for DES-like cryptosystems. Des. Codes Cryptogr., 15(2):125–156, 1998.
+[15] R. Civino, C. Blondeau, and M. Sala. Differential attacks: using alternative operations. Des.
+     Codes Cryptogr., 87(2-3):225–247, 2019.
+
+[16] R. Crowell. Graphs of linear transformations over finite fields. J. Soc. Indust. Appl. Math.,
+     10(1):103–112, 1962.
+[17] J. Daemen. Cipher and hash function design strategies based on linear and differential crypt-
+     analysis. PhD thesis, Doctoral Dissertation, March 1995, KU Leuven, 1995.
+
+[18] J. Daemen and V. Rijmen. The Design of Rijndael - The Advanced Encryption Standard
+     (AES), Second Edition. Information Security and Cryptography. Springer, 2020.
+[19] J. D. Dixon. Maximal Abelian subgroups of the symmetric groups. Can. J. Math., 23(3):426–
+     438, 1971.
+
+[20] P. Ellingsen, P. Felke, C. Riera, P. Stanica, and A. Tkachenko. C-differentials, multiplicative
+     uniformity, and (almost) perfect c-nonlinearity. IEEE Trans. Inf. Theory, 66(9):5781–5789,
+     2020.
+[21] B. Elspas. The theory of autonomous linear sequential networks. IRE Transactions on Circuit
+     Theory, 6(1):45–60, 1959.
+
+[22] ETSI/SAGE. Specification of the 3GPP confidentiality and integrity algorithms 128-
+     EEA3 & 128-EIA3. document 4: Design and evaluation report.         Technical report,
+     available online at https://www.gsma.com/about-us/wp-content/uploads/2014/12/EEA3_
+     EIA3_Design_Evaluation_v2_0.pdf, 2011.
+
+
+
+                                                38
+[23] H. Fripertinger. Cycle indices of linear, affine, and projective groups. Linear Algebra Its Appl.,
+     263:133–156, 1997.
+[24] F. R. Gantmacher. The theory of matrices. Vols. 1, 2. Translated by K. A. Hirsch. Chelsea
+     Publishing Co., New York, 1959.
+[25] V. Grosso, G. Leurent, F.-X. Standaert, K. Varici, F. Durvaux, L. Gaspar, and S. Kerckhof.
+     SCREAM & iSCREAM, side-channel resistant authenticated encryption with masking. v1 of a
+     CAESAR submission, available on line: http://competitions.cr.yp.to/round1/screamv1.
+     pdf, 2014.
+[26] S. Guest, J. Morris, C. E. Praeger, and P. Spiga. Affine transformations of finite vector spaces
+     with large orders or few cycles. J. Pure Appl. Algebra, 219(2):308–330, 2015.
+[27] D. Khovratovich and I. Nikolic. Rotational cryptanalysis of ARX. In S. Hong and T. Iwata,
+     editors, Fast Software Encryption, 17th International Workshop, FSE 2010, Seoul, Korea,
+     February 7-10, 2010, Revised Selected Papers, volume 6147 of Lecture Notes in Computer
+     Science, pages 333–346. Springer, 2010.
+[28] X. Lai. Additive and linear structures of cryptographic functions. In B. Preneel, editor, Fast
+     Software Encryption: Second International Workshop. Leuven, Belgium, 14-16 December 1994,
+     Proceedings, volume 1008 of Lecture Notes in Computer Science, pages 75–85. Springer, 1994.
+[29] X. Lai, J. L. Massey, and S. Murphy. Markov ciphers and differential cryptanalysis. In D. W.
+     Davies, editor, Advances in Cryptology - EUROCRYPT ’91, Workshop on the Theory and
+     Application of of Cryptographic Techniques, Brighton, UK, April 8-11, 1991, Proceedings,
+     volume 547 of Lecture Notes in Computer Science, pages 17–38. Springer, 1991.
+[30] R. Lidl and H. Niederreiter. Finite Fields. Cambridge University Press, 1997.
+[31] T. Liu, S. Tessaro, and V. Vaikuntanathan. The t-wise independence of substitution-
+     permutation networks. In T. Malkin and C. Peikert, editors, Advances in Cryptology -
+     CRYPTO 2021 - 41st Annual International Cryptology Conference, CRYPTO 2021, Virtual
+     Event, August 16-20, 2021, Proceedings, Part IV, volume 12828 of Lecture Notes in Computer
+     Science, pages 454–483. Springer, 2021.
+[32] T. Liu, S. Tessaro, and V. Vaikuntanathan. The t-wise independence of substitution-
+     permutation networks. IACR Cryptol. ePrint Arch., page 507, 2021.
+[33] B. Mennink. Modeling security. In Symmetric Cryptography 1, chapter 10, pages 135–146.
+     John Wiley & Sons, Ltd, 2024.
+[34] S. Mesnager, B. Mandal, and M. Msahli. Survey on recent trends towards generalized differ-
+     ential and boomerang uniformities. Cryptogr. Commun., 14(4):691–735, 2022.
+[35] K. Nyberg. Differentially uniform mappings for cryptography. In T. Helleseth, editor, Ad-
+     vances in Cryptology - EUROCRYPT ’93, Workshop on the Theory and Application of of
+     Cryptographic Techniques, Lofthus, Norway, May 23-27, 1993, Proceedings, volume 765 of
+     Lecture Notes in Computer Science, pages 55–64. Springer, 1993.
+[36] A. Pott. Almost perfect and planar functions. Des. Codes Cryptogr., 78(1):141–195, 2016.
+
+
+                                                  39
+[37] D. A. Wagner. Towards a unifying view of block cipher cryptanalysis. In B. K. Roy and
+     W. Meier, editors, Fast Software Encryption, 11th International Workshop, FSE 2004, Delhi,
+     India, February 5-7, 2004, Revised Papers, volume 3017 of Lecture Notes in Computer Science,
+     pages 16–33. Springer, 2004.
+[38] K. Wang. Transition graphs of affine transformation on vector spaces over finite fields. Journal
+     of the Franklin Institute, 283(1):55–72, 1967.
+
+
+
+
+                                                 40
+

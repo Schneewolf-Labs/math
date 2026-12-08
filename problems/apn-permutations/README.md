@@ -31,6 +31,7 @@ The **differential uniformity** DU(F) = max over a ≠ 0 and b of DDT[a][b] (Nyb
 | C2 | No permutation of F_2^4 has DU = 2 | `lean-verified` | [`claims/c2-dim4-nonexistence.md`](claims/c2-dim4-nonexistence.md) |
 | C3 | Big APN problem, even n ≥ 8 | `open` (NOT claimed) | [`claims/c3-big-apn.md`](claims/c3-big-apn.md) |
 | C4 | Sanity anchors (x^3, inversion, AES, PRESENT) | `tested` | [`claims/c4-sanity-anchors.md`](claims/c4-sanity-anchors.md) |
+| C5 | Orbit-pair capacity lemma; BBL n=7 class 16 impossible (new to our knowledge) | `informal` | [`claims/c5-orbit-pair-capacity.md`](claims/c5-orbit-pair-capacity.md) |
 
 ## How to run
 
