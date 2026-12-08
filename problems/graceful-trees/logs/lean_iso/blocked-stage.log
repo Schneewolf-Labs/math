@@ -1,0 +1,8 @@
+
+RSS guard: PID 3802711 reached 3169336 KiB (limit 3145728)
+✖ [7/7] Building SchneewolfMath.Graceful.CanonicalStages.N7Step5
+trace: .> LEAN_PATH=././.lake/build/lib/lean /home/nbeerbower/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean -j1 -s65536 ././././SchneewolfMath/Graceful/CanonicalStages/N7Step5.lean -R ./././. -o ././.lake/build/lib/lean/SchneewolfMath/Graceful/CanonicalStages/N7Step5.olean -i ././.lake/build/lib/lean/SchneewolfMath/Graceful/CanonicalStages/N7Step5.ilean -c ././.lake/build/ir/SchneewolfMath/Graceful/CanonicalStages/N7Step5.c --json
+error: Lean exited with code 143
+Some required builds logged failures:
+- SchneewolfMath.Graceful.CanonicalStages.N7Step5
+error: build failed

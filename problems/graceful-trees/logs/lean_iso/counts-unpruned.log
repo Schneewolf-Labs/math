@@ -1,0 +1,30 @@
+Building 37 modules (full).
+{"module": "SchneewolfMath.Graceful.Defs", "rc": 0, "rss_kib": 67808, "compiled": false, "source_sha256": "5a52206f944d328657e9e3f754890278534124378ea729b460ff3906fe48bba0", "wall_s": 0.2}
+{"module": "SchneewolfMath.Graceful.Enumeration", "rc": 0, "rss_kib": 66536, "compiled": false, "source_sha256": "c41911a611574b5528df8c44bc44a7b8cf903b5288629d6d94a6520709e2e85e", "wall_s": 0.2}
+{"module": "SchneewolfMath.Graceful.Iso", "rc": 0, "rss_kib": 66472, "compiled": false, "source_sha256": "d9e9f01ece62a33135e8e7df1d4f74a2b47d589b5b410bb796ff809b0beaa927", "wall_s": 0.2}
+{"module": "SchneewolfMath.Graceful.Canonical", "rc": 0, "rss_kib": 68456, "compiled": false, "source_sha256": "cabc9fda2519c7ae5418c81750b42f9b4967e2537fec143cce16fa93b9d4e5d2", "wall_s": 0.2}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data2", "rc": 0, "rss_kib": 405464, "compiled": true, "source_sha256": "05251fcc8427820efb559275439a8b5be7bcc309dc7b15af356efe810d5ba367", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data1", "rc": 0, "rss_kib": 404352, "compiled": true, "source_sha256": "d4d4be02ea6700b29855c94f562754f731055266caf00e02f5d2ac265004e9d3", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data3", "rc": 0, "rss_kib": 395956, "compiled": true, "source_sha256": "2ac129ce98ed51133f64fbf0a27569a285e49968c7c8ad3bff0edc9d173fab67", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data4", "rc": 0, "rss_kib": 396952, "compiled": true, "source_sha256": "57318d9ecb0d525003be9c7fd5fb7b644e795b4f1db5708a11f5be9ee805922b", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data5", "rc": 0, "rss_kib": 405660, "compiled": true, "source_sha256": "d9ffdf5f97ec4e38f148ac628aedcaa91314186841f0e02f85799fc5fd70c4fc", "wall_s": 0.4}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data6", "rc": 0, "rss_kib": 449756, "compiled": true, "source_sha256": "5d600250a0d15b822a3d5bc918891dd25fbf77e10b7e430d529787886b841550", "wall_s": 1.11}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N1Step0", "rc": 0, "rss_kib": 407984, "compiled": true, "source_sha256": "0ec477df73153b6a8bf2574d3f65f378a8babe0497876a1a3e5dd3c0ce187031", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N2Step0", "rc": 0, "rss_kib": 407536, "compiled": true, "source_sha256": "f476d55e709a76e15b48fa055cd9a6e7e6371c7ef8a6ff99dc3b431dd69e4136", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N3Step0", "rc": 0, "rss_kib": 410768, "compiled": true, "source_sha256": "86a95b490202afd96d32527ff932a37b850a9eb13b205db34f884fd56300fd82", "wall_s": 0.3}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N4Step0", "rc": 0, "rss_kib": 447500, "compiled": true, "source_sha256": "7887492819d2f795442b4ba1078aad3301b43f7234d110c05857031fc412de16", "wall_s": 0.4}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N4Step1", "rc": 0, "rss_kib": 422976, "compiled": true, "source_sha256": "05fecc69a4654c4f200a9de58b45e8fac945da9c9c0b08cd63d0a5191df54ddd", "wall_s": 0.4}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N5Step0", "rc": 0, "rss_kib": 819116, "compiled": true, "source_sha256": "07cb46b8d075cb12d001941496085a5a6dae5b76c9b3d0e5fff108160ab19dfc", "wall_s": 2.32}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N5Step1", "rc": 0, "rss_kib": 648040, "compiled": true, "source_sha256": "88afd44c78e0ca59e395a2be1af7f2d1b996412e45c8eb92e0bb28bffa9a2492", "wall_s": 1.42}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N5Step2", "rc": 0, "rss_kib": 479608, "compiled": true, "source_sha256": "70276cc072f01d6e3d4540c3580d99dd0eae819182830ee030820ed842f1ff01", "wall_s": 0.61}
+{"module": "SchneewolfMath.Graceful.CanonicalStages.N6Step0", "rc": 1, "rss_kib": 3145172, "compiled": true, "source_sha256": "f8c047f593e8e7914a342e6026985de7f821345e1574b7edab5f63f63b4841b4", "wall_s": 11.71}
+
+RSS guard: PID 3798174 reached 3146916 KiB (limit 3145728)
+✖ [7/7] Building SchneewolfMath.Graceful.CanonicalStages.N6Step0
+trace: .> LEAN_PATH=././.lake/build/lib/lean /home/nbeerbower/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean -j1 -s65536 ././././SchneewolfMath/Graceful/CanonicalStages/N6Step0.lean -R ./././. -o ././.lake/build/lib/lean/SchneewolfMath/Graceful/CanonicalStages/N6Step0.olean -i ././.lake/build/lib/lean/SchneewolfMath/Graceful/CanonicalStages/N6Step0.ilean -c ././.lake/build/ir/SchneewolfMath/Graceful/CanonicalStages/N6Step0.c --json
+error: Lean exited with code 143
+Some required builds logged failures:
+- SchneewolfMath.Graceful.CanonicalStages.N6Step0
+error: build failed
+{"module": "SchneewolfMath.Graceful.CanonicalStages.Data7", "rc": 0, "rss_kib": 864152, "compiled": true, "source_sha256": "9abd12aed9207fd42ad738a2723726a4616fc141e50a04234f2fedd5ea18d6f0", "wall_s": 33.48}
+Total module build wall time: 35.09 s

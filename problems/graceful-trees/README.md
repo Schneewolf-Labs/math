@@ -1,6 +1,7 @@
 # Problem: the Graceful Tree Conjecture (Ringel–Kotzig, 1964)
 
 - **Status:** `lean-verified` for **n ≤ 9** (C3); `tested` for n ≤ 24 (C1). The full conjecture remains open (C2).
+- **Isomorphism de-risk (C4):** equivalence and graceful transport proved for all parent arrays; canonical enumeration stopped at an n=7 kernel-count resource limit. See [C4](claims/c4-isomorphism-enumeration.md).
 - **Lean module:** [`SchneewolfMath/Graceful/Small.lean`](../../SchneewolfMath/Graceful/Small.lean), Lean 4.19.0, standard library only, kernel reduction throughout.
 - **Prior-work verdict (2026-12-06):**
   - The prior-work search found no kernel-checked exhaustive verification in Lean or another proof assistant for all trees up to a finite bound. This is the niche pursued here; see the dated search notes for its limits.
@@ -77,7 +78,7 @@ Fresh certificate-check measurements (detached, warm imports):
 
 The n=9 build took 471.90 s with four workers; the final CI gate passed all 115 retained headlines in 28.05 s with warm module artifacts.
 
-See [C3](claims/c3-parent-arrays-lean-verified.md) and [the notebook](NOTES.md) for measurements and scope. The factorial growth is deliberate for this first milestone; enumeration by isomorphism classes is future work.
+See [C3](claims/c3-parent-arrays-lean-verified.md) and [the notebook](NOTES.md) for measurements and scope. The factorial growth is deliberate for this first milestone; isomorphism equivalence and graceful transport are now proved (C4), while the canonical enumeration experiment stopped before its n=7 count checkpoint.
 
 ## Current status (2026-12-06)
 
@@ -121,3 +122,4 @@ The script uses the standard library only and is deterministic: the WROM order i
 | C1 | Every tree on ≤ N vertices is graceful; tree counts match A000055 | `tested` (N = 24) | `claims/c1-small-trees-graceful.md` |
 | C2 | Graceful Tree Conjecture (all trees), open since 1964 and **not claimed** | `conjectured` | `claims/c2-ringel-kotzig.md` |
 | C3 | Every parent array on ≤ 9 vertices is graceful, complete parent-array coverage | `lean-verified` | `claims/c3-parent-arrays-lean-verified.md` |
+| C4 | Parent-array isomorphism equivalence and graceful transport; canonical enumeration incomplete | `lean-verified` transport; count de-risk stopped at n=7 | `claims/c4-isomorphism-enumeration.md` |

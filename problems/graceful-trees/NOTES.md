@@ -229,3 +229,66 @@ and transitivity for arbitrary n. `treeIsGraceful_iso_iff` proves
 `Iso p q → (TreeIsGraceful p ↔ TreeIsGraceful q)` by pulling back a labeling.
 The proof transports both vertex and edge bijections, using the strict parent
 ordering to rule out two different indices for one undirected edge.
+
+### Canonical count de-risk: stopped at n=7
+
+Checkpoint 1 was committed as `3b49c2e` before the canonical experiment.
+The candidate canonical form takes the first parent array in structural
+lexicographic enumeration order in each isomorphism class. The implementation
+searches finite vertex maps while preserving equality and undirected adjacency;
+completed maps also pass an independent injectivity/surjectivity/edge check.
+The correctness of this search was not proved before stopping.
+
+The monolithic count reduction grew beyond 12 GiB and was stopped. Splitting
+class removals into separate `decide +kernel` equations still hit the 3 GiB
+per-process guard on the first n=6 stage. Degree pruning reduced those costs:
+all n≤6 equations and the partial count assembly passed, giving **1,1,1,2,3,6**
+for n=1..6 (`canonical_count_6` has only `propext`). The zero-based n=7 stage 5
+then hit the guard: **3,169,336 KiB observed, 3,145,728 KiB limit**. GNU time
+records **3,168,056 KiB peak, 12.13 s**, and the compiler was terminated with
+exit 143. That stage filters 481 remaining arrays after selecting the head of
+its 482-row input. The guarded scheduler failed after **82.18 s**. N=7 stages
+0..4, 6, and 10 passed; 7..9 and the final count assembly were not checked.
+This is a chosen resource bound, not a counterexample or an impossibility result.
+
+Per the brief's stop-on-stall instruction, the canonical phase stopped here.
+There is no verified n=7 count, no iso-test correctness or canonical uniqueness
+proof, no completeness-up-to-iso theorem, and no canonical graceful n≤7 theorem
+to compare with `every_tree_graceful_le_N`. The three-checkpoint deliverable is
+therefore **incomplete**: only checkpoint 1 is achieved. No n>7 canonical work
+was attempted, and the existing n≤9 proof was not changed.
+
+The failed prototype and an explicit-output, reproducible generator are kept
+under `experiments/iso-enumeration/` and `scripts/gen_canonical_counts.py`;
+generated unfinished modules are outside the active library. All 33 generated
+stage/count sources reproduce byte-for-byte. `PartialCounts.lean` records the
+accepted n≤6 count assembly. These counts are numeric checks of the candidate
+algorithm, not an unproved assertion that it enumerates exactly Iso classes.
+The generator's separate rooted-tree string key is used only to propose lists;
+Lean recomputes every filtering equation. See C4 and the experiment README.
+
+Receipts: `logs/lean_iso/counts-degree.log`, `counts-unpruned.log`, and
+`blocked-stage.{log,time}`. The first CI attempt finished its library build but
+its audit raced with newly introduced count sources and reported a missing
+object file. The final gate is rerun with only the completed isomorphism module
+in the library; `logs/lean_iso/ci.log` records its result. The direct axiom and
+partial-count audit is in `logs/lean_iso/axioms.log`.
+
+The first completed final audit detected compiler-generated proof placeholders
+(`VertexPerm.refl/symm/trans._elambda_*`) in its declaration census, despite
+these not occurring in the headline dependencies. The permutation constructors
+are now `noncomputable`, following the existing checker definitions: compiler
+specializations are skipped but kernel reduction is unchanged. A focused
+whole-namespace declaration census passed after the fix, with the same headline
+axioms. The failing audit is preserved as `ci-before-no-codegen.{log,time}`;
+the final `ci.{log,time}` receipt is from the rerun after this correction.
+
+Final verification passed in **27.33 s**, peak **1,017,600 KiB**, auditing
+**117 headlines**. The exact final line is:
+
+```text
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+```
+
+The full unrelated offline gate was not rerun. The branch retains the accepted
+isomorphism checkpoint and this stopped-experiment report; it was not pushed.

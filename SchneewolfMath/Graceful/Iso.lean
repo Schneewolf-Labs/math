@@ -11,10 +11,14 @@ structure VertexPerm (n : Nat) where
 
 namespace VertexPerm
 
-def refl (n : Nat) : VertexPerm n := ⟨id, id, fun _ => rfl, fun _ => rfl⟩
-def symm {n : Nat} (s : VertexPerm n) : VertexPerm n :=
+-- Skip unused compiler specializations of proof fields; all definitions remain
+-- reducible by the kernel. This also keeps the declaration census free of
+-- compiler-generated proof placeholders.
+
+noncomputable def refl (n : Nat) : VertexPerm n := ⟨id, id, fun _ => rfl, fun _ => rfl⟩
+noncomputable def symm {n : Nat} (s : VertexPerm n) : VertexPerm n :=
   ⟨s.invFun, s.toFun, s.right_inv, s.left_inv⟩
-def trans {n : Nat} (s t : VertexPerm n) : VertexPerm n :=
+noncomputable def trans {n : Nat} (s t : VertexPerm n) : VertexPerm n :=
   ⟨fun i => t.toFun (s.toFun i), fun i => s.invFun (t.invFun i),
     fun i => by simp [t.left_inv, s.left_inv],
     fun i => by simp [s.right_inv, t.right_inv]⟩
