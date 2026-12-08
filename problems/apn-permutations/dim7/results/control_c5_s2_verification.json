@@ -1,0 +1,38 @@
+{
+  "name": "control_c5_s2",
+  "command": [
+    "/tmp/apn7_search",
+    "--n",
+    "7",
+    "--class",
+    "5",
+    "--a-blocks",
+    "193",
+    "--b-blocks",
+    "253",
+    "--sym",
+    "2",
+    "--all",
+    "--max-seconds",
+    "120"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 2,
+    "attempts": 1,
+    "solutions": 1,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 1,
+    "seconds": 4.9e-05,
+    "nodes_per_second": 40675.891
+  },
+  "verified": [
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    }
+  ],
+  "passed": true
+}

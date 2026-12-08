@@ -1,0 +1,33 @@
+{
+  "name": "control_c17_span_s3",
+  "command": [
+    "/tmp/apn7_search_v2",
+    "--n",
+    "7",
+    "--class",
+    "17",
+    "--a-blocks",
+    "129",
+    "--b-blocks",
+    "11,29",
+    "--sym",
+    "3",
+    "--span-order",
+    "--all",
+    "--max-seconds",
+    "100"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 2,
+    "attempts": 3,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 1,
+    "seconds": 3.8e-05,
+    "nodes_per_second": 52233.689
+  },
+  "verified": [],
+  "passed": true
+}

@@ -13,7 +13,7 @@
 #include <time.h>
 
 #define NMAX 256
-#define GMAX 61200
+#define GMAX 181440
 static int n = 8, N, cls = 22, du = 2, sym = 2, randomize, all, info;
 static int A[256], B[256], reps[256], lens[256], nr, oid[256], blen[256];
 static int F[256], used[256], xs[256], nx, trail[32768], nt;
@@ -23,7 +23,7 @@ static uint64_t seed = 1, rng, nodes, attempts, solutions, maxnodes, probes;
 static double seconds = 1200, start;
 static int stopped, maxdepth, prefix[256], nprefix;
 static int hint[256], nhint;
-static int fixed[256], nfixed, preset_points, quotient_order;
+static int fixed[256], nfixed, preset_points, quotient_order, grouped_order, span_order;
 static const char *ablocks, *bblocks, *acols, *bcols;
 static double now(void) {
   struct timespec t;
@@ -180,6 +180,65 @@ static int matches(const char *blocks) {
   matrix(t, blocks, NULL);
   return !memcmp(t, B, N * sizeof(int));
 }
+/* Exact restriction kernel: enumerate I+X for all XA=AX, X|Fix(A)=0.
+ * Binary elimination yields the whole algebra kernel, not random generators.
+ * For the n=7 targets the nullities are 4, 8, 18 (15,180,181440 units).
+ */
+static void restriction_kernel(void) {
+  int fb[8], nf = 0, piv[8] = {0}, c[256];
+  for (int x = 1; x < N; x++) {
+    if (B[x] != x)
+      continue;
+    int v = x;
+    while (v) {
+      int h = 31 - __builtin_clz((unsigned)v);
+      if (piv[h])
+        v ^= piv[h];
+      else {
+        piv[h] = v;
+        fb[nf++] = x;
+        break;
+      }
+    }
+  }
+  __uint128_t images[128] = {0};
+  uint64_t combinations[128] = {0}, kernel[64];
+  int nk = 0;
+  for (int bit = 0; bit < n*n; bit++) {
+    memset(c, 0, sizeof c);
+    c[bit/n] = 1 << (bit%n);
+    __uint128_t v = 0;
+    for (int j = 0; j < n; j++)
+      v |= (__uint128_t)(lin(c, B[1 << j]) ^ B[c[j]]) << (n*j);
+    for (int j = 0; j < nf; j++)
+      v |= (__uint128_t)lin(c, fb[j]) << (n*(n+j));
+    uint64_t combination = UINT64_C(1) << bit;
+    for (int h = n*(n+nf)-1; h >= 0; h--) {
+      if (!(v >> h & 1))
+        continue;
+      if (images[h]) {
+        v ^= images[h];
+        combination ^= combinations[h];
+      } else {
+        images[h] = v;
+        combinations[h] = combination;
+        break;
+      }
+    }
+    if (!v)
+      kernel[nk++] = combination;
+  }
+  if (nk > 18)
+    die("restriction kernel enumeration exceeds dimension 18");
+  uint64_t packed = 0;
+  for (unsigned i = 0; i < (1U << nk); i++) {
+    if (i)
+      packed ^= kernel[__builtin_ctz(i)]; /* Gray code */
+    for (int j = 0; j < n; j++)
+      c[j] = (1 << j) ^ ((packed >> (n*j)) & (N-1));
+    addgroup(c);
+  }
+}
 static void makegroup(void) {
   int c[256];
   if (sym == 0) {
@@ -207,6 +266,8 @@ static void makegroup(void) {
       }
       addgroup(c);
     }
+  } else if (sym == 3 && n == 7) {
+    restriction_kernel();
   } else if (sym == 3) {
     die("symmetry 3 requires n=6 class 14 or n=8 class 30 matrices");
   } else if (sym == 2 && n == 8 && matches("31,31")) {
@@ -293,6 +354,41 @@ static void makegroup(void) {
   for (int g = 0; g < ng; g++)
     active[0][g] = g;
 }
+static int orbit_key(int x) {
+  int key = N, y = x;
+  do {
+    int delta = y ^ A[y];
+    if (delta < key)
+      key = delta;
+    y = A[y];
+  } while (y != x);
+  return key;
+}
+static int orbit_rank(int x) {
+  int piv[8] = {0}, rank = 0, y = x;
+  do {
+    int v = y;
+    while (v) {
+      int h = 31 - __builtin_clz((unsigned)v);
+      if (piv[h])
+        v ^= piv[h];
+      else {
+        piv[h] = v;
+        rank++;
+        break;
+      }
+    }
+    y = A[y];
+  } while (y != x);
+  return rank;
+}
+static int before(int r, int l, int previous, int previous_length) {
+  if (l != previous_length)
+    return l < previous_length;
+  if (span_order && orbit_rank(r) != orbit_rank(previous))
+    return orbit_rank(r) < orbit_rank(previous);
+  return (quotient_order || grouped_order) && orbit_key(r) < orbit_key(previous);
+}
 static void setup(void) {
   N = 1 << n;
   defaults();
@@ -315,8 +411,7 @@ static void setup(void) {
    * representative. */
   for (int i = 1; i < nr; i++) {
     int r = reps[i], l = lens[i], j = i;
-    while (j && (lens[j - 1] > l ||
-      (quotient_order && lens[j - 1] == l && (reps[j - 1] ^ A[reps[j - 1]]) > (r ^ A[r])))) {
+    while (j && before(r, l, reps[j-1], lens[j-1])) {
       reps[j] = reps[j - 1];
       lens[j] = lens[j - 1];
       j--;
@@ -531,6 +626,14 @@ int main(int argc, char **argv) {
       quotient_order = 1;
       continue;
     }
+    if (!strcmp(s, "--grouped-order")) {
+      grouped_order = 1;
+      continue;
+    }
+    if (!strcmp(s, "--span-order")) {
+      span_order = 1;
+      continue;
+    }
     if (!strcmp(s, "--all")) {
       all = 1;
       continue;
@@ -543,12 +646,12 @@ int main(int argc, char **argv) {
       puts("--n N --class C | --a-blocks polys [--b-blocks polys] | --a-cols "
            "columns [--b-cols columns]\n--du 2|4 --sym 0|1|2|3 --seed S --random "
            "--max-nodes N --max-seconds S --prefix y,... --probes N --hint "
-           "table,... --fixed-values y0,... --quotient-order --all "
+           "table,... --fixed-values y0,... --quotient-order --grouped-order --span-order --all "
            "--info\n0 node limit means unlimited; at most 1200 seconds per "
            "run. First solution stops DFS unless --all. Prefix uses "
            "orbit-representative output values, after F(0)=0 and any fixed "
            "preset. Fixed values use increasing fixed-point input order. "
-           "Symmetry 3 is the restriction kernel for classes 6/14 and 8/30. "
+           "Symmetry 3 is the restriction kernel for classes 6/14, 8/30, and n=7 (algebra nullity <=18). "
            "Any n=8 DU=2 solution stops even with --all.");
       return 0;
     }
@@ -640,6 +743,8 @@ int main(int argc, char **argv) {
   printf(",\"preset_points\":%d,\"root_group_size\":%d,", preset_points, na[0]);
   array("fixed_values", fixed, nfixed);
   printf(",\"quotient_order\":%d", quotient_order);
+  printf(",\"grouped_order\":%d", grouped_order);
+  printf(",\"span_order\":%d", span_order);
   puts("}");
   fflush(stdout);
   if (info)

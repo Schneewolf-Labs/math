@@ -1,0 +1,33 @@
+{
+  "name": "control_c24_case1",
+  "command": [
+    "/tmp/apn7_search_v2",
+    "--n",
+    "7",
+    "--class",
+    "24",
+    "--a-blocks",
+    "3,3,3,3,9",
+    "--sym",
+    "3",
+    "--fixed-values",
+    "0,1,2,4,3,8,13,112,5,11,117,127,119,15,115,126,6,124,125,9,120,123,14,114,10,113,12,122,7,121,116,118",
+    "--span-order",
+    "--all",
+    "--max-seconds",
+    "100"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 54326,
+    "attempts": 4732079,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 3,
+    "seconds": 0.272671,
+    "nodes_per_second": 199236.363
+  },
+  "verified": [],
+  "passed": true
+}

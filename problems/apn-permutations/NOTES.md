@@ -1001,3 +1001,67 @@ stronger within-orbit count. The capacity checker excludes **none** of the
 seven n=7 Table-1 `yes` rows (1,4,5,7,8,9,10), nor n=6 class 5. The `?` for
 T1 records an unfinished 2020 search, not an existence assertion. Further
 validation and a DU≤4 witness are required before measurement conclusions.
+
+### Task 3 checkpoint: validation gate passed
+
+`dim7/results/validation_gate.json` requires all of the following before any
+measurement is accepted. Every saved solution is independently checked with
+Python's full DDT, bijectivity, and `F[A[x]] == B[F[x]]`.
+
+| Control | Reduction/order | Nodes | Solutions | Complete |
+|---|---|---:|---:|---|
+| n=7 class 4 (Table 1 yes, x^63) | F(0)=0 only | 128 | 127 | yes |
+| n=7 class 5 (Table 1 yes, x^9) | F(0)=0 only | 128 | 127 | yes |
+| class 4 / class 5 | output polynomial group, each | 2 | 1 | yes |
+| n=7 class 17 (Table 1 no, Alg. 1) | increasing orbit-span dimension; sym 0 or 3 | 2 | 0 | yes |
+| n=7 class 24 (Table 1 no, Alg. 1) | five APN fixed-space presets, kernel, each | 54,326 | 0 | yes |
+
+For class 24, A=I4+Comp(X^3+1) has a five-dimensional fixed space. Odd-order
+averaging proves extendability as above. All **five** representatives of the
+previous COMPLETE five-bit affine classification were used; their union
+covers every fixed restriction. Each of its five logs has `complete: true`.
+The manifest and per-case commands are in `complete_negative_validation.json`.
+Numeric-order class-17 and class-18 attempts hit their limits; they are NOT
+negative results, and class 18 is not used for the gate.
+
+Non-vacuity is stronger than merely matching the matrices: **all three
+DU=4 witnesses have exactly the APN fixed-space presets above**, and every
+witness is accepted through all four numeric/grouped × kernel/no-kernel
+engine modes. T1's seeded randomized DFS found a witness in 29.20 seconds
+(12,586,891 accepted nodes). T2/T3 use explicit constructions as hints, which
+change only candidate ordering; all ordinary DDT and symmetry checks still
+run. The C search takes 25/41/43 nodes respectively to follow these witnesses.
+First-solution runs correctly have `complete: false`.
+
+For T3, use (t,x) -> (t,32^t*x^61) over F2×GF64 (polynomial X^6+X+1),
+conjugating the order-three scalar action on GF64 to BBL's matrix. For T2,
+start with the same inverse-square layers using multiplier 58 in GF4 and
+A(t,x)=(t,x^4). Its fixed space is F2×GF4. Correct the output fixed
+projection by `g0 o (old fixed restriction)^(-1)` while leaving the invariant
+complement unchanged. This correction is nonlinear: **DU preservation is
+not assumed**; the full resulting DDT is independently checked and has DU=4.
+`construct_t2.py` and `construct_t3.py` save all basis conversions, corrections,
+tables, commands, and checks. No APN solution has appeared in these controls.
+
+The existing `dim8/scripts/apn8_search.c` is reused, with three small extensions:
+
+- For n=7, `--sym 3` solves the binary equations XA=AX and X|Fix=0, enumerates
+  every I+X, and keeps exactly the invertible maps. Thus it is the full
+  output restriction kernel: orders **15, 180, 181,440** for T1/T2/T3.
+  The algebra nullities are 4,8,18. All maps commute, fix the prescribed
+  outputs, and form a group. Canonical output minima under successive
+  stabilizers retain a representative of every orbit of functions.
+- `--grouped-order` sorts by orbit length, then
+  `min_{x in orbit}(x+Ax)`, then representative. It groups orbits differing
+  by a fixed vector. This changes visitation only. The old involution-only
+  `--quotient-order` contract is retained.
+- `--span-order` first sorts equal-length orbits by the dimension of their
+  binary span. This exposes a very small obstruction in control 17; it is
+  only an ordering change. It can be combined with grouped ordering.
+
+`engine_checks.json` independently enumerates and verifies all kernel maps,
+checks both target orbit orders against Python, and compares 200 seeded
+Knuth probes per target against the identical fixed assignments supplied as
+an ordinary prefix. All agree exactly (with the expected depth offset).
+Address/undefined-behavior sanitizer smoke logs cover the full n=7 T3 kernel,
+grouped preset probes, and the complete class-17 negative control.

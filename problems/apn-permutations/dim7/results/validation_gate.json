@@ -1,0 +1,428 @@
+{
+  "passed": true,
+  "source_sha256": "d9a1c9b5e0784da05199c4e4728ce53128ffbe966423d77982af78b10d1a1fab",
+  "binary_sha256": "e1d7e44cbe4c802954b3f7abe14eaa41605fa836ff4965025197501d33aa2b9b",
+  "positive_controls": [
+    {
+      "class": 4,
+      "sym": 0,
+      "solutions": 127
+    },
+    {
+      "class": 4,
+      "sym": 2,
+      "solutions": 1
+    },
+    {
+      "class": 5,
+      "sym": 0,
+      "solutions": 127
+    },
+    {
+      "class": 5,
+      "sym": 2,
+      "solutions": 1
+    }
+  ],
+  "negative_classes": [
+    17,
+    24
+  ],
+  "negative_runs": [
+    {
+      "name": "control_c17_span_s0",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "17",
+        "--a-blocks",
+        "129",
+        "--b-blocks",
+        "11,29",
+        "--sym",
+        "0",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 2,
+        "attempts": 127,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 1,
+        "seconds": 2.1e-05,
+        "nodes_per_second": 95972.634
+      },
+      "verified": [],
+      "passed": true
+    },
+    {
+      "name": "control_c17_span_s3",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "17",
+        "--a-blocks",
+        "129",
+        "--b-blocks",
+        "11,29",
+        "--sym",
+        "3",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 2,
+        "attempts": 3,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 1,
+        "seconds": 3.8e-05,
+        "nodes_per_second": 52233.689
+      },
+      "verified": [],
+      "passed": true
+    },
+    {
+      "name": "control_c24_case0",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,6,8,112,5,10,15,123,115,125,127,116,7,114,121,117,12,14,120,124,122,11,119,13,126,9,113,118",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.270584,
+        "nodes_per_second": 200773.451
+      },
+      "verified": [],
+      "passed": true
+    },
+    {
+      "name": "control_c24_case1",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,13,112,5,11,117,127,119,15,115,126,6,124,125,9,120,123,14,114,10,113,12,122,7,121,116,118",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.272671,
+        "nodes_per_second": 199236.363
+      },
+      "verified": [],
+      "passed": true
+    },
+    {
+      "name": "control_c24_case2",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,13,112,5,113,124,123,126,14,120,10,6,115,11,116,127,125,12,117,114,122,15,121,7,118,119,9",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.288814,
+        "nodes_per_second": 188100.327
+      },
+      "verified": [],
+      "passed": true
+    },
+    {
+      "name": "control_c24_case3",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,112,124,5,10,121,113,114,119,127,125,6,116,13,120,115,11,9,118,123,7,14,117,122,12,126,15",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.288034,
+        "nodes_per_second": 188609.512
+      },
+      "verified": [],
+      "passed": true
+    },
+    {
+      "name": "control_c24_case4",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,112,124,5,10,122,114,113,116,127,125,6,117,120,12,118,15,121,7,14,115,13,119,9,126,123,11",
+        "--span-order",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.289969,
+        "nodes_per_second": 187350.759
+      },
+      "verified": [],
+      "passed": true
+    }
+  ],
+  "T1_witness_replays": [
+    {
+      "name": "T1_du4_hint_s0_g0",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "16",
+        "--a-blocks",
+        "3,3,33",
+        "--sym",
+        "0",
+        "--fixed-values",
+        "0,1,2,124,3,126,127,125",
+        "--du",
+        "4",
+        "--hint",
+        "0,1,2,124,5,91,40,25,9,55,80,49,31,77,105,52,17,107,36,97,83,102,18,21,59,29,85,104,4,48,54,60,33,87,72,69,23,58,6,37,39,78,34,41,94,70,76,19,115,57,45,84,122,26,56,67,8,96,106,120,38,121,27,119,65,47,20,13,79,101,53,88,43,114,10,73,64,24,90,92,75,30,66,81,110,98,100,11,62,14,28,35,82,61,15,123,103,113,89,44,32,12,46,108,118,50,112,7,42,93,71,63,16,68,86,116,22,109,99,95,74,117,51,111,3,126,127,125",
+        "--max-seconds",
+        "30"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 25,
+        "attempts": 24,
+        "solutions": 1,
+        "complete": false,
+        "probes_completed": 0,
+        "max_depth": 24,
+        "seconds": 9.8e-05,
+        "nodes_per_second": 254767.196
+      },
+      "verification": {
+        "permutation": true,
+        "DU": 4,
+        "FA_equals_BF": true
+      }
+    },
+    {
+      "name": "T1_du4_hint_s0_g1",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "16",
+        "--a-blocks",
+        "3,3,33",
+        "--sym",
+        "0",
+        "--fixed-values",
+        "0,1,2,124,3,126,127,125",
+        "--du",
+        "4",
+        "--hint",
+        "0,1,2,124,5,91,40,25,9,55,80,49,31,77,105,52,17,107,36,97,83,102,18,21,59,29,85,104,4,48,54,60,33,87,72,69,23,58,6,37,39,78,34,41,94,70,76,19,115,57,45,84,122,26,56,67,8,96,106,120,38,121,27,119,65,47,20,13,79,101,53,88,43,114,10,73,64,24,90,92,75,30,66,81,110,98,100,11,62,14,28,35,82,61,15,123,103,113,89,44,32,12,46,108,118,50,112,7,42,93,71,63,16,68,86,116,22,109,99,95,74,117,51,111,3,126,127,125",
+        "--max-seconds",
+        "30",
+        "--grouped-order"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 25,
+        "attempts": 24,
+        "solutions": 1,
+        "complete": false,
+        "probes_completed": 0,
+        "max_depth": 24,
+        "seconds": 6e-05,
+        "nodes_per_second": 420093.36
+      },
+      "verification": {
+        "permutation": true,
+        "DU": 4,
+        "FA_equals_BF": true
+      }
+    },
+    {
+      "name": "T1_du4_hint_s3_g0",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "16",
+        "--a-blocks",
+        "3,3,33",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,124,3,126,127,125",
+        "--du",
+        "4",
+        "--hint",
+        "0,1,2,124,5,91,40,25,9,55,80,49,31,77,105,52,17,107,36,97,83,102,18,21,59,29,85,104,4,48,54,60,33,87,72,69,23,58,6,37,39,78,34,41,94,70,76,19,115,57,45,84,122,26,56,67,8,96,106,120,38,121,27,119,65,47,20,13,79,101,53,88,43,114,10,73,64,24,90,92,75,30,66,81,110,98,100,11,62,14,28,35,82,61,15,123,103,113,89,44,32,12,46,108,118,50,112,7,42,93,71,63,16,68,86,116,22,109,99,95,74,117,51,111,3,126,127,125",
+        "--max-seconds",
+        "30"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 25,
+        "attempts": 24,
+        "solutions": 1,
+        "complete": false,
+        "probes_completed": 0,
+        "max_depth": 24,
+        "seconds": 6.3e-05,
+        "nodes_per_second": 396636.213
+      },
+      "verification": {
+        "permutation": true,
+        "DU": 4,
+        "FA_equals_BF": true
+      }
+    },
+    {
+      "name": "T1_du4_hint_s3_g1",
+      "command": [
+        "/tmp/apn7_search_v2",
+        "--n",
+        "7",
+        "--class",
+        "16",
+        "--a-blocks",
+        "3,3,33",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,124,3,126,127,125",
+        "--du",
+        "4",
+        "--hint",
+        "0,1,2,124,5,91,40,25,9,55,80,49,31,77,105,52,17,107,36,97,83,102,18,21,59,29,85,104,4,48,54,60,33,87,72,69,23,58,6,37,39,78,34,41,94,70,76,19,115,57,45,84,122,26,56,67,8,96,106,120,38,121,27,119,65,47,20,13,79,101,53,88,43,114,10,73,64,24,90,92,75,30,66,81,110,98,100,11,62,14,28,35,82,61,15,123,103,113,89,44,32,12,46,108,118,50,112,7,42,93,71,63,16,68,86,116,22,109,99,95,74,117,51,111,3,126,127,125",
+        "--max-seconds",
+        "30",
+        "--grouped-order"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 25,
+        "attempts": 24,
+        "solutions": 1,
+        "complete": false,
+        "probes_completed": 0,
+        "max_depth": 24,
+        "seconds": 8.9e-05,
+        "nodes_per_second": 281216.758
+      },
+      "verification": {
+        "permutation": true,
+        "DU": 4,
+        "FA_equals_BF": true
+      }
+    }
+  ],
+  "T2_T3_witnesses": [
+    "T2_constructed_witness.json",
+    "T3_constructed_witness.json"
+  ],
+  "all_target_witnesses_DU4": true,
+  "all_target_witnesses_use_APN_fixed_preset": true,
+  "all_four_modes_accept_each_witness": true,
+  "engine_checks": "engine_checks.json"
+}

@@ -1,0 +1,36 @@
+{
+  "name": "T2_du4",
+  "command": [
+    "/tmp/apn7_search",
+    "--n",
+    "7",
+    "--class",
+    "22",
+    "--a-blocks",
+    "3,9,9",
+    "--sym",
+    "3",
+    "--fixed-values",
+    "0,1,14,112,15,126,127,113",
+    "--du",
+    "4",
+    "--random",
+    "--seed",
+    "701",
+    "--max-seconds",
+    "100"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 53507065,
+    "attempts": 1405146112,
+    "solutions": 0,
+    "complete": false,
+    "probes_completed": 0,
+    "max_depth": 38,
+    "seconds": 100.000063,
+    "nodes_per_second": 535070.313
+  },
+  "verified": [],
+  "passed": false
+}

@@ -1,0 +1,37 @@
+{
+  "name": "T2_du4_span_seed704",
+  "command": [
+    "/tmp/apn7_search_v2",
+    "--n",
+    "7",
+    "--class",
+    "22",
+    "--a-blocks",
+    "3,9,9",
+    "--sym",
+    "3",
+    "--fixed-values",
+    "0,1,14,112,15,126,127,113",
+    "--du",
+    "4",
+    "--random",
+    "--seed",
+    "704",
+    "--span-order",
+    "--max-seconds",
+    "120"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 66537356,
+    "attempts": 1656763392,
+    "solutions": 0,
+    "complete": false,
+    "probes_completed": 0,
+    "max_depth": 38,
+    "seconds": 120.000068,
+    "nodes_per_second": 554477.651
+  },
+  "verified": [],
+  "passed": false
+}

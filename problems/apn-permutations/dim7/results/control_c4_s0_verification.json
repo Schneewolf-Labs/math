@@ -1,0 +1,668 @@
+{
+  "name": "control_c4_s0",
+  "command": [
+    "/tmp/apn7_search",
+    "--n",
+    "7",
+    "--class",
+    "4",
+    "--a-blocks",
+    "191",
+    "--b-blocks",
+    "253",
+    "--sym",
+    "0",
+    "--all",
+    "--max-seconds",
+    "120"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 128,
+    "attempts": 127,
+    "solutions": 127,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 1,
+    "seconds": 0.001808,
+    "nodes_per_second": 70785.274
+  },
+  "verified": [
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    },
+    {
+      "permutation": true,
+      "DU": 2,
+      "FA_equals_BF": true
+    }
+  ],
+  "passed": true
+}

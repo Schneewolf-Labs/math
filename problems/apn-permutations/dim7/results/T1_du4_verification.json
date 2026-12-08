@@ -1,0 +1,42 @@
+{
+  "name": "T1_du4",
+  "command": [
+    "/tmp/apn7_search",
+    "--n",
+    "7",
+    "--class",
+    "16",
+    "--a-blocks",
+    "3,3,33",
+    "--sym",
+    "3",
+    "--fixed-values",
+    "0,1,2,124,3,126,127,125",
+    "--du",
+    "4",
+    "--random",
+    "--seed",
+    "701",
+    "--max-seconds",
+    "100"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 12586891,
+    "attempts": 347178801,
+    "solutions": 1,
+    "complete": false,
+    "probes_completed": 0,
+    "max_depth": 24,
+    "seconds": 29.195342,
+    "nodes_per_second": 431126.679
+  },
+  "verified": [
+    {
+      "permutation": true,
+      "DU": 4,
+      "FA_equals_BF": true
+    }
+  ],
+  "passed": true
+}

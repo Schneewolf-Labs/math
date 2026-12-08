@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "targets": [
+    {
+      "target": "T1",
+      "kernel_size": 15,
+      "kernel_algebra_dimension": 4,
+      "independent_kernel_checks": true,
+      "orders_checked": 2,
+      "preset_prefix_probes_equal": 200,
+      "capacity_pair_check": true
+    },
+    {
+      "target": "T2",
+      "kernel_size": 180,
+      "kernel_algebra_dimension": 8,
+      "independent_kernel_checks": true,
+      "orders_checked": 2,
+      "preset_prefix_probes_equal": 200,
+      "capacity_pair_check": true
+    },
+    {
+      "target": "T3",
+      "kernel_size": 181440,
+      "kernel_algebra_dimension": 18,
+      "independent_kernel_checks": true,
+      "orders_checked": 2,
+      "preset_prefix_probes_equal": 200,
+      "capacity_pair_check": true
+    }
+  ]
+}
