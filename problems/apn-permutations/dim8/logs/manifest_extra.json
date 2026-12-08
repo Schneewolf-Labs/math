@@ -1,0 +1,310 @@
+{
+  "started_utc": "2026-12-08T19:34:24Z",
+  "platform": "Linux-7.2.10-sabre+-x86_64-with-glibc2.35",
+  "logical_cpus": 24,
+  "workers": 8,
+  "source_sha256": "58abcf3375f9752627ae9c432f98dedb6deb0b30f7193fda5a13f1d022f9699b",
+  "binary_sha256": "77b09def7805d49ffd8ee1247a729cd016963b2274835d24990c3e5ccc54a9eb",
+  "jobs": [
+    {
+      "name": "n8_c22_s0_probes_r2",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "0",
+        "--probes",
+        "30000",
+        "--seed",
+        "20022",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c22_s0_probes_r3",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "0",
+        "--probes",
+        "30000",
+        "--seed",
+        "30022",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c22_s1_probes_r2",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "1",
+        "--probes",
+        "30000",
+        "--seed",
+        "20022",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c22_s1_probes_r3",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "1",
+        "--probes",
+        "30000",
+        "--seed",
+        "30022",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c22_s2_probes_r2",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "2",
+        "--probes",
+        "30000",
+        "--seed",
+        "20022",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c22_s2_probes_r3",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "2",
+        "--probes",
+        "30000",
+        "--seed",
+        "30022",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c30_s0_probes_r2",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "0",
+        "--probes",
+        "30000",
+        "--seed",
+        "20030",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c30_s0_probes_r3",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "0",
+        "--probes",
+        "30000",
+        "--seed",
+        "30030",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c30_s1_probes_r2",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "1",
+        "--probes",
+        "30000",
+        "--seed",
+        "20030",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c30_s1_probes_r3",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "1",
+        "--probes",
+        "30000",
+        "--seed",
+        "30030",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c30_s2_probes_r2",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "2",
+        "--probes",
+        "30000",
+        "--seed",
+        "20030",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c30_s2_probes_r3",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "2",
+        "--probes",
+        "30000",
+        "--seed",
+        "30030",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n6_c5_s0_exact",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "0",
+        "--all",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n6_c5_s0_probes",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "0",
+        "--probes",
+        "30000",
+        "--seed",
+        "105",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n6_c5_s1_exact",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "1",
+        "--all",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n6_c5_s1_probes",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "1",
+        "--probes",
+        "30000",
+        "--seed",
+        "105",
+        "--max-seconds",
+        "110"
+      ]
+    },
+    {
+      "name": "n8_c2_s2_probes",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "2",
+        "--sym",
+        "2",
+        "--probes",
+        "30000",
+        "--seed",
+        "802",
+        "--max-seconds",
+        "110"
+      ]
+    }
+  ]
+}

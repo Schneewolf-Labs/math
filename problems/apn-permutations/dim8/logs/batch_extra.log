@@ -1,0 +1,17 @@
+{"job": "n8_c30_s0_probes_r2", "returncode": 0, "wall_seconds": 0.4147655637934804}
+{"job": "n8_c30_s0_probes_r3", "returncode": 0, "wall_seconds": 0.4145853742957115}
+{"job": "n8_c30_s1_probes_r3", "returncode": 0, "wall_seconds": 0.4145996253937483}
+{"job": "n8_c30_s1_probes_r2", "returncode": 0, "wall_seconds": 0.41477789357304573}
+{"job": "n8_c30_s2_probes_r3", "returncode": 0, "wall_seconds": 0.5150248166173697}
+{"job": "n8_c30_s2_probes_r2", "returncode": 0, "wall_seconds": 0.5151309864595532}
+{"job": "n6_c5_s0_probes", "returncode": 0, "wall_seconds": 0.9153366442769766}
+{"job": "n6_c5_s1_exact", "returncode": 0, "wall_seconds": 8.074552674777806}
+{"job": "n6_c5_s1_probes", "returncode": 0, "wall_seconds": 0.9165811752900481}
+{"job": "n8_c22_s1_probes_r2", "returncode": 0, "wall_seconds": 20.849790739826858}
+{"job": "n8_c22_s1_probes_r3", "returncode": 0, "wall_seconds": 20.995168848894536}
+{"job": "n8_c22_s0_probes_r3", "returncode": 0, "wall_seconds": 21.09545424208045}
+{"job": "n8_c22_s0_probes_r2", "returncode": 0, "wall_seconds": 21.095892167650163}
+{"job": "n8_c22_s2_probes_r3", "returncode": 0, "wall_seconds": 31.759924850426614}
+{"job": "n8_c22_s2_probes_r2", "returncode": 0, "wall_seconds": 31.862743973731995}
+{"job": "n8_c2_s2_probes", "returncode": 0, "wall_seconds": 22.199504820629954}
+{"job": "n6_c5_s0_exact", "returncode": 0, "wall_seconds": 57.2094947937876}

@@ -5,6 +5,7 @@ The reference DFS rebuilds pair counts from scratch, using Python dictionaries;
 it shares no incremental state or rollback code with the C search.
 """
 import collections
+import gzip
 import itertools
 import json
 from pathlib import Path
@@ -126,6 +127,13 @@ def main():
         expected=reference_tree(companion(ap),companion([0x7b]),2,[list(range(64))])
         assert records[-1]['complete'] and (records[-1]['nodes'],records[-1]['solutions'])==expected
         result['tree_checks'].append({'n':6,'class':cls,'sym':0,'nodes':expected[0],'solutions':expected[1]})
+    args=['--n',8,'--class',4,'--a-blocks','0x175','--b-blocks','0x1fd','--sym',2,'--all']
+    records=run(binary,*args)
+    A,B=companion([0x175]),companion([0x1fd])
+    assert records[0]['A']==A and records[0]['B']==B
+    expected=reference_tree(A,B,2,polynomial_group(B,2))
+    assert records[-1]['complete'] and (records[-1]['nodes'],records[-1]['solutions'])==expected==(4,0)
+    result['tree_checks'].append({'n':8,'class':4,'args':args,'nodes':4,'solutions':0})
     # A full prefix partition, not merely successful-prefix replay.
     args=['--n',3,'--a-blocks','3,3,3','--sym',0,'--all']
     root=run(binary,*args)[-1]
@@ -133,6 +141,24 @@ def main():
     assert root['nodes']==1+sum(c['nodes'] for c in children)
     assert root['solutions']==sum(c['solutions'] for c in children)
     result['prefix_partition']={'root_nodes':root['nodes'],'child_nodes':[c['nodes'] for c in children]}
+    # Exercise nontrivial stabilizer state across prefix boundaries as well.
+    A=B=companion([0x7f])
+    H=polynomial_group(B,2)
+    cycle=[c for c in cycles(A) if c!=[0]][0]
+    prefixes=[]
+    for y in range(1,64):
+        if any(g[y]<y for g in H):continue
+        partial={0:0};z=y
+        for a in cycle:partial[a]=z;z=B[z]
+        counts=collections.Counter((a^b,partial[a]^partial[b]) for a,b in itertools.combinations(partial,2))
+        if max(counts.values())==1:prefixes.append(y)
+    full=run(binary,'--n',6,'--class',5,'--sym',2,'--all')[-1]
+    children=[run(binary,'--n',6,'--class',5,'--sym',2,'--all','--prefix',y)[-1] for y in prefixes]
+    assert full['nodes']==1+sum(c['nodes'] for c in children)
+    assert full['solutions']==sum(c['solutions'] for c in children)
+    assert all(c['complete'] for c in children)
+    result['stabilizer_prefix_partition']={'n':6,'class':5,'sym':2,'prefix_values':prefixes,
+                                          'root_nodes':full['nodes'],'child_nodes':[c['nodes'] for c in children]}
     invalid=subprocess.run([binary,*map(str,args),'--prefix','0'],capture_output=True)
     assert invalid.returncode==2
     randargs=['--n',6,'--class',5,'--random','--seed',17,'--max-nodes',50000]
@@ -141,8 +167,10 @@ def main():
     assert first[-1]['nodes']==second[-1]['nodes']
     assert run(binary,'--n',6,'--class',5,'--max-nodes',100)[-1]['nodes']==100
     result['deterministic_replay_and_limits']='passed'
-    for name in ('n6_c5_positive','n6_c5_s2_exact','n6_c5_s2_probes','n8_c22_du4_hint_search'):
-        rows=[json.loads(s) for s in (LOG/(name+'.jsonl')).read_text().splitlines()]
+    for name in ('n6_c5_positive','n6_c5_s0_exact','n6_c5_s1_exact','n6_c5_s2_exact','n6_c5_s2_probes','n8_c22_du4_hint_search'):
+        path=LOG/(name+'.jsonl')
+        data=path.read_text() if path.exists() else gzip.decompress(path.with_suffix('.jsonl.gz').read_bytes()).decode()
+        rows=[json.loads(s) for s in data.splitlines()]
         config=rows[0]; count=0
         for r in rows:
             if r['type']!='solution':continue

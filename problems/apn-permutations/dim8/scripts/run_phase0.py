@@ -52,6 +52,7 @@ def main():
     add('n6_c5_s2_exact', 6, 5, 2, '--all', '--max-seconds', 90)
     add('n6_c5_s2_probes', 6, 5, 2, '--probes', 20000, '--seed', 105, '--max-seconds', 90)
     add('n8_c22_du4_hint_search', 8, 22, 2, '--du', 4, '--hint', ','.join(map(str, hint['table'])), '--max-seconds', 60)
+    add('n8_c4_s2_exact', 8, 4, 2, '--a-blocks', '0x175', '--b-blocks', '0x1fd', '--all', '--max-seconds', 60)
     # Six independent single-thread probe jobs, plus two bounded DFS jobs.
     for cls in (22, 30):
         for sym in (0, 1, 2):
@@ -61,12 +62,25 @@ def main():
     for cls in (22, 30):
         for sym in (0, 1, 2):
             add(f'n8_c{cls}_s{sym}_speed', 8, cls, sym, '--max-nodes', 2000000, '--max-seconds', 45)
+    extra = '--extra' in sys.argv
+    if extra:
+        jobs.clear()
+        for cls in (22, 30):
+            for sym in (0, 1, 2):
+                for replicate in (2, 3):
+                    add(f'n8_c{cls}_s{sym}_probes_r{replicate}', 8, cls, sym,
+                        '--probes', 30000, '--seed', 10000*replicate+cls, '--max-seconds', 110)
+        for sym in (0, 1):
+            add(f'n6_c5_s{sym}_exact', 6, 5, sym, '--all', '--max-seconds', 110)
+            add(f'n6_c5_s{sym}_probes', 6, 5, sym, '--probes', 30000, '--seed', 105, '--max-seconds', 110)
+        add('n8_c2_s2_probes', 8, 2, 2, '--probes', 30000, '--seed', 802, '--max-seconds', 110)
     manifest = {'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                 'platform': platform.platform(), 'logical_cpus': os.cpu_count(), 'workers': 8,
                 'source_sha256': hashlib.sha256((HERE / 'apn8_search.c').read_bytes()).hexdigest(),
                 'binary_sha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
                 'jobs': [{'name': name, 'argv': cmd} for name, cmd in jobs]}
-    (LOG / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    suffix = '_extra' if extra else ''
+    (LOG / f'manifest{suffix}.json').write_text(json.dumps(manifest, indent=2) + '\n')
     def run(job):
         name, cmd = job
         t = time.monotonic()
@@ -77,7 +91,7 @@ def main():
         return result
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(run, jobs))
-    (LOG / 'batch_results.json').write_text(json.dumps(results, indent=2) + '\n')
+    (LOG / f'batch_results{suffix}.json').write_text(json.dumps(results, indent=2) + '\n')
     if any(r['returncode'] for r in results):
         raise SystemExit('one or more jobs failed')
 

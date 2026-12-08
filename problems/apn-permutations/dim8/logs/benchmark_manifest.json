@@ -1,0 +1,135 @@
+{
+  "cpu": 0,
+  "affinity_before": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "source_sha256": "58abcf3375f9752627ae9c432f98dedb6deb0b30f7193fda5a13f1d022f9699b",
+  "binary_sha256": "77b09def7805d49ffd8ee1247a729cd016963b2274835d24990c3e5ccc54a9eb",
+  "jobs": [
+    {
+      "name": "n8_c22_s0_speed_pinned",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "0",
+        "--max-nodes",
+        "5000000",
+        "--max-seconds",
+        "90"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "n8_c22_s1_speed_pinned",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "1",
+        "--max-nodes",
+        "5000000",
+        "--max-seconds",
+        "90"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "n8_c22_s2_speed_pinned",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "22",
+        "--sym",
+        "2",
+        "--max-nodes",
+        "5000000",
+        "--max-seconds",
+        "90"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "n8_c30_s0_speed_pinned",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "0",
+        "--max-nodes",
+        "10000000",
+        "--max-seconds",
+        "90"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "n8_c30_s1_speed_pinned",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "1",
+        "--max-nodes",
+        "10000000",
+        "--max-seconds",
+        "90"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "n8_c30_s2_speed_pinned",
+      "argv": [
+        "/tmp/apn8_search",
+        "--n",
+        "8",
+        "--class",
+        "30",
+        "--sym",
+        "2",
+        "--max-nodes",
+        "10000000",
+        "--max-seconds",
+        "90"
+      ],
+      "returncode": 0
+    }
+  ]
+}

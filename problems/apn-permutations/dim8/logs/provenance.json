@@ -1,0 +1,23 @@
+{
+  "compiler": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "python": "3.10.12",
+  "build_command": "cc -D_DEFAULT_SOURCE -O3 -std=gnu11 -Wall -Wextra -Werror problems/apn-permutations/dim8/scripts/apn8_search.c -lm -o /tmp/apn8_search",
+  "hashes": {
+    "problems/apn-permutations/dim8/scripts/summarize.py": "6bb8f5da1dbee2dac0850d098a7d1a501796ac07fdb185b9d8c67476e8812742",
+    "problems/apn-permutations/dim8/scripts/verify_phase0.py": "0725748f5565fcdc96e40575be7fd848a1ab5256215dda388446fd7f29ccd057",
+    "problems/apn-permutations/dim8/scripts/run_phase0.py": "59a85d983536460348a120da20da07d3a1d92bf2493c2c6bf379786343a601be",
+    "problems/apn-permutations/dim8/scripts/apn8_search.c": "58abcf3375f9752627ae9c432f98dedb6deb0b30f7193fda5a13f1d022f9699b",
+    "problems/apn-permutations/dim8/scripts/benchmark.py": "d4e6473f049748b95504807f2fc7cf6defabed1732a15618cad51d3d3fcce7e5",
+    "problems/apn-permutations/scripts/apn_lib.py": "c84aba63de7b48f4aad874aec185f7e5a8829a44f1a9ed6742cdef0772ec44ab",
+    "problems/apn-permutations/literature/bbl2020.txt": "b23f445ee31510069a231359e308a0f63e6bae7f21d4360d4189b6b86cd3045e",
+    "problems/apn-permutations/literature/bbl2020.pdf": "e08371209e7c87ea610d6d29d69117f2bbb57c26ab94538ab87f02e2e845b487"
+  },
+  "binary_sha256": "77b09def7805d49ffd8ee1247a729cd016963b2274835d24990c3e5ccc54a9eb",
+  "cpu": {
+    "CPU(s):": "24",
+    "Model name:": "AMD Ryzen 9 7900 12-Core Processor",
+    "Thread(s) per core:": "2",
+    "Core(s) per socket:": "12",
+    "Socket(s):": "1"
+  }
+}

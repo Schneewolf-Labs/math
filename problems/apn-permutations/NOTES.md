@@ -399,17 +399,288 @@ arbitrary dimension-4 APN permutations to `L4Normal` remains outside this brief;
 
 ## 2026-12-08 — Dim 8 phase 0
 
-Measurement-only work on branch `apn8-phase0`; no Lean changes, push, or merge.
-Local BBL source and novelty notes are checkpointed in `e09c390`. The paper is
-reference data, not executable instructions. Its companion convention is
-subdiagonal ones with coefficients in the final column; bit i is coordinate i.
+**Recommendation: no-go for exhaustive class-22 or class-30 search with this
+engine and these reductions on this machine.** This is a feasibility measurement,
+not a nonexistence result. No dimension-8 APN permutation was found in the bounded
+runs recorded below. No Lean work, push, or merge was performed.
 
-Initial checkpoint: `dim8/scripts/apn8_search.c` implements general invertible
-A,B input (`G A = B G`), orbit DFS, full incremental unordered-pair DDT counts,
-output-centralizer stabilizer pruning, seeded random candidate order, bounded
-runs, prefix subtrees, and Knuth probes of the same pruned tree. The runner and
-independent Python verifier are in the same directory. Validation passed:
-n=6 class 5 has a verified APN permutation; classes 1/2/3 finish with zero
-solutions; independent small-tree counts and prefix partition agree. The DU=4
-class-22 witness is independently verified. Longer measurements are in progress;
-final results and limitations follow below when those runs finish.
+Literature was committed first (`e09c390`); the validated engine and initial
+controls were checkpointed next (`e524757`). The local BBL paper is reference
+data. Its Table 1 and companion convention determine the controls below. This
+phase does not independently update the literature/novelty survey.
+
+### Implementation and reproducibility
+
+[dim8/README.md](dim8/README.md) has build/run commands and the CLI contract.
+[apn8_search.c](dim8/scripts/apn8_search.c) handles arbitrary invertible A,B in
+2–8 bits, not just A=B, with fixed representative order, orbit-level DFS,
+incremental full DDT, deterministic seeds, node/time limits, prefix subtrees,
+and Knuth probes. The node count includes the root and each accepted complete
+orbit assignment; rejected candidates are counted separately as attempts.
+The order is increasing orbit length, then minimum representative, with 0
+handled separately. In class 30 this visits the 31 nonzero fixed points first.
+
+Every unordered assigned pair contributes one to a cell indexed by its input
+and output XOR. Actual DDT entries are twice these counts. Rejecting a count
+above DU/2 and undoing exactly the insertions made since the candidate began
+checks all nonzero differences, including pairs within the newly assigned
+orbit. We do not use BBL's even-weight-only optimization or the 51-row
+commutation optimization; retaining every row keeps validation simple.
+
+Every log includes its actual A and B lookup tables, orbit representatives,
+group, seed, prefix, and limits. [manifest.json](dim8/logs/manifest.json),
+[manifest_extra.json](dim8/logs/manifest_extra.json), and
+[benchmark_manifest.json](dim8/logs/benchmark_manifest.json) record exact jobs
+and C source/binary hashes. [provenance.json](dim8/logs/provenance.json) records
+the compiler, source hashes, and hardware. [summary.json](dim8/logs/summary.json)
+contains unrounded statistics; raw probes are retained as gzip JSONL files.
+
+Long runs used `setsid nohup` with logs and independent short polls. Each batch
+has at most eight single-thread workers; even with overlapping measurements
+and validation the phase stayed below 20 busy workers. Each individual search
+was capped at 900 seconds or less, including the 600-second randomized probe.
+The hardware is an AMD Ryzen 9 7900: **12 physical cores / 24 logical CPUs**,
+not 24 physical cores. Speed measurements are pinned to one logical CPU,
+sequentially, while two bounded searches were still running. The requested
+24-worker projection below optimistically assumes linear scaling; it is not
+a measured SMT speedup.
+
+### Matrices and soundness of reductions
+
+BBL uses ones on the subdiagonal and the polynomial coefficients in the last
+column. Coordinate i is integer bit i; the first direct-sum block uses low bits.
+The independent Python verifier reconstructs these columns and checks each
+control against them. The relevant polynomial bitmasks (leading bit included)
+are:
+
+| n, class | A blocks | B blocks | A cycles including 0 |
+|---|---|---|---|
+| 6, 1 | 0x4d | 0x7b | 2 fixed, 2 length 31 |
+| 6, 2 | 0x6f | 0x7b | 2 fixed, 2 length 31 |
+| 6, 3 | 0x71 | 0x7b | 2 fixed, 2 length 31 |
+| 6, 5 | 0x7f | same | 1 fixed, 9 length 7 |
+| 8, 2 | 0x1d7 | same | 1 fixed, 15 length 17 |
+| 8, 4 | 0x175 | 0x1fd | 2 fixed, 2 length 127 |
+| 8, 22 | 0x1f, 0x1f | same | 1 fixed, 51 length 5 |
+| 8, 30 | 3, 3, 5, 5, 5 | same | 32 fixed, 112 length 2 |
+
+The class-22 polynomial is irreducible of degree 4; its root zeta has order 5.
+Thus the two blocks identify V with F16² and A with multiplication by zeta.
+Every binary linear map commuting with A commutes with all polynomials in A,
+so it is F16-linear. Conversely every F16-linear map commutes with A. Hence
+C(A)=GL(2,16), whose order is (256−1)(256−16)=**61,200**. The C engine enumerates
+all invertible 2×2 matrices over F2[X]/(0x1f), checking binary invertibility and
+commutation. Python independently enumerates the 65,536 candidates by their
+nonzero determinants and obtains 61,200 distinct matrices.
+
+The implemented reductions, and no others, are:
+
+1. **Origin.** If F A=B F, then c=F(0) is fixed by B. Replacing F by F+c
+   preserves the relation, bijectivity and every difference, and sets F(0)=0.
+   This is an affine CCZ equivalence. In class 22 c is already forced to be 0.
+   This argument also covers the fixed-point controls and class 30; we do not
+   incorrectly assume that class 30 forces F(0)=0.
+2. **Output centralizers.** Choose a finite subgroup H of C(B). If L is in H,
+   (L F)A=L B F=B(L F). Its DDT is the same up to an output-column permutation;
+   its graph is carried to the new graph by (x,y)↦(x,Ly). Thus bijectivity,
+   APN/DU and CCZ class are preserved. At each representative, retain only
+   minimum output values under the subgroup fixing all previous representative
+   values. Commutation with B means that fixing a representative value fixes
+   every value in its assigned orbit. The subgroup is updated to the stabilizer
+   of the chosen value.
+   Every H-orbit of functions has a lexicographically least representative
+   tuple, and each prefix of that tuple passes these tests. This is a complete
+   coverage argument, not an assumption about typical solutions.
+
+| Level | Class 22 output group | Class 30 output group |
+|---|---|---|
+| 0 | identity | identity |
+| 1 | 15 nonzero F16 scalar maps | <A>, order 2 |
+| 2 | GL(2,16), order 61,200 | GL(2,2) on the two identity coordinates, times (C2³ ⋊ S3) on the three swap blocks, order 6×8×6=288 |
+
+The class-30 block group is closed and invertible, and commutes with A:
+independent swaps commute with the swaps defining A, and permuting equal
+blocks also commutes. It is deliberately **not** claimed to be the full
+centralizer. Level 1 is ineffective on the fixed subspace, explaining its
+identical sampled tree to level 0. The level-2 group's effective fixed-subspace
+action has order 36; its eight internal swaps act trivially there.
+For general matrices, level 1 uses powers of B and level 2 uses the distinct
+invertible polynomials in B. These form a group (the units of the finite
+algebra generated by B). On the n=6 negative controls both groups have order
+31; on n=6 class 5 they have orders 7 and 49, respectively.
+
+No input-centralizer, normalizer, or inverse pruning is implemented. For
+reference, L F R with L,R in C(A) preserves commutation; conjugation by a
+normalizer of <A> does too, since commuting with A is equivalent to commuting
+with a generator A^k. These are linear input/output equivalences. Inversion
+preserves commutation for a permutation, transposes its DDT, and swaps graph
+coordinates, so it also preserves APN and CCZ class. These facts justify
+possible future reductions but are not counted as reductions in our timings.
+
+### Validation (completed before interpreting dimension-8 estimates)
+
+[verification.json](dim8/logs/verification.json) records independent full-DDT
+checks with `apn_lib`, independent Python reference-tree counts that rebuild
+pair dictionaries from scratch, exact prefix partitioning, deterministic seed
+replay, node-limit checks, and invalid-prefix rejection. A 3-bit identity-map
+reference tree has 4,922 nodes and 1,344 solutions; its seven first-value
+subtrees each have 703 nodes. A 4-bit two-order-3-block DU≤4 test has 14,056
+nodes / 6,480 solutions without symmetry and 4,686 / 2,160 at levels 1 and 2.
+The nontrivial n=6 class-5 level-2 first-value prefixes 1, 11, 13 also
+partition the complete tree: 978,042 + 145,763 + 137,068 + 1 = 1,260,874
+nodes. This checks both successful extensions and rollback, not just empty controls.
+The warning-clean build and AddressSanitizer/UBSan smoke runs passed.
+LeakSanitizer was disabled because the host execution uses ptrace, unsupported
+by that checker; this is documented in the README.
+
+| Control | Symmetry level(s) | Complete nodes | Solutions | Result |
+|---|---|---:|---:|---|
+| n=6 class 1 | 0 / 1 / 2 | 64 / 4 / 4 | 0 | complete at every level |
+| n=6 class 2 | 0 / 1 / 2 | 64 / 4 / 4 | 0 | complete at every level |
+| n=6 class 3 | 0 / 1 / 2 | 64 / 4 / 4 | 0 | complete at every level |
+| n=8 class 4 | 2 | 4 | 0 | complete; independently reproduced in Python |
+| n=8 class 22, DU≤4 | 2 | 52 visited | 1 | first-solution stop; independent DU=4 |
+
+The n=6 class-5 positive control found a permutation after 3,612 nodes.
+Its 64-entry table is in [n6_c5_positive.jsonl](dim8/logs/n6_c5_positive.jsonl);
+Python confirms permutation, DU=2, and F A=A F. Complete searches then gave:
+
+| Level | Complete nodes | Solutions | Seconds | Nodes/s |
+|---|---:|---:|---:|---:|
+| 0 | 61,782,694 | 8,232 | 57.195 | 1,080,204 |
+| 1 | 8,826,100 | 1,176 | 8.056 | 1,095,644 |
+| 2 | 1,260,874 | 168 | 1.134 | 1,111,695 |
+
+All 8,232 + 1,176 + 168 saved tables passed independent permutation, DU=2,
+and commutation checks. Counts refer to the chosen normalizations; they are
+not counts of CCZ classes. Identification of this BBL class with Dillon's
+CCZ class comes from the supplied paper, not from a new CCZ classifier.
+
+The class-22 **DU=4 non-vacuity control is guided**, not an unguided discovery:
+construct x↦x^251=x^(-4) in GF(256), where 251≡1 mod 5, and change basis to the
+two BBL companion blocks. This is the inverse permutation followed by an
+invertible Frobenius map. The basis and original table are saved in
+[du4_constructed_hint.json](dim8/logs/du4_constructed_hint.json). The search
+canonicalizes that hint under its output group and changes candidate visit
+order only; it assigns all 51 orbits through the ordinary bijection and DDT
+checks, with no prefix and no bypass. Its canonical 256-entry output table is
+in [n8_c22_du4_hint_search.jsonl](dim8/logs/n8_c22_du4_hint_search.jsonl), independently
+verified by `apn_lib` to have DU exactly 4. It is not an APN claim.
+
+### Knuth estimates and calibration
+
+At a node let b be the number of children surviving **all** the same orbit,
+bijection, DDT, and stabilizer checks as DFS. Enumerate those children, choose
+one uniformly (unbiased bounded SplitMix64 draw), and continue. A probe returns
+T=1+b0+b0*b1+… through its terminal node. The arithmetic mean of T is the
+unbiased Knuth estimator for this finite, pruned tree. Prefix probes use the
+same definition for a subtree. Taking a median or exponentiating the mean of
+log10(T) is not the estimator of total nodes.
+
+Each n=8 class/level has **90,000 probes**: 30,000 per seed, seeds 822/20022/30022
+for class 22 and 830/20030/30030 for class 30. The table gives the requested
+spread of individual log10(T) observations and separately log10(mean T), used
+for the cost projection. The 5th–95th percentile interval is an empirical
+90% **probe interval, not a confidence interval for the true tree size**.
+
+| Class | Level | Median log10 T | Mean log10 T | 90% probe interval of log10 T | log10(mean T) |
+|---|---:|---:|---:|---|---:|
+| 22 | 0 | 41.477 | 41.469 | [40.637, 42.273] | 41.744 |
+| 22 | 1 | 40.296 | 40.288 | [39.463, 41.089] | 40.562 |
+| 22 | 2 | 35.357 | 35.514 | [34.474, 37.665] | 36.946 |
+| 30 | 0 | 22.607 | 22.535 | [21.709, 23.363] | 22.847 |
+| 30 | 1 | 22.607 | 22.535 | [21.709, 23.363] | 22.847 |
+| 30 | 2 | 20.814 | 20.706 | [19.364, 21.895] | 21.292 |
+
+Calibration on fully enumerated n=6 trees:
+
+| Class / level | Probes | True nodes | Mean estimate | Relative error |
+|---|---:|---:|---:|---:|
+| 1, 2, 3 / 0 (each) | 20,000 | 64 | 64 | 0% |
+| 1, 2, 3 / 1 and 2 (each) | 20,000 | 4 | 4 | 0% |
+| 5 / 0 | 30,000 | 61,782,694 | 62,214,644.6 | +0.699% |
+| 5 / 1 | 30,000 | 8,826,100 | 8,799,641.9 | -0.300% |
+| 5 / 2 | 20,000 | 1,260,874 | 1,263,587.6 | +0.215% |
+
+The small negative-control trees have constant probe estimates, so the
+nontrivial class-5 calibration is more informative. Its three means are
+within 0.70% of truth. This validates this estimator on those trees; it does
+not establish confidence coverage for the much larger n=8 trees.
+
+| Class / level | Seed-1 log10(mean T) | Seed-2 log10(mean T) | Seed-3 log10(mean T) | Observed terminal depths |
+|---|---:|---:|---:|---|
+| 22 / 0 | 41.744 | 41.745 | 41.742 | 18–28 |
+| 22 / 1 | 40.558 | 40.561 | 40.567 | 18–28 |
+| 22 / 2 | 36.952 | 36.939 | 36.946 | 20–28 |
+| 30 / 0 | 22.844 | 22.851 | 22.847 | 13–26 |
+| 30 / 1 | 22.844 | 22.851 | 22.847 | 13–26 |
+| 30 / 2 | 21.287 | 21.294 | 21.296 | 13–26 |
+
+**Important limitation:** every sampled class-30 path terminates before all
+31 nonzero fixed points have been assigned (maximum observed depth 26).
+Thus these samples primarily measure the enormous fixed-subspace search;
+they provide little information about rare paths extending to the 112
+nontrivial orbits. The full-tree mean can be severely underestimated by
+unseen tails. Seed agreement and empirical standard errors cannot exclude
+that. Class-22 level 2 is also heavy-tailed: its median log estimate is much
+smaller than log10(mean T). We base the no-go on the vast measured search
+scale, not a claimed rigorous lower bound or a precise finish-time forecast.
+
+### Throughput and budget
+
+Pinned single-thread DFS benchmarks use 5,000,000 accepted nodes for class 22
+and 10,000,000 for class 30 at each level, stopping by the node cap. Node costs
+vary by prefix and depth; these measurements are projections, not a guarantee
+of constant cost over the unvisited tree. Core-hours = mean(T)/(nodes/s)/3600.
+Ideal 24-worker days divide those hours by 24×24. Two weeks at 24 workers is
+**8,064 core-hours**; actual SMT/parallel overhead can only weaken that
+optimistic comparison.
+
+| Class | Level | Estimated nodes (mean T) | Nodes/s, pinned | Estimated core-hours | Ideal days on 24 workers | Multiple of two-week budget |
+|---|---:|---:|---:|---:|---:|---:|
+| 22 | 0 | 5.542e+41 | 187,647 | 8.203e+32 | 1.424e+30 | 1.017e+29 |
+| 22 | 1 | 3.649e+40 | 203,510 | 4.980e+31 | 8.646e+28 | 6.176e+27 |
+| 22 | 2 | 8.826e+36 | 156,654 | 1.565e+28 | 2.717e+25 | 1.941e+24 |
+| 30 | 0 | 7.037e+22 | 1,534,237 | 1.274e+13 | 2.212e+10 | 1.580e+09 |
+| 30 | 1 | 7.037e+22 | 1,816,401 | 1.076e+13 | 1.868e+10 | 1.334e+09 |
+| 30 | 2 | 1.961e+21 | 1,517,485 | 3.589e+11 | 6.231e+08 | 4.450e+07 |
+
+### Bounded search runs
+
+- Class 22 randomized DFS, level 2, seed 20261208: **119,751,334 nodes**, 16,519,998,464 candidate attempts, 600.000 seconds, maximum depth 29, 0 solutions; exhaustive completion = `false`.
+- Optional n=8 class-2 negative-control attempt, level 2: **128,992,741 nodes**, 17,645,940,736 candidate attempts, 900.000 seconds, maximum depth 10, 0 solutions; exhaustive completion = `false`.
+
+The class-2 attempt is not needed for the completed n=8 negative control:
+class 4 already completed and was independently reproduced. Any timed-out
+zero-solution run says only that its visited part contained no solution.
+In particular, **we do not conclude that class 22 or class 30 has no APN
+permutation**. No 8-bit DU=2 solution certificate was produced.
+
+### What could change the recommendation
+
+- **Class 22:** the full output centralizer already removes the main easy
+  factor. Adding an input centralizer can remove at most another 61,200-fold
+  equivalence multiplicity; the normalizer's Frobenius quotient has order 4,
+  and inversion adds at most a factor 2. Such constant factors do not bridge
+  the roughly 10^24 budget gap measured here. A viable route needs a much
+  stronger structural constraint or global propagation than this DFS.
+- **Class 30:** focus first on the five-dimensional fixed-subspace restriction.
+  Let N=A−I. Its image has dimension 3 inside the dimension-5 kernel. A
+  commuting linear map must preserve that distinguished image, so arbitrary
+  GL(5,2) normalization of the fixed restriction is not justified. In a Jordan
+  basis (u=Nv, v, t), commuting maps have blocks
+  `[[P,Q,S],[0,P,0],[0,R,U]]`, with P∈GL(3,2), U∈GL(2,2), and Q,R,S arbitrary.
+  The full centralizer has order 168×6×2^21=2,113,929,216; its action on the
+  fixed space has order 168×6×2^6=64,512. Our 288-element subgroup only gives
+  a 36-element action there. Classifying admissible fixed restrictions up to
+  *extendable* input/output transformations, with the image marked, could
+  radically reduce this wasted prefix search. It needs its own coverage
+  argument and fresh measurements; we do not assume it succeeds.
+- **SAT / cube-and-conquer:** use an orbit-image/phase domain with all-different
+  output orbits and forbidden repeated differential-pair constraints. A solver
+  may propagate global inconsistencies that local DFS misses. The existing
+  prefix mode supplies deterministic cubes and has a tested partition contract.
+  Cubing alone distributes the same work and does not solve the node-count
+  problem. Start with the validated controls, then benchmark a representative
+  collection of cubes with stronger symmetry and propagation. Proof/logging
+  and any Lean work belong to a later phase, if feasibility improves.

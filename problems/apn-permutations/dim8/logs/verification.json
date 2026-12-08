@@ -220,12 +220,45 @@
       "sym": 0,
       "nodes": 64,
       "solutions": 0
+    },
+    {
+      "n": 8,
+      "class": 4,
+      "args": [
+        "--n",
+        8,
+        "--class",
+        4,
+        "--a-blocks",
+        "0x175",
+        "--b-blocks",
+        "0x1fd",
+        "--sym",
+        2,
+        "--all"
+      ],
+      "nodes": 4,
+      "solutions": 0
     }
   ],
   "certificates": [
     {
       "log": "n6_c5_positive.jsonl",
       "checked_tables": 1,
+      "DU": 2,
+      "permutation": true,
+      "intertwines": true
+    },
+    {
+      "log": "n6_c5_s0_exact.jsonl",
+      "checked_tables": 8232,
+      "DU": 2,
+      "permutation": true,
+      "intertwines": true
+    },
+    {
+      "log": "n6_c5_s1_exact.jsonl",
+      "checked_tables": 1176,
       "DU": 2,
       "permutation": true,
       "intertwines": true
@@ -263,6 +296,22 @@
       703,
       703,
       703
+    ]
+  },
+  "stabilizer_prefix_partition": {
+    "n": 6,
+    "class": 5,
+    "sym": 2,
+    "prefix_values": [
+      1,
+      11,
+      13
+    ],
+    "root_nodes": 1260874,
+    "child_nodes": [
+      978042,
+      145763,
+      137068
     ]
   },
   "deterministic_replay_and_limits": "passed",
