@@ -151,6 +151,9 @@ SchneewolfMath.APN.dim4_core
 SchneewolfMath.APN.no_apn_perm_dim4
 SchneewolfMath.APN.hom_comp_perm_apn
 SchneewolfMath.APN.comp_hom_perm_apn
+SchneewolfMath.APN.IsAPN.xor_const
+SchneewolfMath.APN.IsAPN.hom_comp
+SchneewolfMath.APN.IsAPN.comp_hom
 SchneewolfMath.APN.IsPermOn.surj
 SchneewolfMath.APN.apn_perm_dim6
 SchneewolfMath.APN.cube3_perm_apn
