@@ -699,3 +699,56 @@ permutation**. No 8-bit DU=2 solution certificate was produced.
   - Hence WLOG G restricted to Fix is r₁∘g₀∘r₂: at most 155²·k cases, all 32 fixed values pinned.
   - The kernel of the restriction (order 2,113,929,216/64,512 = 32,768 per side) is left over for later symmetry breaking.
 - Status: informal argument plus a computed group order. The cost of the remaining search (112 two-element orbits) is **unmeasured**; phase 0's probes never left Fix.
+
+## 2026-12-08: Class 30 phase 1
+
+### Classification method and coverage (checkpoint)
+
+`dim8/scripts/apn5_classify.c` enumerates injective APN tables in numeric input
+order, with F(0)=0. Output normalization sends the first linearly independent
+output differences, in encounter order, to 1,2,4,8,16. Thus, while the assigned
+outputs span {0,...,2^r−1}, the only next candidates are unused values in that
+span or the single new value 2^r. An invertible output map always achieves this;
+subsequent choices fix the span already assigned. In particular the APN pair
+condition forces the familiar F(1),F(2),F(3)=1,2,4 normalization.
+
+At complete input subspaces of sizes 8,16,32, enumerate every origin and every
+ordered input basis of that subspace. Translate the output at the new origin
+to zero and greedily normalize output differences as above. Reject if any
+resulting table is lexicographically smaller. Each such input affine map
+extends to an affine permutation of the full space, and each partial output
+basis extends to an invertible output map. Therefore the globally least table
+in every affine class survives every intermediate rejection. At size 32 this
+is an EXACT affine-equivalence canonical form: all affine input maps are
+examined, and greedy output normalization is the unique least table under
+output affine maps. No algebraic-degree, spectrum, or other invariant is used
+to deduplicate. Incremental unordered-pair counts reject precisely repeated
+(input difference,output difference) pairs. A completed run, together with
+this coverage argument, classifies all APN permutations, not just powers.
+
+Initial controls: dimension 3 completes with one representative
+`[0,1,2,4,3,6,7,5]` (32 nodes); dimension 4 completes with zero (1,532 nodes).
+The five-dimensional enumeration is running; no class count is claimed yet.
+
+### Parabolic reduction and side conventions
+
+Use the Jordan basis (u,v,t), with N=A−I sending v to u, dim u=dim v=3,
+dim t=2. Commutation forces matrices
+`[[P,Q,S],[0,P,0],[0,R,U]]`. They are invertible exactly when P and U are,
+and their restrictions to Fix=span(u,t) are `[[P,S],[0,U]]`.
+Consequently the restriction image is exactly the stabilizer of W=span(u),
+with order 168×6×64=64,512. All these restrictions lift (choose Q=R=0).
+The kernel has order 2^(9+6)=32,768.
+
+Write h(x)=M1 g0(M2 x+d)+c for an affine-class representative fixing zero.
+Choose M1=p1 r1 and M2=r2 p2, so r1 represents cosets P r in P\\GL(5,2)
+and r2 represents cosets r P in GL(5,2)/P. In standard terminology P r are
+RIGHT cosets and r P LEFT cosets; the set notation and the factorizations
+specify the side without ambiguity. There are 155 of each. Translations
+T_c commute with A precisely when Ac=c: A(x+c)=Ax+c=T_c(Ax).
+Remove c by output translation and d by input translation M2^(-1)d, both
+in Fix; then remove p1,p2 using commuting lifts. This leaves r1 g0 r2.
+It preserves bijectivity, DU, and commutation. The restriction of an APN
+permutation to Fix is a bijection of Fix and APN there. Thus the argument is
+sound conditional on a COMPLETE affine classification; no extendability of
+arbitrary GL(5,2) elements is assumed.
