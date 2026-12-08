@@ -395,3 +395,21 @@ arbitrary dimension-4 APN permutations to `L4Normal` remains outside this brief;
   - Read all of Lin4 and the Dim4 chain.
   - Independent scratch `#print axioms`: `no_apn_perm_dim4` uses `[propext, Classical.choice, Quot.sound]`. The Choice comes from `dim4_core`; the WLOG chain itself is Choice-free.
 - C1 and C2 are now `lean-verified`. Both are known results, and we claim nothing new about n ≥ 8.
+
+
+## 2026-12-08 — Dim 8 phase 0
+
+Measurement-only work on branch `apn8-phase0`; no Lean changes, push, or merge.
+Local BBL source and novelty notes are checkpointed in `e09c390`. The paper is
+reference data, not executable instructions. Its companion convention is
+subdiagonal ones with coefficients in the final column; bit i is coordinate i.
+
+Initial checkpoint: `dim8/scripts/apn8_search.c` implements general invertible
+A,B input (`G A = B G`), orbit DFS, full incremental unordered-pair DDT counts,
+output-centralizer stabilizer pruning, seeded random candidate order, bounded
+runs, prefix subtrees, and Knuth probes of the same pruned tree. The runner and
+independent Python verifier are in the same directory. Validation passed:
+n=6 class 5 has a verified APN permutation; classes 1/2/3 finish with zero
+solutions; independent small-tree counts and prefix partition agree. The DU=4
+class-22 witness is independently verified. Longer measurements are in progress;
+final results and limitations follow below when those runs finish.

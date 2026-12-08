@@ -1,0 +1,270 @@
+{
+  "matrix_checks": [
+    {
+      "n": 6,
+      "class": 1,
+      "cycle_histogram": {
+        "1": 2,
+        "31": 2
+      },
+      "group_size": 31
+    },
+    {
+      "n": 6,
+      "class": 2,
+      "cycle_histogram": {
+        "1": 2,
+        "31": 2
+      },
+      "group_size": 31
+    },
+    {
+      "n": 6,
+      "class": 3,
+      "cycle_histogram": {
+        "1": 2,
+        "31": 2
+      },
+      "group_size": 31
+    },
+    {
+      "n": 6,
+      "class": 5,
+      "cycle_histogram": {
+        "1": 1,
+        "7": 9
+      },
+      "group_size": 49
+    },
+    {
+      "n": 8,
+      "class": 2,
+      "cycle_histogram": {
+        "1": 1,
+        "17": 15
+      },
+      "group_size": 255
+    },
+    {
+      "n": 8,
+      "class": 22,
+      "cycle_histogram": {
+        "1": 1,
+        "5": 51
+      },
+      "group_size": 61200
+    },
+    {
+      "n": 8,
+      "class": 30,
+      "cycle_histogram": {
+        "1": 32,
+        "2": 112
+      },
+      "group_size": 288
+    }
+  ],
+  "tree_checks": [
+    {
+      "args": [
+        "--n",
+        3,
+        "--a-blocks",
+        "3,3,3",
+        "--du",
+        2,
+        "--sym",
+        0,
+        "--all"
+      ],
+      "nodes": 4922,
+      "solutions": 1344
+    },
+    {
+      "args": [
+        "--n",
+        3,
+        "--a-blocks",
+        "3,3,3",
+        "--du",
+        2,
+        "--sym",
+        1,
+        "--all"
+      ],
+      "nodes": 4922,
+      "solutions": 1344
+    },
+    {
+      "args": [
+        "--n",
+        3,
+        "--a-blocks",
+        "3,3,3",
+        "--du",
+        2,
+        "--sym",
+        2,
+        "--all"
+      ],
+      "nodes": 4922,
+      "solutions": 1344
+    },
+    {
+      "args": [
+        "--n",
+        4,
+        "--a-blocks",
+        "7,7",
+        "--du",
+        2,
+        "--sym",
+        0,
+        "--all"
+      ],
+      "nodes": 1,
+      "solutions": 0
+    },
+    {
+      "args": [
+        "--n",
+        4,
+        "--a-blocks",
+        "7,7",
+        "--du",
+        2,
+        "--sym",
+        1,
+        "--all"
+      ],
+      "nodes": 1,
+      "solutions": 0
+    },
+    {
+      "args": [
+        "--n",
+        4,
+        "--a-blocks",
+        "7,7",
+        "--du",
+        2,
+        "--sym",
+        2,
+        "--all"
+      ],
+      "nodes": 1,
+      "solutions": 0
+    },
+    {
+      "args": [
+        "--n",
+        4,
+        "--a-blocks",
+        "7,7",
+        "--du",
+        4,
+        "--sym",
+        0,
+        "--all"
+      ],
+      "nodes": 14056,
+      "solutions": 6480
+    },
+    {
+      "args": [
+        "--n",
+        4,
+        "--a-blocks",
+        "7,7",
+        "--du",
+        4,
+        "--sym",
+        1,
+        "--all"
+      ],
+      "nodes": 4686,
+      "solutions": 2160
+    },
+    {
+      "args": [
+        "--n",
+        4,
+        "--a-blocks",
+        "7,7",
+        "--du",
+        4,
+        "--sym",
+        2,
+        "--all"
+      ],
+      "nodes": 4686,
+      "solutions": 2160
+    },
+    {
+      "n": 6,
+      "class": 1,
+      "sym": 0,
+      "nodes": 64,
+      "solutions": 0
+    },
+    {
+      "n": 6,
+      "class": 2,
+      "sym": 0,
+      "nodes": 64,
+      "solutions": 0
+    },
+    {
+      "n": 6,
+      "class": 3,
+      "sym": 0,
+      "nodes": 64,
+      "solutions": 0
+    }
+  ],
+  "certificates": [
+    {
+      "log": "n6_c5_positive.jsonl",
+      "checked_tables": 1,
+      "DU": 2,
+      "permutation": true,
+      "intertwines": true
+    },
+    {
+      "log": "n6_c5_s2_exact.jsonl",
+      "checked_tables": 168,
+      "DU": 2,
+      "permutation": true,
+      "intertwines": true
+    },
+    {
+      "log": "n6_c5_s2_probes.jsonl",
+      "checked_tables": 4,
+      "DU": 2,
+      "permutation": true,
+      "intertwines": true
+    },
+    {
+      "log": "n8_c22_du4_hint_search.jsonl",
+      "checked_tables": 1,
+      "DU": 4,
+      "permutation": true,
+      "intertwines": true
+    }
+  ],
+  "GL2_16_order": 61200,
+  "prefix_partition": {
+    "root_nodes": 4922,
+    "child_nodes": [
+      703,
+      703,
+      703,
+      703,
+      703,
+      703,
+      703
+    ]
+  },
+  "deterministic_replay_and_limits": "passed",
+  "status": "passed"
+}
