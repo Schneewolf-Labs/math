@@ -1,4 +1,5 @@
 import SchneewolfMath.Graceful.Certificates7
+import SchneewolfMath.Graceful.Certificates8
 
 namespace SchneewolfMath.Graceful
 
@@ -27,12 +28,22 @@ theorem every_tree_graceful_le_7 :
     subst n
     exact allTrees_graceful_of_check 7 certificates7 certificates7_checked
 
+/-- The 5040 eight-vertex arrays are checked in 24 independent chunks. -/
+theorem every_tree_graceful_le_8 :
+    ∀ n ≤ 8, ∀ par : ParentArray n, TreeIsGraceful par := by
+  intro n hn
+  by_cases h7 : n ≤ 7
+  · exact every_tree_graceful_le_7 n h7
+  · have heq : n = 8 := by omega
+    subst n
+    exact allParentArrays8_graceful
+
 /-- Current kernel-verified bound (the numeral is deliberately explicit). -/
 theorem every_tree_graceful_le_N :
-    ∀ n ≤ 7, ∀ par : ParentArray n, TreeIsGraceful par :=
-  every_tree_graceful_le_7
+    ∀ n ≤ 8, ∀ par : ParentArray n, TreeIsGraceful par :=
+  every_tree_graceful_le_8
 
-theorem allTrees_graceful (n : Nat) (h : n ≤ 7) :
+theorem allTrees_graceful (n : Nat) (h : n ≤ 8) :
     ∀ par : ParentArray n, TreeIsGraceful par :=
   every_tree_graceful_le_N n h
 

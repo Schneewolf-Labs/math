@@ -9,10 +9,11 @@ set -euo pipefail
 
 MODE=full
 MODE_ARGS=()
+BUILD_JOBS=4
 TARGET=SchneewolfMathBB4
 case "${1:-}" in
   "") ;;
-  --ci) MODE=ci; MODE_ARGS=(--ci); TARGET=SchneewolfMath ;;
+  --ci) MODE=ci; MODE_ARGS=(--ci); TARGET=SchneewolfMath; BUILD_JOBS=2 ;;
   --help|-h)
     echo "Usage: $0 [--ci]"
     echo "Default: full offline gate including bb4. --ci: exclude exhaustive BB4 and W(3,3) certificate/assembly."
@@ -36,10 +37,11 @@ if ! command -v lake >/dev/null 2>&1; then
 fi
 
 echo "==> Running lake build ($MODE gate, $TARGET)..."
-# Build imports first and schedule at most four module compiler processes.
+# Build imports first. CI uses two compiler processes to leave memory headroom
+# while evaluating the graceful-tree certificate chunks on hosted runners.
 # Include unimported modules in the selected scope, too. The final Lake invocation
 # checks the selected library target; all of its modules are already cached.
-python3 scripts/build_lean.py --jobs 4 "${MODE_ARGS[@]}"
+python3 scripts/build_lean.py --jobs "$BUILD_JOBS" "${MODE_ARGS[@]}"
 lake build "$TARGET"
 
 echo "==> Checking source policy and explicit headline coverage..."

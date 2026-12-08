@@ -1,0 +1,65 @@
+✖ [31/31] Building SchneewolfMath.Graceful.Certificates8
+trace: .> LEAN_PATH=././.lake/build/lib/lean /home/nbeerbower/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean -j1 -s65536 ././././SchneewolfMath/Graceful/Certificates8.lean -R ./././. -o ././.lake/build/lib/lean/SchneewolfMath/Graceful/Certificates8.olean -i ././.lake/build/lib/lean/SchneewolfMath/Graceful/Certificates8.ilean -c ././.lake/build/ir/SchneewolfMath/Graceful/Certificates8.c --json
+error: ././././SchneewolfMath/Graceful/Certificates8.lean:37:40: application type mismatch
+  checkCertificates_sound
+    (extendBy [prefix8_000] 3 ++ extendBy [prefix8_001] 3 ++ extendBy [prefix8_002] 3 ++ extendBy [prefix8_003] 3 ++
+                                            extendBy [prefix8_004] 3 ++
+                                          extendBy [prefix8_005] 3 ++
+                                        extendBy [prefix8_006] 3 ++
+                                      extendBy [prefix8_007] 3 ++
+                                    extendBy [prefix8_008] 3 ++
+                                  extendBy [prefix8_009] 3 ++
+                                extendBy [prefix8_010] 3 ++
+                              extendBy [prefix8_011] 3 ++
+                            extendBy [prefix8_012] 3 ++
+                          extendBy [prefix8_013] 3 ++
+                        extendBy [prefix8_014] 3 ++
+                      extendBy [prefix8_015] 3 ++
+                    extendBy [prefix8_016] 3 ++
+                  extendBy [prefix8_017] 3 ++
+                extendBy [prefix8_018] 3 ++
+              extendBy [prefix8_019] 3 ++
+            extendBy [prefix8_020] 3 ++
+          extendBy [prefix8_021] 3 ++
+        extendBy [prefix8_022] 3 ++
+      extendBy [prefix8_023] 3)
+    ?m.416347 certificates8_000_checked
+argument
+  certificates8_000_checked
+has type
+  checkCertificates (extendBy [prefix8_000] 3) certificates8_000 = true : Prop
+but is expected to have type
+  checkCertificates
+      (extendBy [prefix8_000] 3 ++ extendBy [prefix8_001] 3 ++ extendBy [prefix8_002] 3 ++ extendBy [prefix8_003] 3 ++
+                                              extendBy [prefix8_004] 3 ++
+                                            extendBy [prefix8_005] 3 ++
+                                          extendBy [prefix8_006] 3 ++
+                                        extendBy [prefix8_007] 3 ++
+                                      extendBy [prefix8_008] 3 ++
+                                    extendBy [prefix8_009] 3 ++
+                                  extendBy [prefix8_010] 3 ++
+                                extendBy [prefix8_011] 3 ++
+                              extendBy [prefix8_012] 3 ++
+                            extendBy [prefix8_013] 3 ++
+                          extendBy [prefix8_014] 3 ++
+                        extendBy [prefix8_015] 3 ++
+                      extendBy [prefix8_016] 3 ++
+                    extendBy [prefix8_017] 3 ++
+                  extendBy [prefix8_018] 3 ++
+                extendBy [prefix8_019] 3 ++
+              extendBy [prefix8_020] 3 ++
+            extendBy [prefix8_021] 3 ++
+          extendBy [prefix8_022] 3 ++
+        extendBy [prefix8_023] 3)
+      ?m.416347 =
+    true : Prop
+error: ././././SchneewolfMath/Graceful/Certificates8.lean:38:4: tactic 'apply' failed, failed to unify
+  ∀ (par : ParentArray ?n), par ∈ ?xs ++ ?ys → TreeIsGraceful par
+with
+  ∀ (par : ParentArray (4 + 3 + 1)), par ∈ [] → TreeIsGraceful par
+case hy
+⊢ ∀ (par : ParentArray (4 + 3 + 1)), par ∈ [] → TreeIsGraceful par
+error: Lean exited with code 1
+Some required builds logged failures:
+- SchneewolfMath.Graceful.Certificates8
+error: build failed

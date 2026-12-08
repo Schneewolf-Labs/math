@@ -170,6 +170,16 @@ Receipts: `logs/lean_n7_ci.log` and `.time`. The full offline BB4/W(3,3) gate wa
 
 ## Current frontier / next
 
-- N=6 was committed first; N=7 is now fully kernel-checked with complete parent-array coverage. No larger orders were attempted.
-- Larger bounds are future work via isomorphism classes. The factorial parent-array growth is not the route to the computational frontier.
+- Phase 1 committed N=6 and then N=7; phase 2 milestones follow below.
+- Factorial parent-array growth is not the route to the computational frontier; phase 2 measures bounded modules before raising the finite bound.
 - C1 remains computational through n=24; its larger certificate library is not upgraded to a formal coverage result. The full conjecture remains unclaimed.
+
+## 2026-12-07: phase 2a, N=8 split milestone
+
+The exact headline is now `every_tree_graceful_le_N : ∀ n ≤ 8, ∀ par : ParentArray n, TreeIsGraceful par`. All 5,040 arrays at n=8 are checked in **24 independent modules of 210 rows** (`Chunks8/Chunk000.lean` through `Chunk023.lean`). Each starts with one of the 24 five-vertex prefixes and makes all 5×6×7 next-parent choices. There are 5,914 positive-order arrays through eight, plus the empty case.
+
+`Partition.lean` proves that extension distributes over concatenation. `extendBy_partition` identifies the flattened chunks with the extension of the prefix list; `prefixes8_eq` identifies the 24 literal prefixes with `allParentArrays 5` by `rfl`. Together with `extendBy_all` this proves `chunks8_flatten : chunks8.flatten = allParentArrays 8`. The assembly uses checker soundness per chunk and the original arbitrary-n completeness lemma. Neither Python counts nor a graph isomorphism assumption enters Lean.
+
+Fresh chunk compilation was detached with `setsid nohup`, two jobs, and the existing scheduler's 3,072 MiB per-process RSS guard. All 24 kernel checks passed: **6.67–8.19 s per module, maximum 1,700,272 KiB (1.62 GiB)**. Detailed GNU-time receipts, source hashes, and fresh-compilation flags are in `logs/lean_n8_detached/`. The initial assembly used left-associated append notation and failed elaboration after the chunks had passed; the generator now emits explicit right association. The corrected assembly's fresh source check passed in **0.23 s / 435,820 KiB**, recorded separately in `logs/lean_n8_assembly.{log,time}`. The original failed assembly receipt is retained to distinguish it from successful chunk measurements.
+
+Hosted CI includes **all n≤8 certificates and the headline proof**. Its scheduler now uses two simultaneous module builds to leave memory headroom. The full offline scheduler still defaults to four. The generator reproduces n=6, n=7, and all 26 generated n=8 files; the script regression suite passes (16 tests). The final CI receipt is `logs/lean_n8_ci.{log,time}`; the axiom audit reports only `[propext, Quot.sound]` for the headline.

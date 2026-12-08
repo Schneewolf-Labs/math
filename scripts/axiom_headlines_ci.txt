@@ -17,6 +17,10 @@ SchneewolfMath.Graceful.parentArray_counts_le_6
 SchneewolfMath.Graceful.parentArray_counts_le_7
 SchneewolfMath.Graceful.every_tree_graceful_le_6
 SchneewolfMath.Graceful.every_tree_graceful_le_7
+SchneewolfMath.Graceful.extendBy_partition
+SchneewolfMath.Graceful.chunks8_flatten
+SchneewolfMath.Graceful.allParentArrays8_graceful
+SchneewolfMath.Graceful.every_tree_graceful_le_8
 SchneewolfMath.Graceful.every_tree_graceful_le_N
 SchneewolfMath.Graceful.allTrees_graceful
 # problems/busy-beaver/claims/c1-bb2.md, c2-bb3.md; BB4 witnesses/infrastructure only.

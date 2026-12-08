@@ -1,0 +1,4 @@
+'SchneewolfMath.Graceful.every_tree_graceful_le_N' depends on axioms: [propext, Quot.sound]
+SchneewolfMath.Graceful.every_tree_graceful_le_N (n : Nat) :
+  n ≤ 8 → ∀ (par : SchneewolfMath.Graceful.ParentArray n), SchneewolfMath.Graceful.TreeIsGraceful par
+'SchneewolfMath.Graceful.chunks8_flatten' depends on axioms: [propext]
