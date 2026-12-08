@@ -1,0 +1,8 @@
+SchneewolfMath.Graceful.every_tree_graceful_le_N (n : Nat) :
+  n ≤ 7 → ∀ (par : SchneewolfMath.Graceful.ParentArray n), SchneewolfMath.Graceful.TreeIsGraceful par
+'SchneewolfMath.Graceful.every_tree_graceful_le_N' depends on axioms: [propext, Quot.sound]
+SchneewolfMath.Graceful.allParentArrays_complete {n : Nat} (par : SchneewolfMath.Graceful.ParentArray n) :
+  par ∈ SchneewolfMath.Graceful.allParentArrays n
+'SchneewolfMath.Graceful.allParentArrays_complete' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.checkGraceful_sound' depends on axioms: [propext, Quot.sound]
+'SchneewolfMath.Graceful.certificates7_checked' depends on axioms: [propext]

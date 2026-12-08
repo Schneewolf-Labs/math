@@ -1,4 +1,4 @@
-import SchneewolfMath.Graceful.Certificates6
+import SchneewolfMath.Graceful.Certificates7
 
 namespace SchneewolfMath.Graceful
 
@@ -17,12 +17,22 @@ theorem every_tree_graceful_le_6 :
   · exact allTrees_graceful_of_check 5 certificates5 certificates5_checked
   · exact allTrees_graceful_of_check 6 certificates6 certificates6_checked
 
+/-- Extension of the committed six-vertex milestone by 720 checked arrays. -/
+theorem every_tree_graceful_le_7 :
+    ∀ n ≤ 7, ∀ par : ParentArray n, TreeIsGraceful par := by
+  intro n hn
+  by_cases h6 : n ≤ 6
+  · exact every_tree_graceful_le_6 n h6
+  · have heq : n = 7 := by omega
+    subst n
+    exact allTrees_graceful_of_check 7 certificates7 certificates7_checked
+
 /-- Current kernel-verified bound (the numeral is deliberately explicit). -/
 theorem every_tree_graceful_le_N :
-    ∀ n ≤ 6, ∀ par : ParentArray n, TreeIsGraceful par :=
-  every_tree_graceful_le_6
+    ∀ n ≤ 7, ∀ par : ParentArray n, TreeIsGraceful par :=
+  every_tree_graceful_le_7
 
-theorem allTrees_graceful (n : Nat) (h : n ≤ 6) :
+theorem allTrees_graceful (n : Nat) (h : n ≤ 7) :
     ∀ par : ParentArray n, TreeIsGraceful par :=
   every_tree_graceful_le_N n h
 

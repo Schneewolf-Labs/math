@@ -136,8 +136,40 @@ Result: **3.14 s wall, 2.82 s user, 897,692 KiB peak RSS**, exit 0. This include
 
 The CI gate passed: **20.27 s wall, 979,660 KiB peak RSS**, 110 headline theorems audited; all sources passed the policy scan. See `logs/lean_n6_ci.log` and `.time`. The first audit caught unused compiler-generated specialization declarations from computable list operations. Marking the enumeration and list checkers `noncomputable` follows the existing repository pattern: it suppresses compilation while retaining kernel reduction. The final declaration census passes without exemptions.
 
+## 2026-12-07: N=7 extension after committing N=6
+
+The complete, green N=6 milestone was committed as **`d6a1da76b5d0624b791991d3b9879d613c387755`** before generating the N=7 table. Its theorem and `Certificates6.lean` are preserved. `Certificates7.lean` adds 720 arrays, for **874 positive-order arrays** altogether, plus the one empty case. The per-n counts through seven are **1, 1, 2, 6, 24, 120, 720**.
+
+The final headline is now:
+
+```lean
+-- namespace SchneewolfMath.Graceful
+theorem every_tree_graceful_le_N :
+    ∀ n ≤ 7, ∀ par : ParentArray n, TreeIsGraceful par
+```
+
+`every_tree_graceful_le_7` combines the N=6 result with the N=7 table and the same arbitrary-n completeness theorem. `#print axioms SchneewolfMath.Graceful.every_tree_graceful_le_N` reports **`[propext, Quot.sound]`**; the checker and completeness theorem have the same dependencies. The direct table theorem `certificates7_checked` reports `[propext]`. See `logs/lean_axioms.log`.
+
+Both `--max-n 6 --check` and `--max-n 7 --check` reproduce their respective source files. Fresh certificate-source measurements, with warm dependency imports:
+
+| Source | Certificate rows | Wall time | User time | Peak RSS (KiB) |
+|---|---:|---:|---:|---:|
+| `Certificates6.lean` | 155 (n=0..6) | 3.14 s | 2.82 s | 897,692 |
+| `Certificates7.lean` | 720 (n=7) | 20.80 s | 19.27 s | 3,422,912 |
+
+The N=7 timing command was `/usr/bin/time -v lake env lean -j1 -s65536 SchneewolfMath/Graceful/Certificates7.lean`; it evaluates the source's `decide +kernel` checks again rather than using a cached build. Measurements include elaboration and the finite count theorem; N=7 imports the already-checked N=6 artifact. Both commands exited 0. Receipts: `logs/lean_n7.time` and `.log`. The initial N=7 Lake module build separately took 21.14 s and 3,423,740 KiB RSS.
+
+The final `./scripts/verify_lean.sh --ci` passed in **18.66 s**, peak **981,872 KiB**, with warm module artifacts. It audited **112 headline theorems**, scanned all sources, and checked the declaration census. Its final output was:
+
+```text
+checked 112 explicit headline theorems
+OK: CI build and headline axiom check passed; ALL sources passed policy scan.
+```
+
+Receipts: `logs/lean_n7_ci.log` and `.time`. The full offline BB4/W(3,3) gate was not run; it is outside this phase's requested CI check.
+
 ## Current frontier / next
 
-- The N=6 milestone must pass `./scripts/verify_lean.sh --ci` and be committed before extending to N=7 (720 additional arrays; 874 total positive-order arrays).
+- N=6 was committed first; N=7 is now fully kernel-checked with complete parent-array coverage. No larger orders were attempted.
 - Larger bounds are future work via isomorphism classes. The factorial parent-array growth is not the route to the computational frontier.
 - C1 remains computational through n=24; its larger certificate library is not upgraded to a formal coverage result. The full conjecture remains unclaimed.
