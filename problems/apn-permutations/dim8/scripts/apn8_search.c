@@ -1,4 +1,4 @@
-/* Phase-zero orbit search. Bit i is coordinate i; BBL column companions.
+/* Orbit search and fixed-space presets. Bit i is coordinate i; BBL companions.
  * Pair counts are half of the DDT. Every unordered assigned pair is inserted
  * exactly once. Rejected orbit assignments undo both pairs and table entries.
  * Symmetry uses OUTPUT linear maps only, an explicitly enumerated group.
@@ -396,12 +396,15 @@ static void preset(void) {
     count++;
   if (nfixed != count || fixed[0] != 0)
     die("fixed values must cover all fixed points, starting with F(0)=0");
+  int bound = du;
+  du = 2; /* The supplied fixed restriction must itself be APN. */
   for (int d = 0; d < count - 1; d++) {
     int y = fixed[d + 1];
     if (y < 1 || y >= N || blen[y] != 1 || used[oid[y]] || !put(d, y))
       die("invalid fixed permutation or differential bound");
     descend(d, y);
   }
+  du = bound;
   preset_points = count;
   na[0] = na[count - 1];
   memmove(active[0], active[count - 1], na[0] * sizeof(int));

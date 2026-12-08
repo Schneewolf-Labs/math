@@ -1,0 +1,682 @@
+{
+  "total_probes_audited": 8000000,
+  "same_100_uniform_cases_in_every_mode": true,
+  "case_count": 120125,
+  "modes": {
+    "numeric": {
+      "case_count": 120125,
+      "sample_count": 100,
+      "probes_per_case": 20000,
+      "per_case_log10_mean_nodes": {
+        "min": 1.518513939878,
+        "p05": 3.324899497052,
+        "median": 5.307172871071,
+        "p95": 22.115769886507586,
+        "max": 26.148712426120035
+      },
+      "mean_per_case_nodes": 1.415967286057764e+24,
+      "depth_min": 1,
+      "depth_max": 14,
+      "full_depth_hits": 0,
+      "full_depth": 112,
+      "pinned_nodes_per_second": 79390.88677728294,
+      "projected_core_hours": 5.951322246666774e+20,
+      "budget_core_hours": 8064,
+      "budget_multiple": 7.380111913029234e+16,
+      "recommendation": "no-go",
+      "benchmarks": [
+        {
+          "case": 59109,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_final",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "0",
+            "--fixed-values",
+            "0,1,12,2,13,49,50,192,193,48,62,254,206,243,15,194,242,255,204,60,240,51,241,14,61,252,205,207,253,3,63,195",
+            "--max-seconds",
+            "1100",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 2113,
+          "attempts": 464992,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 2,
+          "seconds": 0.033058,
+          "nodes_per_second": 63918.402
+        },
+        {
+          "case": 107946,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_final",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "0",
+            "--fixed-values",
+            "0,1,3,61,2,13,204,252,12,48,192,195,243,193,242,255,194,15,205,63,241,50,51,207,62,206,254,49,240,14,253,60",
+            "--max-seconds",
+            "1100",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 202849,
+          "attempts": 44233760,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 3,
+          "seconds": 2.75482,
+          "nodes_per_second": 73634.225
+        },
+        {
+          "case": 31532,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_final",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "0",
+            "--fixed-values",
+            "0,1,3,61,2,12,254,194,13,48,206,63,193,51,255,204,60,192,14,243,253,50,49,242,15,240,241,252,207,195,205,62",
+            "--max-seconds",
+            "1100",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 2000000,
+          "attempts": 404193228,
+          "solutions": 0,
+          "complete": false,
+          "probes_completed": 0,
+          "max_depth": 11,
+          "seconds": 24.985612,
+          "nodes_per_second": 80046.067
+        }
+      ],
+      "limitations": [
+        "Arithmetic means of Knuth estimates, not geometric means.",
+        "Finite samples do not bound unseen heavy tails or prove nonexistence.",
+        "Throughput depends on depth and case; CPU pinning is not isolation.",
+        "24-worker projection assumes ideal scaling; host has 12 physical cores."
+      ],
+      "largest_sample_case_fraction": 0.9946246229111902,
+      "probe_depth_histogram": {
+        "1": 40000,
+        "2": 180000,
+        "3": 980000,
+        "6": 60000,
+        "7": 360000,
+        "9": 80000,
+        "10": 100000,
+        "11": 40000,
+        "12": 80000,
+        "13": 60000,
+        "14": 20000
+      },
+      "probe_elapsed_seconds_sum": 328.624699,
+      "grouped_by_affine_class": {
+        "0": {
+          "sampled_cases": 19,
+          "mean_nodes": 1.2849132263698604e+22
+        },
+        "1": {
+          "sampled_cases": 22,
+          "mean_nodes": 6.403399401638695e+24
+        },
+        "2": {
+          "sampled_cases": 21,
+          "mean_nodes": 2.2752774101074218e+22
+        },
+        "3": {
+          "sampled_cases": 14,
+          "mean_nodes": 31727645958594.062
+        },
+        "4": {
+          "sampled_cases": 24,
+          "mean_nodes": 6169850716176.858
+        }
+      },
+      "measurement_source_sha256": "2b628c0902809507b318d15b67e7e6b8aaa2d1f5741d7c0ae69f251df5bb1baa"
+    },
+    "output_kernel": {
+      "case_count": 120125,
+      "sample_count": 100,
+      "probes_per_case": 20000,
+      "per_case_log10_mean_nodes": {
+        "min": 0.301029995664,
+        "p05": 0.698970004336,
+        "median": 2.305351369447,
+        "p95": 17.604691704029392,
+        "max": 21.626185144942088
+      },
+      "mean_per_case_nodes": 4.251720503688427e+19,
+      "depth_min": 1,
+      "depth_max": 14,
+      "full_depth_hits": 0,
+      "full_depth": 112,
+      "pinned_nodes_per_second": 69636.76175916982,
+      "projected_core_hours": 2.0373096391876424e+16,
+      "budget_core_hours": 8064,
+      "budget_multiple": 2526425643833.882,
+      "recommendation": "no-go",
+      "benchmarks": [
+        {
+          "case": 59109,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_final",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,1,12,2,13,49,50,192,193,48,62,254,206,243,15,194,242,255,204,60,240,51,241,14,61,252,205,207,253,3,63,195",
+            "--max-seconds",
+            "1100",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 5,
+          "attempts": 271,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 2,
+          "seconds": 0.001356,
+          "nodes_per_second": 3687.536
+        },
+        {
+          "case": 107946,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_final",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,1,3,61,2,13,204,252,12,48,192,195,243,193,242,255,194,15,205,63,241,50,51,207,62,206,254,49,240,14,253,60",
+            "--max-seconds",
+            "1100",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 202,
+          "attempts": 18739,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 3,
+          "seconds": 0.002437,
+          "nodes_per_second": 82883.661
+        },
+        {
+          "case": 31532,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_final",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,1,3,61,2,12,254,194,13,48,206,63,193,51,255,204,60,192,14,243,253,50,49,242,15,240,241,252,207,195,205,62",
+            "--max-seconds",
+            "1100",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 2000000,
+          "attempts": 404193214,
+          "solutions": 0,
+          "complete": false,
+          "probes_completed": 0,
+          "max_depth": 11,
+          "seconds": 28.719642,
+          "nodes_per_second": 69638.752
+        }
+      ],
+      "limitations": [
+        "Arithmetic means of Knuth estimates, not geometric means.",
+        "Finite samples do not bound unseen heavy tails or prove nonexistence.",
+        "Throughput depends on depth and case; CPU pinning is not isolation.",
+        "24-worker projection assumes ideal scaling; host has 12 physical cores."
+      ],
+      "largest_sample_case_fraction": 0.9945358379223861,
+      "probe_depth_histogram": {
+        "1": 40000,
+        "2": 180000,
+        "3": 980000,
+        "6": 60000,
+        "7": 360000,
+        "9": 80000,
+        "10": 100000,
+        "11": 40000,
+        "12": 80000,
+        "13": 60000,
+        "14": 20000
+      },
+      "probe_elapsed_seconds_sum": 3071.597124,
+      "grouped_by_affine_class": {
+        "0": {
+          "sampled_cases": 19,
+          "mean_nodes": 3.922039984254791e+17
+        },
+        "1": {
+          "sampled_cases": 22,
+          "mean_nodes": 1.9225890637865442e+20
+        },
+        "2": {
+          "sampled_cases": 21,
+          "mean_nodes": 6.939374938095455e+17
+        },
+        "3": {
+          "sampled_cases": 14,
+          "mean_nodes": 960808639.7935123
+        },
+        "4": {
+          "sampled_cases": 24,
+          "mean_nodes": 187267550.26269504
+        }
+      },
+      "measurement_source_sha256": "2b628c0902809507b318d15b67e7e6b8aaa2d1f5741d7c0ae69f251df5bb1baa"
+    },
+    "quotient_order": {
+      "case_count": 120125,
+      "sample_count": 100,
+      "probes_per_case": 20000,
+      "per_case_log10_mean_nodes": {
+        "min": 1.518513939878,
+        "p05": 3.324899497052,
+        "median": 5.307172871071,
+        "p95": 9.607633110912762,
+        "max": 14.179259169684908
+      },
+      "mean_per_case_nodes": 6040904447204.473,
+      "depth_min": 1,
+      "depth_max": 7,
+      "full_depth_hits": 0,
+      "full_depth": 112,
+      "pinned_nodes_per_second": 87558.09063208778,
+      "projected_core_hours": 2302165725.005543,
+      "budget_core_hours": 8064,
+      "budget_multiple": 285486.821057235,
+      "recommendation": "no-go",
+      "benchmarks": [
+        {
+          "case": 59109,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "0",
+            "--fixed-values",
+            "0,1,12,2,13,49,50,192,193,48,62,254,206,243,15,194,242,255,204,60,240,51,241,14,61,252,205,207,253,3,63,195",
+            "--max-seconds",
+            "1100",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 2113,
+          "attempts": 464992,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 2,
+          "seconds": 0.031383,
+          "nodes_per_second": 67330.444
+        },
+        {
+          "case": 107946,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "0",
+            "--fixed-values",
+            "0,1,3,61,2,13,204,252,12,48,192,195,243,193,242,255,194,15,205,63,241,50,51,207,62,206,254,49,240,14,253,60",
+            "--max-seconds",
+            "1100",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 202849,
+          "attempts": 44233760,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 3,
+          "seconds": 2.734274,
+          "nodes_per_second": 74187.526
+        },
+        {
+          "case": 66763,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "0",
+            "--fixed-values",
+            "0,1,2,13,51,3,193,63,192,12,241,255,253,60,242,49,48,204,15,194,205,62,254,252,243,61,240,195,207,50,14,206",
+            "--max-seconds",
+            "1100",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 2000000,
+          "attempts": 428124454,
+          "solutions": 0,
+          "complete": false,
+          "probes_completed": 0,
+          "max_depth": 5,
+          "seconds": 22.41719,
+          "nodes_per_second": 89217.246
+        }
+      ],
+      "limitations": [
+        "Arithmetic means of Knuth estimates, not geometric means.",
+        "Finite samples do not bound unseen heavy tails or prove nonexistence.",
+        "Throughput depends on depth and case; CPU pinning is not isolation.",
+        "24-worker projection assumes ideal scaling; host has 12 physical cores."
+      ],
+      "largest_sample_case_fraction": 0.25012505861084255,
+      "probe_depth_histogram": {
+        "1": 40000,
+        "2": 180000,
+        "3": 980000,
+        "4": 460000,
+        "5": 260000,
+        "7": 80000
+      },
+      "probe_elapsed_seconds_sum": 238.07292500000008,
+      "grouped_by_affine_class": {
+        "0": {
+          "sampled_cases": 19,
+          "mean_nodes": 437098236.5400386
+        },
+        "1": {
+          "sampled_cases": 22,
+          "mean_nodes": 928537937.9421593
+        },
+        "2": {
+          "sampled_cases": 21,
+          "mean_nodes": 1166565079.9054189
+        },
+        "3": {
+          "sampled_cases": 14,
+          "mean_nodes": 32352789399654.387
+        },
+        "4": {
+          "sampled_cases": 24,
+          "mean_nodes": 6295756773228.284
+        }
+      },
+      "measurement_source_sha256": "77d1abc051b1cd192a4d53777d16bf3f005e47ed890ae87f4fe3609ac4a8500a"
+    },
+    "kernel_and_quotient": {
+      "case_count": 120125,
+      "sample_count": 100,
+      "probes_per_case": 20000,
+      "per_case_log10_mean_nodes": {
+        "min": 0.301029995664,
+        "p05": 0.698970004336,
+        "median": 2.305351369447,
+        "p95": 5.1022878862386065,
+        "max": 9.664580134871526
+      },
+      "mean_per_case_nodes": 182772049.4613361,
+      "depth_min": 1,
+      "depth_max": 7,
+      "full_depth_hits": 0,
+      "full_depth": 112,
+      "pinned_nodes_per_second": 119727.7880155371,
+      "projected_core_hours": 50938.449640756546,
+      "budget_core_hours": 8064,
+      "budget_multiple": 6.316772028863659,
+      "recommendation": "no-go",
+      "benchmarks": [
+        {
+          "case": 59109,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,1,12,2,13,49,50,192,193,48,62,254,206,243,15,194,242,255,204,60,240,51,241,14,61,252,205,207,253,3,63,195",
+            "--max-seconds",
+            "1100",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 5,
+          "attempts": 271,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 2,
+          "seconds": 0.001104,
+          "nodes_per_second": 4527.664
+        },
+        {
+          "case": 107946,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,1,3,61,2,13,204,252,12,48,192,195,243,193,242,255,194,15,205,63,241,50,51,207,62,206,254,49,240,14,253,60",
+            "--max-seconds",
+            "1100",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 202,
+          "attempts": 18739,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 3,
+          "seconds": 0.001823,
+          "nodes_per_second": 110835.204
+        },
+        {
+          "case": 47808,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,1,14,48,15,2,253,204,3,51,206,63,194,61,252,193,195,49,254,13,60,243,255,50,240,12,242,241,205,207,62,192",
+            "--max-seconds",
+            "1100",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "type": "summary",
+          "nodes": 124010,
+          "attempts": 26496283,
+          "solutions": 0,
+          "complete": true,
+          "probes_completed": 0,
+          "max_depth": 5,
+          "seconds": 1.259303,
+          "nodes_per_second": 98475.147
+        },
+        {
+          "case": 73305,
+          "command": [
+            "taskset",
+            "-c",
+            "0",
+            "/tmp/apn8_search_p1_checked",
+            "--n",
+            "8",
+            "--class",
+            "30",
+            "--sym",
+            "3",
+            "--fixed-values",
+            "0,12,1,48,242,2,192,13,193,60,14,206,255,254,3,63,252,194,49,50,205,15,51,204,62,241,61,207,195,240,243,253",
+            "--max-seconds",
+            "90",
+            "--quotient-order",
+            "--max-nodes",
+            "2000000",
+            "--all"
+          ],
+          "selection": "largest sampled per-case mean",
+          "type": "summary",
+          "nodes": 2000000,
+          "attempts": 420134330,
+          "solutions": 0,
+          "complete": false,
+          "probes_completed": 0,
+          "max_depth": 7,
+          "seconds": 16.479825,
+          "nodes_per_second": 121360.511
+        }
+      ],
+      "limitations": [
+        "Arithmetic means of Knuth estimates, not geometric means.",
+        "Finite samples do not bound unseen heavy tails or prove nonexistence.",
+        "Throughput depends on depth and case; CPU pinning is not isolation.",
+        "24-worker projection assumes ideal scaling; host has 12 physical cores."
+      ],
+      "largest_sample_case_fraction": 0.25273788868502084,
+      "probe_depth_histogram": {
+        "1": 40000,
+        "2": 180000,
+        "3": 980000,
+        "4": 460000,
+        "5": 260000,
+        "7": 80000
+      },
+      "probe_elapsed_seconds_sum": 2632.3832339999994,
+      "grouped_by_affine_class": {
+        "0": {
+          "sampled_cases": 19,
+          "mean_nodes": 13720.457768427945
+        },
+        "1": {
+          "sampled_cases": 22,
+          "mean_nodes": 28386.019163651115
+        },
+        "2": {
+          "sampled_cases": 21,
+          "mean_nodes": 35760.17484763755
+        },
+        "3": {
+          "sampled_cases": 14,
+          "mean_nodes": 977908218.1902701
+        },
+        "4": {
+          "sampled_cases": 24,
+          "mean_nodes": 191035572.77828458
+        }
+      },
+      "measurement_source_sha256": "77d1abc051b1cd192a4d53777d16bf3f005e47ed890ae87f4fe3609ac4a8500a",
+      "largest_case_throughput_calibration_added_after_probe_audit": true
+    }
+  },
+  "raw_probe_audit_passed": true
+}

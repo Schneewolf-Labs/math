@@ -147,7 +147,8 @@ case builder accepts the classification. Re-running scripts replaces their
 own matching files in `phase1/`.
 
 `--fixed-values` gives one output per fixed input in increasing numeric order,
-including F(0)=0. It validates all pairs and preserves the full preset during
+including F(0)=0. The preset must be APN even when the full-map DU bound is
+relaxed. It validates all pairs and preserves the full preset during
 rollback. `--prefix` then addresses remaining orbit representatives.
 `--sym 3` enables the full output restriction kernel for n=6 class 14 and n=8
 class 30. `--quotient-order` groups involution orbits by x+Ax; its ordering is
@@ -156,6 +157,14 @@ included in the configuration. No input-kernel reduction is implemented.
 The measurement driver chooses 100 indexed triples uniformly without
 replacement, uses 20,000 probes per case, and records raw compressed probes,
 commands, hashes, arithmetic means, depth ranges, and CPU-pinned DFS timings.
+The combined mode additionally calibrates throughput on its largest sampled
+case, alongside the 10th/50th/90th-percentile cases.
 Pass a final `3` to measure output-kernel symmetry into `phase1/kernel/`.
+Pass `0 --quotient-order` or `3 --quotient-order` for grouped orbit order,
+writing into `phase1/quotient/` or `phase1/kernel_quotient/`. After all four
+modes finish, `summarize_phase1.py` independently audits every raw probe and
+recomputes the projections in `phase1/summary.json`.
+`run_relaxed_control.py /tmp/apn8_search` reproduces the separate DU=6/8
+positive controls; run it under the same detached wrapper.
 Each engine run is capped at 1,100 seconds; there are eight worker processes.
 The relaxed positive-control runner is separate from the APN measurements.

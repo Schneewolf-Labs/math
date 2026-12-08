@@ -63,6 +63,50 @@
       "preset_depth": 3
     },
     {
+      "case": 43245,
+      "prefix": [],
+      "nodes": 10000,
+      "solutions": 0,
+      "complete": false,
+      "direct_depth": 45,
+      "preset_depth": 14
+    },
+    {
+      "case": 43245,
+      "prefix": [
+        46,
+        123
+      ],
+      "nodes": 10000,
+      "solutions": 0,
+      "complete": false,
+      "direct_depth": 45,
+      "preset_depth": 14
+    },
+    {
+      "case": 43245,
+      "prefix": [
+        46,
+        123,
+        173,
+        143,
+        89,
+        209,
+        162,
+        75,
+        28,
+        10,
+        119,
+        88,
+        37
+      ],
+      "nodes": 18,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 45,
+      "preset_depth": 14
+    },
+    {
       "case": 48077,
       "prefix": [],
       "nodes": 10000,
@@ -74,8 +118,8 @@
     {
       "case": 48077,
       "prefix": [
-        27,
-        125
+        129,
+        69
       ],
       "nodes": 33,
       "solutions": 0,
@@ -86,14 +130,40 @@
     {
       "case": 48077,
       "prefix": [
-        27,
-        125
+        129,
+        69
       ],
       "nodes": 33,
       "solutions": 0,
       "complete": true,
       "direct_depth": 34,
       "preset_depth": 3
+    }
+  ],
+  "quotient_root_checks": [
+    {
+      "case": 0,
+      "nodes": 33,
+      "complete": true,
+      "depth": 1
+    },
+    {
+      "case": 24100,
+      "nodes": 10000,
+      "complete": false,
+      "depth": 3
+    },
+    {
+      "case": 43245,
+      "nodes": 10000,
+      "complete": false,
+      "depth": 5
+    },
+    {
+      "case": 48077,
+      "nodes": 10000,
+      "complete": false,
+      "depth": 3
     }
   ],
   "invalid_presets": [
@@ -111,11 +181,26 @@
     "probes_completed": 0,
     "max_depth": 0,
     "seconds": 1e-06,
-    "nodes_per_second": 675734.313
+    "nodes_per_second": 916944.342
   },
-  "knuth_replay_cases": 3,
+  "non_APN_preset_rejected_even_with_relaxed_full_bound": true,
+  "knuth_replay_cases": 4,
   "kernel_orders": {
     "n6": 512,
     "n8": 32768
+  },
+  "n6_class14": {
+    "cases": 1,
+    "complete": true,
+    "solutions": 0,
+    "reference_nodes": 3481,
+    "kernel_nodes": 58
+  },
+  "DU6_full_depth_replay": {
+    "nodes": 113,
+    "depth": 112,
+    "DU": 6,
+    "permutation": true,
+    "commutes": true
   }
 }

@@ -1,6 +1,28 @@
 {
   "n3_zero_fixed_APN_permutations": 1344,
   "n3_all_APN_permutations": 10752,
+  "normalized_enumeration_controls": [
+    {
+      "type": "summary",
+      "n": 3,
+      "complete": true,
+      "nodes": 11,
+      "representatives": 1,
+      "canonical_calls": 2,
+      "frames": 169,
+      "seconds": 5.1e-05
+    },
+    {
+      "type": "summary",
+      "n": 4,
+      "complete": true,
+      "nodes": 362,
+      "representatives": 0,
+      "canonical_calls": 122,
+      "frames": 361,
+      "seconds": 0.000323
+    }
+  ],
   "complete": true,
   "class_count": 5,
   "all_representatives_independent_DDT": true,

@@ -797,7 +797,8 @@ pair checker, then removes those domain orbits and restricts the output group
 to the pointwise stabilizer of the prescribed values. The remaining class-30
 DFS/probe depth is exactly 112. Preset values are not forced through a
 canonical-minimum test: that would incorrectly reject arbitrary cases.
-Prefixes now refer to the remaining orbits, and hints are canonicalized only
+The final loader requires DU=2 on the preset even if the full-map bound is
+relaxed. Prefixes now refer to the remaining orbits, and hints are canonicalized only
 under the group preserving the preset. An n=8 DU=2 solution always stops the
 engine, even with `--all`; the measurement driver independently checks such a
 table and stops its other workers.
@@ -813,10 +814,12 @@ order, so no coverage argument beyond exhaustive orbit assignment is needed.
 Validation artifacts:
 
 - `preset_verification.json`: direct DFS with the fixed entries as an ordinary
-  prefix agrees with preset DFS on cases 0, 24100, 48077. Complete tested
+  prefix agrees with preset DFS on cases 0, 24100, 43245, 48077. Complete tested
   subtrees have 1 or 33 nodes; bounded root comparisons use 10,000 nodes.
-  All 100 seeded Knuth observations on each of these cases agree exactly in
-  log estimate, with the expected 31-level depth offset. Malformed,
+  All 100 seeded Knuth observations on each of these four cases agree exactly in
+  log estimate, with the expected 31-level depth offset. Grouped-order root
+  comparisons also agree, and the orbit list is checked against an independent
+  sort by (x+Ax,x). Malformed,
   non-permutation, and differential-invalid presets are rejected. A fully
   preset 3-bit positive control has one node and one APN solution.
 - n=6 class 14 has just one preset case because its fixed-space action is
@@ -848,6 +851,78 @@ As an additional successful-completion diagnostic, the preset engine found a
 **DU=6** commuting 256-entry permutation in 365,760 nodes. Independent Python
 checks confirm bijectivity, DU exactly 6, commutation, and DU=2 on its fixed
 restriction (`du6_verified.json`). This meets the orbit-pair lower bound and
-exercises all 112 remaining assignments. It is not an 8-bit APN certificate.
+exercises all 112 remaining assignments. A final-engine hint replay reaches
+the same successful depth in 113 nodes and passes independent verification
+and ASan/UBSan. It is not an 8-bit APN certificate.
 A six-bit DU=4 positive control also completes and passes an independent DDT
 and commutation check. No Lean work is part of this phase.
+
+### Remaining-tree measurements and budget
+
+All four modes use the **same 100 uniformly sampled indexed cases**, without
+replacement (seed 2026120830), and **20,000 Knuth probes per case**: **8,000,000
+probes total**. `phase1/summary.json` consolidates the results. An independent
+pass through every compressed raw log verifies case/seed/preset identity, APN
+fixed restrictions, 20,000 completed probes, depth ranges, arithmetic means,
+and the core-hour formula. All 120,125 cases at this sampling rate would need
+2,402,500,000 probes per mode (1,201.25 times this sample), so that was not a
+cheap extension within the session.
+
+The following is the distribution **across cases of log10(mean T)**, where
+each mean is the arithmetic mean of its 20,000 node estimates. These
+percentiles are not confidence intervals.
+
+| Mode | Min | 5% | Median | 95% | Max |
+|---|---:|---:|---:|---:|---:|
+| Numeric order, no symmetry | 1.519 | 3.325 | 5.307 | 22.116 | 26.149 |
+| Numeric order, output kernel | 0.301 | 0.699 | 2.305 | 17.605 | 21.626 |
+| Grouped order, no symmetry | 1.519 | 3.325 | 5.307 | 9.608 | 14.179 |
+| Grouped order, output kernel | 0.301 | 0.699 | 2.305 | 5.102 | 9.665 |
+
+Each throughput measurement pins DFS to logical CPU 0. We benchmark cases
+near the 10th, 50th, and 90th sampled percentiles; the combined mode also
+benchmarks the **largest sampled case** for 2,000,000 nodes because large
+cases dominate its mean. Rates aggregate accepted nodes divided by summed
+elapsed time. Setup is outside the engine timer. Pinning is not CPU isolation;
+background load, SMT sharing, and depth-dependent node cost remain limitations.
+
+| Mode | Mean nodes/case | Probe depths / 112 | Pinned nodes/s | Projected core-hours | Budget multiple |
+|---|---:|---:|---:|---:|---:|
+| Numeric order, no symmetry | 1.4160e+24 | 1–14 | 79,391 | 5.9513e+20 | 7.38e+16× |
+| Numeric order, output kernel | 4.2517e+19 | 1–14 | 69,637 | 2.0373e+16 | 2.53e+12× |
+| Grouped order, no symmetry | 6.0409e+12 | 1–7 | 87,558 | 2.3022e+09 | 2.85e+05× |
+| Grouped order, output kernel | 1.8277e+08 | 1–7 | 119,728 | 5.0938e+04 | 6.32× |
+
+`core-hours = 120125 × mean(case mean T) / nodes_per_second / 3600`.
+The budget is **8,064 core-hours** (14 days × 24 hours × 24 workers). The best
+measured mode projects **50,938 core-hours**, **6.32×** the budget, or
+**88.4 ideal days on 24 workers**: **no-go for the measured implementation**.
+This is a sampling-based cost projection, not a rigorous lower bound.
+
+Presetting does reach the nonfixed part, but **no probe reaches full depth**: maximum depth is 14 in numeric order and 7 in grouped order. The latter
+visits only the first fiber of x+Ax. The original two modes are extremely
+skewed across cases (one case contributes about 99.46% of their sampled
+mean); the combined mode’s largest contributor accounts for about 25.27%.
+Sampling only 100 of 120,125 cases and observing finite probe tails cannot
+exclude rare expensive cases or justify narrow confidence bounds.
+
+Among the proposed further reductions, **the input restriction kernel** is
+the useful next benchmark if this DFS exercise continues: an additional
+roughly 6.3-fold reduction would meet the nominal budget. Its full order is
+32,768, but on the single quotient fiber reached in grouped order its action
+factors through only **32 translations**. Neither that full 32-fold gain nor
+a 32,768-fold gain is assumed; prefix-compatible exact pruning and new timings
+are needed. For this involution the normalizer of <A> equals its centralizer
+(the cyclic group of order two has only the identity automorphism), so it
+does not supply an additional normalizer quotient. Inversion gives at most
+a factor two, insufficient by itself. Resolve the DU≤4 discrepancy above
+before interpreting this benchmark as a reason to commit a larger search.
+
+Timed modes use ordinary orbit/DDT checks and the documented output symmetry
+and ordering. No eight-bit DU=2 certificate appeared. Source/binary hashes,
+commands, sample IDs, and source-version details are recorded in the manifests
+and `phase1/provenance.json`. Numeric-order measurements use engine commit
+`1f45d9b`; grouped-order measurements use the final stricter preset loader.
+Every measured preset is APN, so that additional validation leaves its tree
+unchanged. Existing phase-zero regression counts and all 168 saved six-bit
+class-5 solutions pass the final engine’s independent checks.

@@ -22,6 +22,12 @@ for p in itertools.permutations(range(1,8)):
         count+=1
 assert count==1344
 report={'n3_zero_fixed_APN_permutations':count,'n3_all_APN_permutations':8*count}
+controls=[]
+for n,expected in ((3,1),(4,0)):
+    rows=[json.loads(s) for s in subprocess.check_output([BIN,str(n),'30'],text=True,timeout=60).splitlines()]
+    assert rows[-1]['complete'] and rows[-1]['representatives']==expected
+    controls.append(rows[-1])
+report['normalized_enumeration_controls']=controls
 result=json.loads((OUT/'apn5_representatives.json').read_text())
 assert result['complete'], 'Cannot certify an incomplete classification'
 reps=result['representatives']

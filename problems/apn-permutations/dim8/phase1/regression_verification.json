@@ -1,0 +1,46 @@
+{
+  "1": {
+    "type": "summary",
+    "nodes": 4,
+    "attempts": 65,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 2,
+    "seconds": 2.5e-05,
+    "nodes_per_second": 157914.821
+  },
+  "2": {
+    "type": "summary",
+    "nodes": 4,
+    "attempts": 65,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 2,
+    "seconds": 2.9e-05,
+    "nodes_per_second": 137039.893
+  },
+  "3": {
+    "type": "summary",
+    "nodes": 4,
+    "attempts": 65,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 2,
+    "seconds": 2.4e-05,
+    "nodes_per_second": 170144.884
+  },
+  "5": {
+    "type": "summary",
+    "nodes": 1260874,
+    "attempts": 31239234,
+    "solutions": 168,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 9,
+    "seconds": 1.108932,
+    "nodes_per_second": 1137016.742
+  }
+}

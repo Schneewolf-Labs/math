@@ -1,0 +1,5 @@
+numeric raw probes audited: 2000000 core-hours: 5.951322246666774e+20
+output_kernel raw probes audited: 2000000 core-hours: 2.0373096391876424e+16
+quotient_order raw probes audited: 2000000 core-hours: 2302165725.005543
+kernel_and_quotient raw probes audited: 2000000 core-hours: 61972.37545873758
+Additional largest-case pinned benchmark audited; updated combined projection: 50938.449640756546 core-hours
