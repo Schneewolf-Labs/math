@@ -23,6 +23,7 @@ static uint64_t seed = 1, rng, nodes, attempts, solutions, maxnodes, probes;
 static double seconds = 1200, start;
 static int stopped, maxdepth, prefix[256], nprefix;
 static int hint[256], nhint;
+static int fixed[256], nfixed, preset_points, quotient_order;
 static const char *ablocks, *bblocks, *acols, *bcols;
 static double now(void) {
   struct timespec t;
@@ -120,6 +121,9 @@ static void defaults(void) {
     case 5:
       ablocks = bblocks = "0x7f";
       break;
+    case 14:
+      ablocks = bblocks = "5,5,5";
+      break;
     case 15:
       ablocks = bblocks = "7,7,7";
       break;
@@ -182,6 +186,29 @@ static void makegroup(void) {
     for (int j = 0; j < n; j++)
       c[j] = 1 << j;
     addgroup(c);
+  } else if (sym == 3 && ((n == 6 && matches("5,5,5")) ||
+                          (n == 8 && matches("3,3,5,5,5")))) {
+    /* Restriction kernel: u_i and t_l fixed; v_j -> v_j+Q_ij u_i+R_lj t_l.
+     * Q has 9 arbitrary bits, R has 3*(n-6). All such maps are invertible. */
+    int offset = n - 6;
+    for (int bits = 0; bits < (1 << (9 + 3 * offset)); bits++) {
+      for (int j = 0; j < n; j++)
+        c[j] = 1 << j;
+      for (int j = 0; j < 3; j++) {
+        int delta = 0;
+        for (int i = 0; i < 3; i++)
+          if (bits >> (3 * j + i) & 1)
+            delta ^= 3 << (offset + 2 * i);
+        for (int i = 0; i < offset; i++)
+          if (bits >> (9 + offset * j + i) & 1)
+            delta ^= 1 << i;
+        c[offset + 2 * j] ^= delta;
+        c[offset + 2 * j + 1] ^= delta;
+      }
+      addgroup(c);
+    }
+  } else if (sym == 3) {
+    die("symmetry 3 requires n=6 class 14 or n=8 class 30 matrices");
   } else if (sym == 2 && n == 8 && matches("31,31")) {
     for (int a = 0; a < 16; a++)
       for (int b = 0; b < 16; b++)
@@ -288,7 +315,8 @@ static void setup(void) {
    * representative. */
   for (int i = 1; i < nr; i++) {
     int r = reps[i], l = lens[i], j = i;
-    while (j && lens[j - 1] > l) {
+    while (j && (lens[j - 1] > l ||
+      (quotient_order && lens[j - 1] == l && (reps[j - 1] ^ A[reps[j - 1]]) > (r ^ A[r])))) {
       reps[j] = reps[j - 1];
       lens[j] = lens[j - 1];
       j--;
@@ -358,6 +386,29 @@ static void descend(int d, int y) {
       active[d + 1][na[d + 1]++] = g;
   }
 }
+/* Presets are constraints, not canonical choices. Keep only symmetries that
+ * fix every preset output, and then restart the orbit depth at zero. */
+static void preset(void) {
+  if (!nfixed)
+    return;
+  int count = 1;
+  while (count <= nr && lens[count - 1] == 1)
+    count++;
+  if (nfixed != count || fixed[0] != 0)
+    die("fixed values must cover all fixed points, starting with F(0)=0");
+  for (int d = 0; d < count - 1; d++) {
+    int y = fixed[d + 1];
+    if (y < 1 || y >= N || blen[y] != 1 || used[oid[y]] || !put(d, y))
+      die("invalid fixed permutation or differential bound");
+    descend(d, y);
+  }
+  preset_points = count;
+  na[0] = na[count - 1];
+  memmove(active[0], active[count - 1], na[0] * sizeof(int));
+  nr -= count - 1;
+  memmove(reps, reps + count - 1, nr * sizeof(int));
+  memmove(lens, lens + count - 1, nr * sizeof(int));
+}
 static int expired(void) {
   if ((attempts & 1023) == 0 && now() - start >= seconds)
     stopped = 1;
@@ -383,7 +434,7 @@ static void dfs(int d) {
     maxdepth = d;
   if (d == nr) {
     solution();
-    if (!all)
+    if (!all || (n == 8 && du == 2))
       stopped = 1;
     return;
   }
@@ -447,8 +498,11 @@ static void probe(int base, uint64_t p) {
     descend(d, y);
   }
   if (!stopped) {
-    if (depth == nr)
+    if (depth == nr) {
       solution();
+      if (n == 8 && du == 2)
+        stopped = 1;
+    }
     printf("{\"type\":\"probe\",\"probe\":%" PRIu64
            ",\"log10_nodes\":%.12Lf,\"depth\":%d}\n",
            p, log10l(total), depth);
@@ -470,6 +524,10 @@ int main(int argc, char **argv) {
       randomize = 1;
       continue;
     }
+    if (!strcmp(s, "--quotient-order")) {
+      quotient_order = 1;
+      continue;
+    }
     if (!strcmp(s, "--all")) {
       all = 1;
       continue;
@@ -480,12 +538,15 @@ int main(int argc, char **argv) {
     }
     if (!strcmp(s, "--help")) {
       puts("--n N --class C | --a-blocks polys [--b-blocks polys] | --a-cols "
-           "columns [--b-cols columns]\n--du 2|4 --sym 0|1|2 --seed S --random "
+           "columns [--b-cols columns]\n--du 2|4 --sym 0|1|2|3 --seed S --random "
            "--max-nodes N --max-seconds S --prefix y,... --probes N --hint "
-           "table,... --all "
+           "table,... --fixed-values y0,... --quotient-order --all "
            "--info\n0 node limit means unlimited; at most 1200 seconds per "
            "run. First solution stops DFS unless --all. Prefix uses "
-           "orbit-representative output values, after F(0)=0.");
+           "orbit-representative output values, after F(0)=0 and any fixed "
+           "preset. Fixed values use increasing fixed-point input order. "
+           "Symmetry 3 is the restriction kernel for classes 6/14 and 8/30. "
+           "Any n=8 DU=2 solution stops even with --all.");
       return 0;
     }
     if (++i == argc)
@@ -511,6 +572,8 @@ int main(int argc, char **argv) {
       nprefix = parse(v, prefix);
     else if (!strcmp(s, "--hint"))
       nhint = parse(v, hint);
+    else if (!strcmp(s, "--fixed-values"))
+      nfixed = parse(v, fixed);
     else if (!strcmp(s, "--a-blocks"))
       ablocks = v;
     else if (!strcmp(s, "--b-blocks"))
@@ -522,19 +585,26 @@ int main(int argc, char **argv) {
     else
       die("unknown option");
   }
-  if (n < 2 || n > 8 || sym < 0 || sym > 2 || du < 2 || du > 256 || du % 2 ||
+  if (n < 2 || n > 8 || sym < 0 || sym > 3 || du < 2 || du > 256 || du % 2 ||
       seconds <= 0 || seconds > 1200)
     die("invalid limits");
   rng = seed;
   setup();
+  if (quotient_order) {
+    for (int x = 0; x < N; x++)
+      if (A[A[x]] != x)
+        die("quotient order requires an involution A");
+  }
+  preset();
   if (nhint) {
     if (nhint != N)
       die("hint must contain N values");
     for (int x = 0; x < N; x++)
       if (hint[x] >= N)
         die("hint value out of range");
-    int best = 0;
-    for (int g = 1; g < ng; g++)
+    int best = active[0][0];
+    for (int k = 1; k < na[0]; k++) {
+      int g = active[0][k];
       for (int d = 0; d < nr; d++) {
         int x = hint[reps[d]];
         if (group[g][x] < group[best][x]) {
@@ -544,6 +614,7 @@ int main(int argc, char **argv) {
         if (group[g][x] > group[best][x])
           break;
       }
+    }
     for (int x = 0; x < N; x++)
       hint[x] = group[best][hint[x]];
   }
@@ -563,6 +634,9 @@ int main(int argc, char **argv) {
   array("prefix", prefix, nprefix);
   printf(",");
   array("hint", hint, nhint);
+  printf(",\"preset_points\":%d,\"root_group_size\":%d,", preset_points, na[0]);
+  array("fixed_values", fixed, nfixed);
+  printf(",\"quotient_order\":%d", quotient_order);
   puts("}");
   fflush(stdout);
   if (info)

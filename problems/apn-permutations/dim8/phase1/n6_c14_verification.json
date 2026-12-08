@@ -1,0 +1,18 @@
+{
+  "independent_reference_nodes": 3481,
+  "max_depth": 3,
+  "solutions": 0,
+  "all_cases": 1,
+  "complete": true,
+  "engine_summary": {
+    "type": "summary",
+    "nodes": 3481,
+    "attempts": 174920,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 3,
+    "seconds": 0.004226,
+    "nodes_per_second": 823807.484
+  }
+}

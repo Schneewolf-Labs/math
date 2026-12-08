@@ -112,3 +112,50 @@ ASAN_OPTIONS=detect_leaks=0 /tmp/apn8_search_san --n 8 --class 30 --max-nodes 10
 
 LeakSanitizer is disabled because the execution environment uses ptrace, which
 it does not support. The address/undefined-behavior checks passed.
+
+## Class 30 phase 1
+
+See **Class 30 phase 1** in NOTES for coverage arguments, the completed five-bit
+classification, and the discrepancy in the requested eight-bit DU≤4 control.
+The supplied involution forces DU≥6 by an orbit-pair capacity check. The saved
+successful eight-bit preset control has DU=6, independently verified.
+
+```sh
+cc -O3 -std=c11 -Wall -Wextra -Werror \
+  problems/apn-permutations/dim8/scripts/apn5_classify.c -o /tmp/apn5_classify
+setsid nohup python3 problems/apn-permutations/dim8/scripts/run_classification.py \
+  /tmp/apn5_classify > /tmp/apn5-classify.log 2>&1 < /dev/null &
+# Retain/poll the shell as described above if the execution host requires it.
+# After its eight bounded workers finish:
+python3 problems/apn-permutations/dim8/scripts/verify_classification.py /tmp/apn5_classify
+python3 problems/apn-permutations/dim8/scripts/build_phase1_cases.py
+cc -D_DEFAULT_SOURCE -O3 -std=gnu11 -Wall -Wextra -Werror \
+  problems/apn-permutations/dim8/scripts/apn8_search.c -lm -o /tmp/apn8_search
+python3 problems/apn-permutations/dim8/scripts/verify_phase1.py /tmp/apn8_search
+python3 problems/apn-permutations/dim8/scripts/check_orbit_capacity.py
+/tmp/apn8_search --n 6 --class 14 --sym 3 --quotient-order \
+  --fixed-values 0,3,12,48,15,60,63,51 --all
+setsid nohup python3 problems/apn-permutations/dim8/scripts/measure_phase1.py \
+  /tmp/apn8_search > /tmp/apn8-phase1-measure.log 2>&1 < /dev/null &
+```
+
+The classifier's arguments are `n seconds [prefix_csv [frontier_depth]]`.
+`n equiv normalized_target_csv candidate_csv` performs an exact affine test
+against a greedily output-normalized target. Classification representatives
+are exact canonical tables. Every completed prefix is required before the
+case builder accepts the classification. Re-running scripts replaces their
+own matching files in `phase1/`.
+
+`--fixed-values` gives one output per fixed input in increasing numeric order,
+including F(0)=0. It validates all pairs and preserves the full preset during
+rollback. `--prefix` then addresses remaining orbit representatives.
+`--sym 3` enables the full output restriction kernel for n=6 class 14 and n=8
+class 30. `--quotient-order` groups involution orbits by x+Ax; its ordering is
+included in the configuration. No input-kernel reduction is implemented.
+
+The measurement driver chooses 100 indexed triples uniformly without
+replacement, uses 20,000 probes per case, and records raw compressed probes,
+commands, hashes, arithmetic means, depth ranges, and CPU-pinned DFS timings.
+Pass a final `3` to measure output-kernel symmetry into `phase1/kernel/`.
+Each engine run is capped at 1,100 seconds; there are eight worker processes.
+The relaxed positive-control runner is separate from the APN measurements.

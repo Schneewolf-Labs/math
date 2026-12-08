@@ -1,0 +1,121 @@
+{
+  "preset_subtrees": [
+    {
+      "case": 0,
+      "prefix": [],
+      "nodes": 33,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 32,
+      "preset_depth": 1
+    },
+    {
+      "case": 0,
+      "prefix": [
+        36
+      ],
+      "nodes": 1,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 32,
+      "preset_depth": 1
+    },
+    {
+      "case": 0,
+      "prefix": [],
+      "nodes": 33,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 32,
+      "preset_depth": 1
+    },
+    {
+      "case": 24100,
+      "prefix": [],
+      "nodes": 10000,
+      "solutions": 0,
+      "complete": false,
+      "direct_depth": 34,
+      "preset_depth": 3
+    },
+    {
+      "case": 24100,
+      "prefix": [
+        90,
+        222
+      ],
+      "nodes": 33,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 34,
+      "preset_depth": 3
+    },
+    {
+      "case": 24100,
+      "prefix": [
+        90,
+        222
+      ],
+      "nodes": 33,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 34,
+      "preset_depth": 3
+    },
+    {
+      "case": 48077,
+      "prefix": [],
+      "nodes": 10000,
+      "solutions": 0,
+      "complete": false,
+      "direct_depth": 34,
+      "preset_depth": 3
+    },
+    {
+      "case": 48077,
+      "prefix": [
+        27,
+        125
+      ],
+      "nodes": 33,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 34,
+      "preset_depth": 3
+    },
+    {
+      "case": 48077,
+      "prefix": [
+        27,
+        125
+      ],
+      "nodes": 33,
+      "solutions": 0,
+      "complete": true,
+      "direct_depth": 34,
+      "preset_depth": 3
+    }
+  ],
+  "invalid_presets": [
+    "fixed values must cover all fixed points, starting with F(0)=0",
+    "invalid fixed permutation or differential bound",
+    "invalid fixed permutation or differential bound",
+    "invalid fixed permutation or differential bound"
+  ],
+  "fully_preset_positive_control": {
+    "type": "summary",
+    "nodes": 1,
+    "attempts": 0,
+    "solutions": 1,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 0,
+    "seconds": 1e-06,
+    "nodes_per_second": 675734.313
+  },
+  "knuth_replay_cases": 3,
+  "kernel_orders": {
+    "n6": 512,
+    "n8": 32768
+  }
+}

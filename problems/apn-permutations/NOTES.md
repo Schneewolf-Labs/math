@@ -781,3 +781,73 @@ Local literature comparison: BBL2020 cites Brinkmann–Leander (2008), reference
 five bits are CCZ-equivalent to monomials. The supplied text does **not** give
 a five-bit *affine* class count. We do not substitute a CCZ count or invent a
 literature value. The count 5 above is the completed computation's result.
+
+### Cases, preset engine, and controls
+
+The exact coset construction enumerates all 155 three-dimensional subspaces
+of F2^5. For each U it chooses M_U with M_U(W)=U. The left-coset representatives
+are M_U (cosets M_U P); the right-coset representatives are M_U^(-1) (cosets
+P M_U^(-1)). Their distinct image/preimage subspaces independently check both
+transversals. We save every triple, without deduplication: **5×155²=120,125
+cases** in `phase1/cases.jsonl.gz`, with explicit indices and 32 output values
+in the original 8-bit coordinates. `cosets.json` saves both transversals.
+
+`--fixed-values` initializes all fixed entries through the ordinary unordered
+pair checker, then removes those domain orbits and restricts the output group
+to the pointwise stabilizer of the prescribed values. The remaining class-30
+DFS/probe depth is exactly 112. Preset values are not forced through a
+canonical-minimum test: that would incorrectly reject arbitrary cases.
+Prefixes now refer to the remaining orbits, and hints are canonicalized only
+under the group preserving the preset. An n=8 DU=2 solution always stops the
+engine, even with `--all`; the measurement driver independently checks such a
+table and stops its other workers.
+
+Additional optional mode `--sym 3` enumerates the full restriction kernel:
+32,768 maps for n=8, and 512 for n=6. It fixes u and t and sends each v_j to
+v_j+Q_j u+R_j t. These maps are invertible, commute with A, and fix Fix
+pointwise; the engine verifies invertibility and commutation individually.
+This is output symmetry only. `--quotient-order` orders the nonfixed orbits
+by x+Ax, then representative; it requires A²=I and changes only visitation
+order, so no coverage argument beyond exhaustive orbit assignment is needed.
+
+Validation artifacts:
+
+- `preset_verification.json`: direct DFS with the fixed entries as an ordinary
+  prefix agrees with preset DFS on cases 0, 24100, 48077. Complete tested
+  subtrees have 1 or 33 nodes; bounded root comparisons use 10,000 nodes.
+  All 100 seeded Knuth observations on each of these cases agree exactly in
+  log estimate, with the expected 31-level depth offset. Malformed,
+  non-permutation, and differential-invalid presets are rejected. A fully
+  preset 3-bit positive control has one node and one APN solution.
+- n=6 class 14 has just one preset case because its fixed-space action is
+  GL(3,2) and the 3-bit classifier has one class. With quotient ordering it
+  completes at **3,481 nodes, zero solutions, maximum remaining depth 3**
+  without symmetry. Independent Python reconstruction of every candidate's
+  pair dictionary gives exactly the same count (`n6_c14_verification.json`).
+  Output-kernel symmetry gives **58 nodes**, also complete. This matches the
+  paper's Table 1 result. The original numeric ordering was dramatically
+  slower; its bounded diagnostic is not used as a completed control.
+- ASan/UBSan preset-control and probe smoke checks pass; leak checking uses
+  the same documented ptrace exclusion as phase 0.
+
+### Discrepancy in requested DU≤4 non-vacuity control
+
+For the stated A=I2⊕S³, N=I+A has kernel size 32 and image size 8. For each
+nonzero a in Im(N), its 32 preimages form **16 disjoint pairs {x,Ax}**, all
+with input difference a. If G is a commuting permutation, their nonzero
+output differences are N G(x), hence belong to Im(N)\{0}, only **7** values.
+DU≤4 permits at most two unordered pairs for each output difference, a
+capacity of **14**, smaller than 16. Thus the requested DU≤4 positive control
+is incompatible with the matrix in the brief, independently of any preset.
+The finite fibers and all 112 orbit pairs are independently enumerated in
+`du4_capacity_check.json`; the resulting lower bound on DU is **6**.
+This discrepancy must be resolved before treating the requested validation
+suite as fully satisfied. We do not relabel a larger-DU table as a DU≤4 result.
+
+As an additional successful-completion diagnostic, the preset engine found a
+**DU=6** commuting 256-entry permutation in 365,760 nodes. Independent Python
+checks confirm bijectivity, DU exactly 6, commutation, and DU=2 on its fixed
+restriction (`du6_verified.json`). This meets the orbit-pair lower bound and
+exercises all 112 remaining assignments. It is not an 8-bit APN certificate.
+A six-bit DU=4 positive control also completes and passes an independent DDT
+and commutation check. No Lean work is part of this phase.
