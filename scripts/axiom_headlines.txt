@@ -159,4 +159,11 @@ SchneewolfMath.APN.apn_perm_dim6
 SchneewolfMath.APN.cube3_perm_apn
 SchneewolfMath.APN.present_perm
 SchneewolfMath.APN.present_not_apn
+SchneewolfMath.APN.no_apn_perm_dim7_bbl_class16
+SchneewolfMath.APN.bblN7C16_columns
+SchneewolfMath.APN.bblN7C16_isHom
+SchneewolfMath.APN.bblN7C16_isPerm
+SchneewolfMath.APN.bblN7C16_pow5
+SchneewolfMath.APN.bblN7C16_ne_id
+SchneewolfMath.APN.bblN7C16_fixed_points
 
