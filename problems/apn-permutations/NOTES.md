@@ -684,3 +684,18 @@ permutation**. No 8-bit DU=2 solution certificate was produced.
   problem. Start with the validated controls, then benchmark a representative
   collection of cubes with stronger symmetry and propagation. Proof/logging
   and any Lean work belong to a later phase, if feasibility improves.
+
+## 2026-12-08: Class 30 is not "extendable"; parabolic refinement (Vera)
+- Class 30: A = I₂ ⊕ S³, where S swaps coordinate pairs (2,3), (4,5), (6,7).
+  - Fix(A) has dimension 5 (32 points). W = Im(A−I) has dimension 3, and W ⊂ Fix(A).
+  - The commutant algebra has dimension 34.
+- **Computed** (`dim8/scripts/class30_restriction_image.py`): restricting Comm(A)∩GL(8,2) to Fix(A) gives a subgroup of order **64,512**. Every element preserves W.
+  - |GL(5,2)| / #(3-dim subspaces) = 9,999,360/155 = 64,512, so the image is **exactly P = Stab(W)**.
+- So A is **not** extendable in BBL's sense (Definition 5 needs all of GL(5,2)), and their Lemma 6 trick does not apply as stated. This plausibly explains why class 30 stayed open.
+- **Refinement:**
+  - If G commutes with A, then G restricted to Fix is an APN permutation h of F₂⁵, and h = M₁∘g₀∘M₂ (plus affine terms) for some affine class representative g₀.
+  - Factor M₁ = p₁r₁ and M₂ = r₂p₂, with p_i ∈ P and r_i coset representatives (155 each).
+  - The p_i lift to Comm(A), and the translations lie in Fix(A) and commute with A.
+  - Hence WLOG G restricted to Fix is r₁∘g₀∘r₂: at most 155²·k cases, all 32 fixed values pinned.
+  - The kernel of the restriction (order 2,113,929,216/64,512 = 32,768 per side) is left over for later symmetry breaking.
+- Status: informal argument plus a computed group order. The cost of the remaining search (112 two-element orbits) is **unmeasured**; phase 0's probes never left Fix.
