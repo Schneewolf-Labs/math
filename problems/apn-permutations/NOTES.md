@@ -362,3 +362,22 @@ arbitrary dimension-4 APN permutations to `L4Normal` remains outside this brief;
   - Computed checkpoints check chunk 0 in 31.6 s but use 4.8 GiB.
   - Lesson: this instance has a large *live* clause database (8,301 used inputs), unlike W(3,3). Kernel backtracking (15,537 nodes) is simply the better fit here.
 - **Still missing for the headline `¬ ∃ F, IsPermOn 4 F ∧ IsAPN 4 F`:** the WLOG chain that reduces any APN permutation to L4 normal form. This is phase 2.
+
+## 2026-12-08: Phase 2 (WLOG), Claude, branch `apn-wlog-claude`
+
+- **Headline proved:** `SchneewolfMath.APN.no_apn_perm_dim4 : ¬ ∃ F : Nat → Nat, IsPermOn 4 F ∧ IsAPN 4 F`
+  (`Dim4.lean`). Axioms are `[propext, Classical.choice, Quot.sound]`; `Classical.choice` is inherited from `dim4_core`.
+- **Modules** (`lake env lean`, `/usr/bin/time -v`, warm cache):
+  | module | wall | max RSS |
+  |---|---|---|
+  | `APN/Transport.lean` (C1, generic n) | 0.3 s | 0.29 GB |
+  | `APN/Lin4.lean` (all finite `decide +kernel` checks) | 11.3 s | 2.12 GB |
+  | `APN/Dim4.lean` (assembly) | 0.4 s | 0.43 GB |
+- **Deviations from the brief:**
+  - *No inverse tables (C2/C3).* Linear maps are `lin4 c0 c1 c2 c3 x`, the XOR of the columns selected by the bits of x. Additivity holds for **all** inputs by a generic `testBit_xor` argument, so no `checkHom` is needed. A permutation then needs only a 16-entry trivial-kernel check (`kerTrivB`).
+  - The output map is `invOn 4 A`, the generic first-preimage inverse of `A = lin4 u1 u2 u3 w`. It is proved additive and a permutation in `Transport.lean` (`invOn_hom`, `invOn_perm`). So we never compute `outTable`.
+  - The completing vector `w` is shown to exist among `{1,2,4,8}` by one Boolean check over all 16³ triples (`checkOut`, structural `List.all`/`any`).
+  - Argmin: we prove that a minimiser exists (`exists_min_le`, induction) instead of defining a fold.
+  - Surjectivity (C1(d)) is proved by induction on N with a redirect map, not by list subperm.
+- **C1 lemmas** (`Transport.lean`, all n): `IsPermOn.xor_const`, `IsAPN.xor_const`, `hom_comp_perm_apn`, `comp_hom_perm_apn`, `IsPermOn.surj`, `invOn_perm`, `invOn_hom`. Axioms are at most `[propext, Quot.sound]`.
+- **Not run:** the full `verify_lean.sh --ci`. The worktree's cache lacks unrelated (Graceful) oleans. The source policy scan (`check_lean_sources.py --ci`) passes: 1444 modules, 126 CI headlines.

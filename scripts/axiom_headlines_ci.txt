@@ -135,6 +135,10 @@ SchneewolfMath.Graceful.iso_equivalence
 SchneewolfMath.Graceful.treeIsGraceful_iso_iff
 # APN kernel backtracking, table witnesses, and sanity anchors.
 SchneewolfMath.APN.dim4_core
+SchneewolfMath.APN.no_apn_perm_dim4
+SchneewolfMath.APN.hom_comp_perm_apn
+SchneewolfMath.APN.comp_hom_perm_apn
+SchneewolfMath.APN.IsPermOn.surj
 SchneewolfMath.APN.apn_perm_dim6
 SchneewolfMath.APN.cube3_perm_apn
 SchneewolfMath.APN.present_perm
