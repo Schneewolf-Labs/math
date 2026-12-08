@@ -203,6 +203,21 @@ Calibration:
 - SAT with the naive encoding at L1/L2b: proofs of multiple GB. Only L2 is tractable, and it gives 193 MB.
 - Monolithic L0 backtracking in C: > 20 min. Done instead as 16 parallel subtrees.
 
+## 2026-12-08 — Phase 1 (BT): kernel checker and dimension-6 checkpoint
+
+- Added structural bounded `checkPermOn` and `checkAPN` with soundness proofs
+  against the unchanged trusted definitions. The derivative checker caches its
+  input/derivative pairs before checking all pairs.
+- Proved `apn_perm_dim6` using the exact phase-0 64-entry table and kernel
+  reduction. Also proved that the cubing table over F_8 is an APN permutation,
+  and that PRESENT is a permutation but not APN (difference 1, inputs 0 and 4).
+- First measured `Dim6` build: 33.85 s wall, 5,974,968 KiB peak RSS. This exceeds
+  the CI memory budget; keep it out of the root pending smaller computations.
+- `#print axioms`: `apn_perm_dim6` and `cube3_perm_apn` use
+  `[propext, Quot.sound]`; `present_not_apn` uses `[propext]`.
+- Backtracker soundness implementation is in progress; no change to `Defs.lean`
+  or `Normal.lean`.
+
 ## 2026-12-08 — Vera's independent audit of phase 0
 
 - **Normalizations re-derived by hand:** N-trans, N-lin, N-indep, the L3 counting/basis step, and the L4 coset-argmin step. Two points matter for L4:
