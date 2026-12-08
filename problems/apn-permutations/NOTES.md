@@ -202,3 +202,15 @@ Calibration:
 ## Dead Ends & Obstructions
 - SAT with the naive encoding at L1/L2b: proofs of multiple GB. Only L2 is tractable, and it gives 193 MB.
 - Monolithic L0 backtracking in C: > 20 min. Done instead as 16 parallel subtrees.
+
+## 2026-12-08 — Vera's independent audit of phase 0
+
+- **Normalizations re-derived by hand:** N-trans, N-lin, N-indep, the L3 counting/basis step, and the L4 coset-argmin step. Two points matter for L4:
+  - The input map M fixes span{1,2,4} pointwise and permutes the coset {8..15}.
+  - The output map L depends only on the values of F on span{1,2,4}, so the argmin choice leaves it unchanged.
+  - Hence H(8) = min H({8..15}), which equals the least value unused by H(0..7). Sound.
+- **Independent backtracker** (`/tmp/vera_apn_check.py`, written from scratch without `apn_lib`): L4 at DU ≤ 2 gives **15,537 nodes and 0 solutions**. This matches the agent's count exactly.
+- **Dim-6 table:** independently checked to be a permutation of 0..63 with DU = 2. The table is its own certificate, so the reconstructed provenance does not affect correctness.
+- **Non-vacuity:** a random search with the L3 prefix and DU ≤ 4 finds `[0,1,2,4,8,15,12,3,5,13,10,9,6,14,7,11]`.
+- `verify.py` runs in 3.1 s.
+- **Next, phase 1 (Lean):** chunk the L4 LRAT and build 2–3 chunks to turn the cost estimate into a measurement. Then prove the encoding lemma and the normalization chain (N-trans, N-lin, N-indep, basis completion, coset argmin). Backtracking at L4 is the fallback or second proof.

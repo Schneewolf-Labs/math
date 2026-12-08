@@ -60,4 +60,8 @@ As the brief notes, this does not affect correctness. `verify.py` asserts that t
 - Calderini, Sala, Villa, "A note on APN permutations in even dimension", Finite Fields Appl. 46 (2017): first theoretical proof for n = 4.
 - Browning, Dillon, McQuistan, Wolfe, "An APN permutation in dimension six", Contemp. Math. 518 (2010).
 - Perrin, Udovenko, Biryukov, CRYPTO 2016 / ePrint 2016/539: butterfly decomposition.
-- **Formal work: not yet searched.** In this session the web-search tool refused our requests, so we **did not** survey proof assistants. We make no claim yet about whether a Lean, Coq/Rocq, Isabelle or HOL formalization of APN existence or nonexistence exists. This is a to-do for phase 1.
+- **Formal work (searched by Vera, 2026-12-08, SearxNG web search):**
+  - Search terms: APN formalization in Lean, Coq, or Isabelle; "differential uniformity" with "proof assistant"; nonexistence of APN in dimension 4 by SAT or exhaustive search.
+  - Results: **no proof-assistant formalization of APN existence or nonexistence results turned up.** This is a "not found in our search" statement, not a proof of absence. Repeat a focused search (Mathlib, Archive of Formal Proofs, Rocq) before any public "first" claim.
+  - The search did turn up the boolean.wiki.uib.no "APN Permutations" page, Calderini–Sala–Villa (FFA 46, 2017: "first theoretical proof of the non-existence of APN permutations in dimension 4"), and Perrin–Udovenko–Biryukov (ePrint 2016/539).
+  - The n=4 nonexistence result is **known** (Hou 2006, computer-assisted; Calderini–Sala–Villa 2017, theoretical). Our contribution would be a kernel-checked proof, not new mathematics.
