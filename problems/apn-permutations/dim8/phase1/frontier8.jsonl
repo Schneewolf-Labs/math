@@ -1,0 +1,9 @@
+{"type":"representative","table":[0,1,2,4,3,6,7,5]}
+{"type":"representative","table":[0,1,2,4,3,6,7,8]}
+{"type":"representative","table":[0,1,2,4,3,6,8,10]}
+{"type":"representative","table":[0,1,2,4,3,6,8,11]}
+{"type":"representative","table":[0,1,2,4,3,6,8,16]}
+{"type":"representative","table":[0,1,2,4,3,8,13,16]}
+{"type":"representative","table":[0,1,2,4,3,8,16,28]}
+{"type":"representative","table":[0,1,2,4,3,8,16,29]}
+{"type":"summary","n":5,"complete":true,"nodes":673,"representatives":8,"canonical_calls":578,"frames":950,"seconds":0.000414}

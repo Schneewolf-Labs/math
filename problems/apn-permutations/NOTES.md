@@ -752,3 +752,32 @@ It preserves bijectivity, DU, and commutation. The restriction of an APN
 permutation to Fix is a bijection of Fix and APN there. Thus the argument is
 sound conditional on a COMPLETE affine classification; no extendability of
 arbitrary GL(5,2) elements is assumed.
+
+### Classification completed
+
+The complete eight-prefix run found **5 affine classes**, saved as 32-entry
+JSON tables in `dim8/phase1/apn5_representatives.json`. All eight workers report
+`complete: true`; their exact commands and hashes are in
+`classification_manifest.json`. Independent full-DDT checks validate every
+representative. The exact affine matcher finds no equivalence between any
+pair, verifies randomized input/output affine changes, and places all 25 APN
+power permutations (GF(32), polynomial 0x25) in exactly one class each.
+`classification_verification.json` records each exponent's class index.
+Independent enumeration of all 5,040 zero-fixed 3-bit permutations gives
+1,344 APN permutations, all matching the unique 3-bit representative.
+
+Additional input normalization in the completed classifier: for each numeric
+input block [2^j,2^(j+1)), require its first output to be the least output in
+that block. Replacing the j-th input basis vector by itself plus any vector
+in the preceding span fixes all earlier inputs and can choose that minimum.
+This is a necessary condition on the globally least affine representative,
+so it is compatible with the exact canonical tests. For the last half of the
+input space it forces the least unused output at its first position. For
+earlier halves it is enforced as later values arrive. No unproved assumption
+about images of an input basis is used.
+
+Local literature comparison: BBL2020 cites Brinkmann–Leander (2008), reference
+[9], for the dimension-five classification, and says APN functions through
+five bits are CCZ-equivalent to monomials. The supplied text does **not** give
+a five-bit *affine* class count. We do not substitute a CCZ count or invent a
+literature value. The count 5 above is the completed computation's result.

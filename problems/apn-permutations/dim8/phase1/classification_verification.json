@@ -1,0 +1,114 @@
+{
+  "n3_zero_fixed_APN_permutations": 1344,
+  "n3_all_APN_permutations": 10752,
+  "complete": true,
+  "class_count": 5,
+  "all_representatives_independent_DDT": true,
+  "pairwise_exact_inequivalence": true,
+  "power_field_polynomial": "0x25",
+  "APN_powers": [
+    {
+      "exponent": 3,
+      "class": 3
+    },
+    {
+      "exponent": 5,
+      "class": 4
+    },
+    {
+      "exponent": 6,
+      "class": 3
+    },
+    {
+      "exponent": 7,
+      "class": 2
+    },
+    {
+      "exponent": 9,
+      "class": 4
+    },
+    {
+      "exponent": 10,
+      "class": 4
+    },
+    {
+      "exponent": 11,
+      "class": 1
+    },
+    {
+      "exponent": 12,
+      "class": 3
+    },
+    {
+      "exponent": 13,
+      "class": 1
+    },
+    {
+      "exponent": 14,
+      "class": 2
+    },
+    {
+      "exponent": 15,
+      "class": 0
+    },
+    {
+      "exponent": 17,
+      "class": 3
+    },
+    {
+      "exponent": 18,
+      "class": 4
+    },
+    {
+      "exponent": 19,
+      "class": 2
+    },
+    {
+      "exponent": 20,
+      "class": 4
+    },
+    {
+      "exponent": 21,
+      "class": 1
+    },
+    {
+      "exponent": 22,
+      "class": 1
+    },
+    {
+      "exponent": 23,
+      "class": 0
+    },
+    {
+      "exponent": 24,
+      "class": 3
+    },
+    {
+      "exponent": 25,
+      "class": 2
+    },
+    {
+      "exponent": 26,
+      "class": 1
+    },
+    {
+      "exponent": 27,
+      "class": 0
+    },
+    {
+      "exponent": 28,
+      "class": 2
+    },
+    {
+      "exponent": 29,
+      "class": 0
+    },
+    {
+      "exponent": 30,
+      "class": 0
+    }
+  ],
+  "random_affine_checks": 15,
+  "source_sha256": "64d84cffead013928d296adb49cdc2cdf74cb9d42b5dba075960e12d91ffc722",
+  "local_literature": "bbl2020.txt cites Brinkmann\u2013Leander [9] for n<=5 classification, but gives no five-bit affine class count; its CCZ-to-monomial statement does not give an affine class count."
+}
