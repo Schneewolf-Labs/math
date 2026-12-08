@@ -1,7 +1,10 @@
 # Problem: APN permutations (the "Big APN problem")
 
-- **Status:** phase 0 (computational only). C1, C2 and C4 are `tested`. C3 (Big APN, n ≥ 8) is `open` and **not claimed**.
-- **Lean module:** none yet. No Lean file was touched in phase 0.
+- **Status (2026-12-08):** C1 (dim-6 existence) and C2 (dim-4 nonexistence) are **`lean-verified`**, kernel-only, no Mathlib. C4 is `tested`. C3 (Big APN, n ≥ 8) is `open` and **not claimed**. We have not proved anything new about n ≥ 8.
+- **Lean modules:** [`SchneewolfMath/APN/`](../../SchneewolfMath/APN/).
+  - Headlines: `no_apn_perm_dim4 : ¬ ∃ F, IsPermOn 4 F ∧ IsAPN 4 F` and `apn_perm_dim6 : ∃ F, IsPermOn 6 F ∧ IsAPN 6 F`.
+  - Trusted definitions: [`Defs.lean`](../../SchneewolfMath/APN/Defs.lean). `IsAPN` is stated pair-wise: equal derivatives force `y ∈ {x, x⊕a}`, which is equivalent to DU ≤ 2.
+  - Both headline results are **known mathematics**. The contribution is the machine-checked proofs, plus reusable transport lemmas for every n (APN and bijectivity are preserved by output translation and by additive bijections on either side).
 - **Phase 0 result (2026-12-08):** n = 4 nonexistence re-checked by two routes, with 0 solutions at every normalization level L0–L4. With the strongest level (L4: output affine + input linear normalization), backtracking needs **15,537 nodes**, and the SAT certificate is **1.98 MB of RUP-only LRAT (0 RAT)**. That is about 2.4× the W(3,3) certificate already kernel-checked in this repo, so a kernel proof looks feasible. Recommended route: SAT at L4.
 - **Goal:** a **kernel-only** Lean proof of (i) no APN permutation of F_2^4 exists and (ii) an explicit APN permutation of F_2^6 exists. Phase 0 measures whether (i) is feasible and by which route; see [NOTES.md](NOTES.md#kernel-cost-estimate).
 
@@ -24,8 +27,8 @@ The **differential uniformity** DU(F) = max over a ≠ 0 and b of DDT[a][b] (Nyb
 
 | ID | Statement | Status | Artifact |
 |----|-----------|--------|----------|
-| C1 | An explicit 64-entry table is an APN permutation of F_2^6 | `tested` | [`claims/c1-dim6-existence.md`](claims/c1-dim6-existence.md) |
-| C2 | No permutation of F_2^4 has DU = 2 | `tested` | [`claims/c2-dim4-nonexistence.md`](claims/c2-dim4-nonexistence.md) |
+| C1 | An explicit 64-entry table is an APN permutation of F_2^6 | `lean-verified` | [`claims/c1-dim6-existence.md`](claims/c1-dim6-existence.md) |
+| C2 | No permutation of F_2^4 has DU = 2 | `lean-verified` | [`claims/c2-dim4-nonexistence.md`](claims/c2-dim4-nonexistence.md) |
 | C3 | Big APN problem, even n ≥ 8 | `open` (NOT claimed) | [`claims/c3-big-apn.md`](claims/c3-big-apn.md) |
 | C4 | Sanity anchors (x^3, inversion, AES, PRESENT) | `tested` | [`claims/c4-sanity-anchors.md`](claims/c4-sanity-anchors.md) |
 

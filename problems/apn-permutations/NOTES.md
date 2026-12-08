@@ -381,3 +381,17 @@ arbitrary dimension-4 APN permutations to `L4Normal` remains outside this brief;
   - Surjectivity (C1(d)) is proved by induction on N with a redirect map, not by list subperm.
 - **C1 lemmas** (`Transport.lean`, all n): `IsPermOn.xor_const`, `IsAPN.xor_const`, `hom_comp_perm_apn`, `comp_hom_perm_apn`, `IsPermOn.surj`, `invOn_perm`, `invOn_hom`. Axioms are at most `[propext, Quot.sound]`.
 - **Not run:** the full `verify_lean.sh --ci`. The worktree's cache lacks unrelated (Graceful) oleans. The source policy scan (`check_lean_sources.py --ci`) passes: 1444 modules, 126 CI headlines.
+
+## 2026-12-08: Phase 2 (WLOG chain), dual attempt, Vera's verdict
+- Both agents proved `no_apn_perm_dim4 : ¬ ∃ F, IsPermOn 4 F ∧ IsAPN 4 F`. Both pass `verify_lean.sh --ci`.
+- **Merged: Claude (`apn-wlog-claude`).** It has 3 modules (Transport, Lin4, Dim4) and builds in about 12 s, peak 2.1 GB.
+  - `lin4_xor`: column maps are additive for every input (`Nat.testBit_xor` + `ac_rfl`).
+  - `invOn`: a first-preimage inverse, proved additive and a permutation for every n.
+  - `IsPermOn.surj`: pigeonhole by induction on N, with axioms `[propext, Quot.sound]` (no Choice).
+- **Not merged: Codex (`apn-wlog-codex`).** It is verified too, but has 73 modules (64 output-certificate blocks), and its `surj` uses Choice. It stays on its branch as an independent second proof.
+- Vera's audit:
+  - Protected files (Defs, Normal, Core, Backtrack*) are byte-identical.
+  - No sorry, native, axiom, or extern.
+  - Read all of Lin4 and the Dim4 chain.
+  - Independent scratch `#print axioms`: `no_apn_perm_dim4` uses `[propext, Classical.choice, Quot.sound]`. The Choice comes from `dim4_core`; the WLOG chain itself is Choice-free.
+- C1 and C2 are now `lean-verified`. Both are known results, and we claim nothing new about n ≥ 8.
