@@ -218,6 +218,36 @@ Calibration:
 - Backtracker soundness implementation is in progress; no change to `Defs.lean`
   or `Normal.lean`.
 
+### Dimension-6 memory reduction and backtracker soundness checkpoint
+
+- Splitting the 63 derivative checks into separate theorems in one module took
+  30.24 s and 3,222,704 KiB, still slightly above the 3 GiB budget. Splitting
+  those checks between `Dim6Rows1` and `Dim6Rows2` resolved this:
+  14.53 s / 1,720,240 KiB and 14.23 s / 1,763,684 KiB respectively. The final
+  `Dim6` assembly took 0.82 s / 510,120 KiB. It is now included in the root and
+  both headline audits.
+- `Backtrack.search_sound` proves prefix coverage by induction on fuel.
+  Reused values contradict injectivity. Colliding unordered pairs contradict
+  the exact trusted `IsAPN` condition. Each occupied DDT bit carries an
+  existential witness in the prefix; inserting the new pairs preserves this.
+  No claim about correctness of an external solver enters the proof.
+- The search uses `F(8) < F(k)` at `k >= 9`, as allowed in the brief. This visits
+  33,086 nodes, 529,301 candidate tests, and 587,375 DDT-cell lookups; depth
+  counts are `[1,1,1,1,1,1,9,62,280,2240,5448,9998,8864,5354,632,193,0]`.
+  These are larger than phase 0's 15,537 nodes because phase 0 forces the least
+  unused value already at depth 8. `generate_bt_chunks.py --measure` reproduces
+  the cost count.
+- A monolithic kernel search was interrupted after roughly three minutes;
+  no completed GNU-time RSS measurement was obtained. A timeout-wrapped retry
+  also did not report the compiler child's RSS, so its parent-only figure is
+  not a valid resource measurement. The search is instead split at F(5), F(6),
+  into 62 retained subtrees. Kernel-checked split lemmas preserve coverage of
+  all 16 choices at both levels, including the immediately pruned choices.
+- Calibration: subtree `(3,5)` took 9.60 s / 2,246,724 KiB; the largest subtree
+  by node count, `(11,9)` with 683 nodes, took 13.68 s / 2,962,880 KiB.
+  The complete chunk build is being profiled with four workers and an enforced
+  3 GiB per-process RSS ceiling.
+
 ## 2026-12-08 — Vera's independent audit of phase 0
 
 - **Normalizations re-derived by hand:** N-trans, N-lin, N-indep, the L3 counting/basis step, and the L4 coset-argmin step. Two points matter for L4:

@@ -1,22 +1,34 @@
-import SchneewolfMath.APN.Checker
+import SchneewolfMath.APN.Dim6Rows1
+import SchneewolfMath.APN.Dim6Rows2
 
 namespace SchneewolfMath.APN
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-/-- The phase-0 open-butterfly table, in the encoding `x + 8*y`. -/
-def dim6Table : List Nat := [
-  0, 10, 60, 22, 27, 33, 47, 53, 30, 21, 1, 46, 48, 13, 38, 63,
-  49, 25, 42, 36, 20, 9, 3, 56, 45, 17, 26, 4, 50, 61, 8, 37,
-  59, 5, 40, 51, 19, 31, 14, 39, 34, 58, 18, 43, 52, 24, 11, 6,
-  12, 16, 28, 35, 44, 7, 54, 62, 23, 57, 41, 32, 2, 29, 55, 15]
-
 theorem dim6Table_perm : IsPermOn 6 (fun x => dim6Table.getD x 0) :=
   checkPermOn_sound 6 dim6Table (by decide +kernel)
 
-theorem dim6Table_apn : IsAPN 6 (fun x => dim6Table.getD x 0) :=
-  checkAPN_sound 6 dim6Table (by decide +kernel)
+theorem dim6Table_apn : IsAPN 6 (fun x => dim6Table.getD x 0) := by
+  apply checkAPN_sound
+  unfold checkAPN
+  rw [show List.range (2 ^ 6) = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+    48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] from by decide +kernel]
+  simp only [List.all_cons, List.all_nil, Bool.and_eq_true, Bool.or_eq_true]
+  simp [dim6Row1, dim6Row2, dim6Row3, dim6Row4, dim6Row5, dim6Row6,
+    dim6Row7, dim6Row8, dim6Row9, dim6Row10, dim6Row11, dim6Row12,
+    dim6Row13, dim6Row14, dim6Row15, dim6Row16, dim6Row17, dim6Row18,
+    dim6Row19, dim6Row20, dim6Row21, dim6Row22, dim6Row23, dim6Row24,
+    dim6Row25, dim6Row26, dim6Row27, dim6Row28, dim6Row29, dim6Row30,
+    dim6Row31, dim6Row32, dim6Row33, dim6Row34, dim6Row35, dim6Row36,
+    dim6Row37, dim6Row38, dim6Row39, dim6Row40, dim6Row41, dim6Row42,
+    dim6Row43, dim6Row44, dim6Row45, dim6Row46, dim6Row47, dim6Row48,
+    dim6Row49, dim6Row50, dim6Row51, dim6Row52, dim6Row53, dim6Row54,
+    dim6Row55, dim6Row56, dim6Row57, dim6Row58, dim6Row59, dim6Row60,
+    dim6Row61, dim6Row62, dim6Row63]
 
 theorem apn_perm_dim6 : ∃ F : Nat → Nat, IsPermOn 6 F ∧ IsAPN 6 F :=
   ⟨_, dim6Table_perm, dim6Table_apn⟩
