@@ -347,3 +347,18 @@ arbitrary dimension-4 APN permutations to `L4Normal` remains outside this brief;
 - **Non-vacuity:** a random search with the L3 prefix and DU ≤ 4 finds `[0,1,2,4,8,15,12,3,5,13,10,9,6,14,7,11]`.
 - `verify.py` runs in 3.1 s.
 - **Next, phase 1 (Lean):** chunk the L4 LRAT and build 2–3 chunks to turn the cost estimate into a measurement. Then prove the encoding lemma and the normalization chain (N-trans, N-lin, N-indep, basis completion, coset argmin). Backtracking at L4 is the fallback or second proof.
+
+## 2026-12-08: Phase 1 dual attempt, Vera's verdict
+
+- **Route B (Codex, branch `apn-bt`, MERGED):** `dim4_core : ∀ F, IsPermOn 4 F → IsAPN 4 F → L4Normal F → False`. Axioms are `[propext, Classical.choice, Quot.sound]`. Also merged: `apn_perm_dim6` (`[propext, Quot.sound]`) and the non-vacuity guards `cube3_perm_apn` and `present_not_apn`.
+  - Audit: the trusted `Defs.lean` and `Normal.lean` are byte-identical to main.
+  - `search_sound` is generic induction on fuel. The true F's next value is always a candidate, and it is always permitted: injectivity, `pairKey_ne` via IsAPN, and the L4Normal `F 8 <` bound. Fuel 0 returns `false`.
+  - The 71 leaf modules and 9 row modules are composed through the proved `root_split` / `first_split`, with a final `decide +kernel`. The cover is proved, not assumed.
+  - An independent scratch run of `#check` and `#print axioms` (fresh `lake env lean`) matches.
+  - `--ci` gate is green: 122 headlines checked, 201 s, 2.83 GiB peak.
+- **Route S (Claude, branch `apn-sat`, NOT merged, kept for a possible second proof):**
+  - Done: the encoding lemma `dim4_core_of_unsat : apnL4Cnf.Unsat → …`, sorry-free.
+  - Blocked: the certificate half. **Dead end:** storing W33-style literal checkpoint clause lists. Each 8k-clause list exceeds the 200k elaboration heartbeats (about 4 min per chunk, 1,209 chunks).
+  - Computed checkpoints check chunk 0 in 31.6 s but use 4.8 GiB.
+  - Lesson: this instance has a large *live* clause database (8,301 used inputs), unlike W(3,3). Kernel backtracking (15,537 nodes) is simply the better fit here.
+- **Still missing for the headline `¬ ∃ F, IsPermOn 4 F ∧ IsAPN 4 F`:** the WLOG chain that reduces any APN permutation to L4 normal form. This is phase 2.
