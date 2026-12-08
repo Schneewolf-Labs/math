@@ -6,7 +6,7 @@ namespace SchneewolfMath.APN.Backtrack
 /-- One bit for each input/output difference cell of the 16 by 16 DDT. -/
 def pairKey (i j u v : Nat) : Nat := 16 * (i ^^^ j) + (u ^^^ v)
 
-def newKeys (p : List Nat) (v : Nat) : List Nat :=
+noncomputable def newKeys (p : List Nat) (v : Nat) : List Nat :=
   (List.range p.length).map fun j => pairKey j p.length (p.getD j 0) v
 
 def insertKeys : List Nat → Nat → Nat
@@ -21,14 +21,14 @@ def candidates : Nat → List Nat
   | 4 => [8]
   | _ => List.range 16
 
-def permitted (p : List Nat) (mask v : Nat) : Bool :=
+noncomputable def permitted (p : List Nat) (mask v : Nat) : Bool :=
   (!(p.contains v) && (decide (p.length < 9) || decide (p.getD 8 0 < v))) &&
   (newKeys p v).all (fun key => !mask.testBit key)
 
 /-- Fuel is the number of unassigned inputs. `true` means that every branch
 was pruned. Exhausting the fuel returns `false`, so a full assignment can never
 be mistaken for a refutation. -/
-def search : Nat → List Nat → Nat → Bool
+noncomputable def search : Nat → List Nat → Nat → Bool
   | 0, _, _ => false
   | fuel + 1, p, mask =>
     (candidates p.length).all fun v =>

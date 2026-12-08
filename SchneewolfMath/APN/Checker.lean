@@ -18,13 +18,13 @@ theorem checkPermOn_sound (n : Nat) (tbl : List Nat)
 
 /-- Cache the derivative values before comparing pairs of inputs. All iteration
 is structural recursion over explicit finite lists. -/
-def checkDerivative (n : Nat) (tbl : List Nat) (a : Nat) : Bool :=
+noncomputable def checkDerivative (n : Nat) (tbl : List Nat) (a : Nat) : Bool :=
   let row := (List.range (2 ^ n)).map fun x =>
     (x, tbl.getD (x ^^^ a) 0 ^^^ tbl.getD x 0)
   row.all fun p => row.all fun q =>
     decide (p.2 = q.2 → q.1 = p.1 ∨ q.1 = p.1 ^^^ a)
 
-def checkAPN (n : Nat) (tbl : List Nat) : Bool :=
+noncomputable def checkAPN (n : Nat) (tbl : List Nat) : Bool :=
   (List.range (2 ^ n)).all fun a => a == 0 || checkDerivative n tbl a
 
 theorem checkDerivative_sound (n : Nat) (tbl : List Nat) (a : Nat)

@@ -252,6 +252,14 @@ Calibration:
   `forced_step` instead proves one symbolic step, and five applications reduce
   the fixed prefix before `root_split` exposes the first free level. The
   supplied initial DDT-mask literal is checked by these kernel equalities.
+- The full environment census initially rejected two compiler-generated
+  `List.mapTR.loop` specialization declarations, one for `checkDerivative`
+  and one for `Backtrack.newKeys`. Neither was in any headline theorem's axiom
+  dependency set, but the repository correctly rejects declarations as well.
+  The mapped checkers/search functions and their callers now use the house
+  `noncomputable def` pattern. This suppresses unused executable compiler
+  specializations while preserving structural kernel reduction. A focused
+  declaration census passes; all dependent proof modules are rebuilt below.
 
 ### Completed kernel proof and resource audit
 
@@ -280,11 +288,34 @@ The PRESENT violation has `a=1`, `x=0`, `y=4`, derivative value `9`.
   413,132 KiB. Both requested modules qualify for ordinary CI and are imported
   by `SchneewolfMath.lean`; both headline lists include them and the sanity
   anchors. No offline exclusion was needed.
+- For a cold rebuild, use the existing scheduler so at most two (CI) or four
+  compiler processes run at once:
+
+  ```sh
+  python3 scripts/build_lean.py --ci --jobs 2 \
+    --target SchneewolfMath.APN.Core --target SchneewolfMath.APN.Dim6
+  ```
+
+  A direct cold `lake build` can launch all independent leaf modules at once.
 - Full measurements for every search module, including source hashes and cache
   status, are in [logs/phase1_bt_build.json](logs/phase1_bt_build.json). That file
   also records full helper rechecks and the dimension-6 module measurements.
-  Helper rechecks: Checker 0.23 s / 404,340 KiB; Backtrack 0.64 s / 433,932 KiB;
-  BacktrackSplit 0.25 s / 407,256 KiB; Dim6Table 0.18 s / 396,964 KiB.
+  Final helper rechecks: Checker 0.22 s / 403,436 KiB; Backtrack 0.65 s /
+  432,616 KiB; BacktrackSplit 0.26 s / 405,528 KiB; Dim6Table 0.19 s /
+  396,528 KiB.
+- After suppressing the compiler specializations, the final root rebuild
+  completed in **201.06 s with four workers**, with an enforced 3 GiB ceiling
+  and peak **2,962,756 KiB**. All search leaves and dimension-6 rows were
+  recompiled. Final per-module measurements: Core assembly 0.31 s /
+  413,156 KiB; Dim6Rows1 15.49 s / 1,719,556 KiB; Dim6Rows2 15.79 s /
+  1,762,408 KiB; Dim6 assembly 1.02 s / 509,364 KiB. The `final_rebuild` records
+  in the JSON report match the final source hashes.
+- Final validation passed: `lake build SchneewolfMath.APN.Core
+  SchneewolfMath.APN.Dim6 SchneewolfMath`; source-policy scan of all **1,441**
+  modules; and the complete CI environment census and **122-headline** axiom
+  audit (327 imported modules). The latter reports no custom declarations and
+  no non-standard headline dependencies. `git diff --check` passes, and both
+  protected source files are unchanged from the initial checkpoint.
 - A final controlled monolithic calibration was stopped by the 3 GiB RSS guard:
   15.98 s wall, GNU-time peak 3,159,496 KiB; the monitor observed 3,161,576 KiB
   before terminating the compiler. This confirms why the tree is split.

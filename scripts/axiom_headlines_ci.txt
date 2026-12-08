@@ -133,7 +133,7 @@ SchneewolfMath.Sat.schur4_upper_of_unsat
 # Concrete parent-array isomorphism and graceful transport.
 SchneewolfMath.Graceful.iso_equivalence
 SchneewolfMath.Graceful.treeIsGraceful_iso_iff
-# APN table witnesses and sanity anchors.
+# APN kernel backtracking, table witnesses, and sanity anchors.
 SchneewolfMath.APN.dim4_core
 SchneewolfMath.APN.apn_perm_dim6
 SchneewolfMath.APN.cube3_perm_apn

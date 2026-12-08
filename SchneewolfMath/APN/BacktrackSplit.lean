@@ -8,12 +8,12 @@ def initialPrefix : List Nat := [0, 1, 2, 4, 8]
 checks this literal by kernel reduction from the empty state. -/
 def initialMask : Nat := 21267729062816043315158537314649636864
 
-def firstBranch (v : Nat) : Bool :=
+noncomputable def firstBranch (v : Nat) : Bool :=
   if permitted initialPrefix initialMask v then
     search 10 (initialPrefix ++ [v]) (insertKeys (newKeys initialPrefix v) initialMask)
   else true
 
-def secondBranch (v w : Nat) : Bool :=
+noncomputable def secondBranch (v w : Nat) : Bool :=
   if permitted initialPrefix initialMask v then
     let p := initialPrefix ++ [v]
     let mask := insertKeys (newKeys initialPrefix v) initialMask
