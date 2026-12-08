@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "target_modes": 15,
+  "target_probes": 900000,
+  "calibration_probes": 240000,
+  "probe_log_files": 57,
+  "all_raw_probes_recomputed": true,
+  "all_timings_recomputed": true,
+  "best_modes": [
+    {
+      "target": "T1",
+      "sym": 3,
+      "grouped": false,
+      "log10_mean_nodes": 15.741741211090643,
+      "depth_min": 9,
+      "depth_max": 15,
+      "full_depth": 24,
+      "pinned_nodes_per_second": 427471.2468966915,
+      "projected_core_hours": 3585352.019797228,
+      "budget_multiple": 444.61210562961656,
+      "span_order": false
+    },
+    {
+      "target": "T2",
+      "sym": 3,
+      "grouped": false,
+      "log10_mean_nodes": 26.213418299905054,
+      "depth_min": 15,
+      "depth_max": 25,
+      "full_depth": 40,
+      "pinned_nodes_per_second": 565955.7196334557,
+      "projected_core_hours": 8.022936332905806e+16,
+      "budget_multiple": 9949077793782.002,
+      "span_order": false
+    },
+    {
+      "target": "T3",
+      "sym": 3,
+      "grouped": true,
+      "log10_mean_nodes": 13.34766474113325,
+      "depth_min": 11,
+      "depth_max": 16,
+      "full_depth": 42,
+      "pinned_nodes_per_second": 154179.6696921351,
+      "projected_core_hours": 40117.617144843345,
+      "budget_multiple": 4.974902919747438,
+      "span_order": true
+    }
+  ],
+  "calibration": [
+    {
+      "control": "c4",
+      "exact_nodes": 2,
+      "estimated_nodes": 2.0000000000000866,
+      "ratio": 1.0000000000000433,
+      "per_seed_ratios": [
+        1.0000000000000433,
+        1.0000000000000433,
+        1.0000000000000433
+      ]
+    },
+    {
+      "control": "c5",
+      "exact_nodes": 2,
+      "estimated_nodes": 2.0000000000000866,
+      "ratio": 1.0000000000000433,
+      "per_seed_ratios": [
+        1.0000000000000433,
+        1.0000000000000433,
+        1.0000000000000433
+      ]
+    },
+    {
+      "control": "c17",
+      "exact_nodes": 2,
+      "estimated_nodes": 2.0000000000000866,
+      "ratio": 1.0000000000000433,
+      "per_seed_ratios": [
+        1.0000000000000433,
+        1.0000000000000433,
+        1.0000000000000433
+      ]
+    },
+    {
+      "control": "c24",
+      "exact_nodes": 54326,
+      "estimated_nodes": 54325.15613334772,
+      "ratio": 0.9999844666153909,
+      "per_seed_ratios": [
+        0.9998598221848547,
+        1.0000631373562272,
+        1.0000304403050908
+      ]
+    }
+  ]
+}

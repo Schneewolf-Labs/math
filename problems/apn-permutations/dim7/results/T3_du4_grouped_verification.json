@@ -1,0 +1,37 @@
+{
+  "name": "T3_du4_grouped",
+  "command": [
+    "/tmp/apn7_search",
+    "--n",
+    "7",
+    "--class",
+    "23",
+    "--a-blocks",
+    "7,7,9",
+    "--sym",
+    "3",
+    "--fixed-values",
+    "0,112",
+    "--du",
+    "4",
+    "--random",
+    "--seed",
+    "702",
+    "--grouped-order",
+    "--max-seconds",
+    "300"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 194420733,
+    "attempts": 4534699008,
+    "solutions": 0,
+    "complete": false,
+    "probes_completed": 0,
+    "max_depth": 41,
+    "seconds": 300.00006,
+    "nodes_per_second": 648068.98
+  },
+  "verified": [],
+  "passed": false
+}

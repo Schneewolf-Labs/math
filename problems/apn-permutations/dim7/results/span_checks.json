@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "target_span_orders_checked": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "independent_class17_nodes": 2,
+  "independent_class17_solutions": 0,
+  "class17_command": [
+    "/tmp/apn7_search_v2",
+    "--n",
+    "7",
+    "--class",
+    "17",
+    "--a-blocks",
+    "129",
+    "--b-blocks",
+    "11,29",
+    "--sym",
+    "0",
+    "--span-order",
+    "--all"
+  ],
+  "class17_C_summary": {
+    "type": "summary",
+    "nodes": 2,
+    "attempts": 127,
+    "solutions": 0,
+    "complete": true,
+    "probes_completed": 0,
+    "max_depth": 1,
+    "seconds": 4.1e-05,
+    "nodes_per_second": 49284.732
+  }
+}

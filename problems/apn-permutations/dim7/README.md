@@ -35,3 +35,29 @@ The required non-vacuity witnesses are DU=4 and use the same APN fixed presets
 as the measured trees. Hints prioritize these known constructions; they are
 never used in APN measurements. The T1 orbit-capacity obstruction (DU≥4) has
 been checked independently of the search. It is not a novelty claim.
+
+After the gate passes, run the following with the same detached wrapper:
+
+```sh
+python3 problems/apn-permutations/dim7/scripts/measure.py /tmp/apn7_search
+python3 problems/apn-permutations/dim7/scripts/measure_span.py /tmp/apn7_search
+```
+
+The first driver uses eight workers; the optional span-order comparison uses
+three. Do not exceed 16 total workers including any validation still running.
+Each process has an 1,100-second engine cap, and timings use three-second caps.
+Probes are gzip JSONL; the driver resumes completed probe files, checks source
+and binary hashes, and recomputes summaries. A recompiled binary must match the
+validation gate (rerun `finalize_validation.py` after validating any change).
+
+After both drivers finish:
+
+```sh
+python3 problems/apn-permutations/dim7/scripts/audit_measurements.py
+```
+
+The independent audit recomputes every raw arithmetic mean, depth range,
+calibration ratio, and time projection. `results/measurement/manifest.json`
+and `span_manifest.json` contain exact commands and CPU pins. `summary.json`
+and `span_summary.json` contain seed means and timings. `pilot_decision.json`
+records whether the approximately 50-core-hour pilot threshold was met.

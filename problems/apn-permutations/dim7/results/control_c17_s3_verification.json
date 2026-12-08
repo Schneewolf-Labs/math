@@ -1,0 +1,34 @@
+{
+  "name": "control_c17_s3",
+  "command": [
+    "/tmp/apn7_search",
+    "--n",
+    "7",
+    "--class",
+    "17",
+    "--a-blocks",
+    "129",
+    "--b-blocks",
+    "11,29",
+    "--sym",
+    "3",
+    "--fixed-values",
+    "0,88",
+    "--all",
+    "--max-seconds",
+    "600"
+  ],
+  "summary": {
+    "type": "summary",
+    "nodes": 72073686,
+    "attempts": 6065238016,
+    "solutions": 0,
+    "complete": false,
+    "probes_completed": 0,
+    "max_depth": 6,
+    "seconds": 600.00007,
+    "nodes_per_second": 120122.796
+  },
+  "verified": [],
+  "passed": false
+}

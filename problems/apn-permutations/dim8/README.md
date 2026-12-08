@@ -154,6 +154,14 @@ rollback. `--prefix` then addresses remaining orbit representatives.
 class 30. `--quotient-order` groups involution orbits by x+Ax; its ordering is
 included in the configuration. No input-kernel reduction is implemented.
 
+The [dimension-7 phase](../dim7/README.md) extends `--sym 3` to n=7 by exact
+binary elimination and enumeration of the restriction kernel (algebra nullity
+at most 18). `--grouped-order` supports arbitrary invertible A, sorting by the
+minimum of x+Ax over each orbit; `--span-order` additionally sorts equal-length
+orbits by their binary span dimension. Both flags change visitation only.
+The n=7 full kernel can have 181,440 elements. Existing n=6/n=8 groups and the
+involution-only contract of `--quotient-order` are unchanged.
+
 The measurement driver chooses 100 indexed triples uniformly without
 replacement, uses 20,000 probes per case, and records raw compressed probes,
 commands, hashes, arithmetic means, depth ranges, and CPU-pinned DFS timings.

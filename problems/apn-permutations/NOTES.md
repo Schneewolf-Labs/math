@@ -1065,3 +1065,114 @@ Knuth probes per target against the identical fixed assignments supplied as
 an ordinary prefix. All agree exactly (with the expected depth offset).
 Address/undefined-behavior sanitizer smoke logs cover the full n=7 T3 kernel,
 grouped preset probes, and the complete class-17 negative control.
+
+
+### Task 4: audited measurement results
+
+**900,000 target probes**: five modes per target, three seeds (7101,7102,7103),
+20,000 probes per seed. The four required modes are numeric/grouped ordering,
+each with/without the full output restriction kernel. The fifth mode adds
+increasing orbit-span dimension to grouped ordering with the kernel.
+All **57** raw probe logs (including 240,000 calibration probes) completed;
+`measurement/audit.json` independently rereads every probe and recomputes all
+means, depth ranges, speed measurements, and projections.
+
+T is accepted complete-orbit-assignment nodes including the preset root,
+excluding ancestors represented by the fixed preset. Reported log10(mean T)
+is the log of the **arithmetic** Knuth mean, never the mean of logs.
+Times use three independently seeded, sequential, CPU-pinned three-second
+DFS runs per mode, capped at two million nodes each. Throughput is total
+accepted nodes divided by total elapsed search time. No hint is used in
+any APN measurement. Setup/group construction time is excluded by the engine;
+for exhaustive projections it is a one-time cost per prefix.
+
+| Target | Mode | log10(mean T) | Depth / full | Pinned nodes/s | Core-hours | ×8,064 |
+|---|---|---:|---|---:|---:|---:|
+| T1 | numeric | 16.920 | 9–14 / 24 | 429,986 | 5.37e+07 | 6.66e+03 |
+| T1 | grouped | 17.093 | 9–14 / 24 | 429,930 | 8e+07 | 9.92e+03 |
+| T1 | numeric + kernel | 15.742 | 9–15 / 24 | 427,471 | 3.59e+06 | 445 |
+| T1 | grouped + kernel | 15.918 | 9–15 / 24 | 442,619 | 5.2e+06 | 644 |
+| T2 | numeric | 28.471 | 15–25 / 40 | 502,975 | 1.63e+19 | 2.02e+15 |
+| T2 | grouped | 28.839 | 15–25 / 40 | 549,497 | 3.49e+19 | 4.33e+15 |
+| T2 | numeric + kernel | 26.213 | 15–25 / 40 | 565,956 | 8.02e+16 | 9.95e+12 |
+| T2 | grouped + kernel | 26.593 | 15–25 / 40 | 554,541 | 1.96e+17 | 2.44e+13 |
+| T3 | numeric | 22.439 | 13–20 / 42 | 176,659 | 4.32e+13 | 5.36e+09 |
+| T3 | grouped | 23.212 | 9–22 / 42 | 190,575 | 2.37e+14 | 2.94e+10 |
+| T3 | numeric + kernel | 17.174 | 13–20 / 42 | 178,495 | 2.32e+08 | 2.88e+04 |
+| T3 | grouped + kernel | 17.984 | 9–22 / 42 | 208,206 | 1.28e+09 | 1.59e+05 |
+| T1 | span + grouped + kernel | 16.130 | 7–15 / 24 | 390,237 | 9.61e+06 | 1.19e+03 |
+| T2 | span + grouped + kernel | 26.781 | 15–25 / 40 | 529,831 | 3.17e+17 | 3.93e+13 |
+| T3 | span + grouped + kernel | 13.348 | 11–16 / 42 | 154,180 | 4.01e+04 | 4.97 |
+
+T1's raw search measurements deliberately do not enable its capacity
+obstruction. They describe an obsolete tree, retained as an engineering
+comparison. All fixed-space and output-kernel reductions remain enabled as
+specified by each mode. None of the 900,000 target probes reached a full
+assignment, and no target APN solution appeared in probes or speed runs.
+This finite observation gives no nonexistence conclusion for T2 or T3.
+
+Calibration uses the same 3×20,000 schedule per control:
+
+| Complete control tree | Exact nodes | Estimated mean | Estimate/exact |
+|---|---:|---:|---:|
+| n=7 class 4 | 2 | 2.000000 | 1.000000000 |
+| n=7 class 5 | 2 | 2.000000 | 1.000000000 |
+| n=7 class 17 | 2 | 2.000000 | 1.000000000 |
+| n=7 class 24 | 54,326 | 54,325.156133 | 0.999984467 |
+
+Class 24's relative error is −0.001553%; its three individual estimates/exact
+are 0.999859822, 1.000063137, 1.000030440. The other three controls have
+constant two-node probe estimates (agreement to the logged precision).
+These controls validate the estimator and preset accounting; they do not
+establish a confidence bound on enormous, differently shaped target trees.
+
+All required seeds and the extra span-order mode completed. Per-seed means,
+sample relative standard errors, maximum individual estimates, and timing
+ranges are preserved in the JSON results. For the best T3 mode, the three
+log10 means are 13.332726, 13.352877, 13.357005; the measured speed range is
+153,209–155,402 nodes/s. Finite sampling can still miss heavy tails. Pinning
+is not CPU isolation, and throughput can depend on the depths visited.
+The AMD Ryzen 9 7900 has 12 physical cores / 24 logical CPUs. There were at
+most 13 worker processes at once, below the requested 16; full-kernel probe
+jobs sharing CPU pins took longer but still completed their requested counts.
+Measurement engine time limits were ≤1,100 seconds; bounded validation
+searches used at most 600 seconds. Quick smoke/reference checks retained the
+engine default 1,200-second cap, also below 25 minutes. Detached jobs used log
+files and retained/polled shells where
+required by the execution host. All jobs have now exited.
+
+### Tasks 5–6: final decisions and artifacts
+
+| Target | Decision | Best measured projection | Budget multiple |
+|---|---|---:|---:|
+| T1 / class 16 | **No-go: independently checked DU≥4 orbit-capacity obstruction** | raw tree 3,585,352 core-hours | raw tree 444.6× |
+| T2 / class 22 | **No-go for these modes** | 8.023×10^16 core-hours | 9.949×10^12× |
+| T3 / class 23 | **No-go for these modes** | 40,117.6 core-hours | 4.975× |
+
+The best T3 mode is span + grouped + full output kernel. It is roughly
+5,785 times cheaper in projected time than the numeric + kernel mode, but
+still exceeds the 8,064-core-hour budget. Input-centralizer canonical pruning
+and inverse-map pruning are **not implemented**; these projections apply
+only to the measured trees, not to all possible algorithms or reductions.
+The within-orbit capacity certificate is a necessary-condition result; no
+novelty claim and no completed target DFS nonexistence claim are made.
+
+**No pilot was launched:** no measured target/mode projects ≤50 core-hours.
+`measurement/pilot_decision.json` records the threshold, best modes, and empty
+eligible-target list. There is consequently no pilot prefix manifest or
+solution count to report. Monomial-invariant comparison was not triggered:
+all target witnesses were DU=4, and no target APN solution appeared.
+
+Reproduction commands are in `dim7/README.md`. Exact jobs, seeds, pins, and
+source/binary hashes are in `measurement/manifest.json`, `span_manifest.json`,
+and `results/provenance.json`; all raw probe logs are retained as gzip JSONL.
+The gate is `validation_gate.json`, not the earlier unsuccessful-attempt
+summary `validation.json`. Complete negative runs are separately recorded
+in `complete_negative_validation.json`; capped attempts are explicitly
+`complete: false`. `span_checks.json` also records a fully independent Python
+class-17 DFS with two nodes and zero solutions, plus all target span-order
+checks. No Lean files were touched, and nothing was pushed or merged.
+
+Checkpoints: `014fb4a` (tasks 1–2) and `5ac8267` (required validation before
+measurement). The final phase-0 checkpoint adds these audited measurements,
+all completed logs, reproduction instructions, and the go/no-go decisions.
