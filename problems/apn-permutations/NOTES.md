@@ -1292,3 +1292,31 @@ and measurements used at most six engine workers (below the 12-core limit).
 The 1,500-core-hour decision rule permits launching the exhaustive run; its
 manifest, stop-on-solution behavior and resume command are documented in the
 dim7 README. No target DU=2 solution has appeared in validation or measurement.
+
+### Exhaustive run launched; still in progress
+
+The audited gate permits the full run. It was launched with the prescribed
+`setsid nohup` wrapper and a retained shell, using **12 workers**, below the
+20-worker final-run ceiling. The complete depth-seven frontier contains
+**57,452 disjoint prefixes** (the splitter visited 59,028 nodes). All prefixes
+are in the same validated pruned tree; zero leaves were encountered while
+building this frontier. The launch snapshot records 39 completed prefixes,
+12 running, and 57,401 pending. This is **not a completed exhaustive run**.
+No target APN solution had appeared at that snapshot.
+
+Artifacts: `dim7/results/c23/launch.json`, `launch_manifest.json.gz`, and the
+live `full/manifest.json` plus `full/journal.jsonl`. The runner appends durable
+per-prefix transitions and snapshots the manifest every 60 seconds, avoiding
+large rewrites after every small task. An interrupted prefix is retried;
+a timed-out prefix is completely repartitioned. These may repeat work but
+cannot omit branches. Each new attempt has its own log. The scheduler uses
+a deterministic SHA256-prefix order to disperse related work across workers.
+
+Operational checks in `resume_test.json`: clean stop succeeded; resume skipped
+16 completed prefixes with identical attempt counts, log hashes and mtimes;
+a concurrent resume failed at the advisory lock. The final run was resumed
+after these checks and left running. Use the README's detached resume command
+and stop-file command. Only a manifest with every prefix `complete` licenses
+the statement “run complete: 0 solutions”. Stop on the first target solution,
+save and verify it, and treat matching monomial CCZ invariants as necessary
+conditions only. Nothing was pushed or merged.

@@ -3,3 +3,5 @@ manifest.json
 *.jsonl.gz
 run.lock
 STOP
+journal.jsonl
+*.tmp

@@ -1,0 +1,24 @@
+{
+  "source_sha256": "736b132ddb66506a1411967ffc1d0a5060acf36b79a057f1e071de95f63afe30",
+  "binary_sha256": "76c8c22621676361adca538cb827ed2698435613cd221cc88358d497d448d9e0",
+  "launch_time_unix": 1796775586.034241,
+  "status": "running",
+  "workers": 12,
+  "initial_prefixes": 57452,
+  "prefix_depth": 7,
+  "current_status_counts": {
+    "running": 12,
+    "complete": 39,
+    "pending": 57401
+  },
+  "projected_core_hours": 249.969246760309,
+  "manifest": "/home/nbeerbower/Projects/math/worktrees/c23e/problems/apn-permutations/dim7/results/c23/full/manifest.json",
+  "journal": "/home/nbeerbower/Projects/math/worktrees/c23e/problems/apn-permutations/dim7/results/c23/full/journal.jsonl",
+  "log": "/home/nbeerbower/Projects/math/worktrees/c23e/problems/apn-permutations/dim7/results/c23/full.log",
+  "resume": "python3 problems/apn-permutations/dim7/scripts/c23_run.py resume /tmp/apn7_c23 --workers 12 --directory /home/nbeerbower/Projects/math/worktrees/c23e/problems/apn-permutations/dim7/results/c23/full",
+  "stop_command": "touch /home/nbeerbower/Projects/math/worktrees/c23e/problems/apn-permutations/dim7/results/c23/full/STOP",
+  "source_checkpoint": "74900ca",
+  "runner_sha256": "4d043695a9c74317b5241c8ea944e3b65fa79e9f040b417e5170f5deac232cb2",
+  "no_target_solution_at_snapshot": true,
+  "completion_claim": false
+}

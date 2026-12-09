@@ -100,7 +100,9 @@ def main():
             with LOCK:job['status']='running';save(path,manifest)
             with gzip.open(log,'wt') as f:
                 p=subprocess.Popen(job['command'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
-                with LOCK:RUNNING.add(p)
+                with LOCK:
+                    RUNNING.add(p)
+                    if STOP.is_set():p.terminate()
                 config=None
                 try:
                     for line in p.stdout:

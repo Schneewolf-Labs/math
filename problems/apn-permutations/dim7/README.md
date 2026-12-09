@@ -110,7 +110,10 @@ A capped unfinished prefix is partitioned one level deeper, and every child
 is searched anew; repeated work affects timing only. Internal entries become
 `complete` after all children complete. The initial frontier has at least
 2,000 prefixes. An advisory lock prevents overlapping resume processes.
-Manifest writes use atomic replacement. Binary/source changes require fresh
+Completed-prefix transitions are appended to `full/journal.jsonl` with fsync.
+Compact manifest snapshots use atomic replacement every 60 seconds and on
+clean stop; resume replays the journal before skipping completed prefixes.
+Binary/source changes require fresh
 validation and measurements; this run must resume with its original binary.
 
 To stop these workers cleanly, without touching other experiments:
@@ -123,7 +126,7 @@ The scheduler checks within ten seconds. The resume command consumes the stop
 file, retries interrupted entries, and skips completed entries. Process IDs in
 manifests may be local to the execution namespace; prefer the stop file. The
 retained shell above keeps that namespace alive on hosts that reap orphaned
-processes. The ongoing manifest and per-prefix gzip logs are intentionally
+processes. The ongoing manifest, journal and per-prefix gzip logs are intentionally
 ignored by Git; the launch snapshot and reproduction instructions are tracked.
 
 A DU=2 discovery immediately stops this run's other workers, saves the table,
