@@ -1422,7 +1422,7 @@ scratch within 20 min.
   Proof: the output difference `F(x⊕a)⊕F x = Bⁱ(F x) ⊕ F x` is nonzero by injectivity, so it lies in `S`;
   APN + `hsep` make these differences pairwise distinct; then list pigeonhole (`nodup_length_le_of_subset`).
 - `orbit_diff_mem_of_period`: discharges `hS` from a finite check over `i < p` when `B^[p] = id`.
-- `no_apn_perm_dim7_bbl_class16'`: re-derived from `orbit_pair_row`, reusing `c16Pairs`, `c16W`, `c16Pairs_spec`,
+- `no_apn_perm_dim7_bbl_class16_via_row`: re-derived from `orbit_pair_row`, reusing `c16Pairs`, `c16W`, `c16Pairs_spec`,
   `c16_diff_mem`, `c16Pairs_sep`, `bblN7C16_pow5`. The original theorem is untouched.
 - Non-vacuity: `cube3_frobenius_row` uses F = `cube3Table` (x³ on F₂[X]/(X³+X+1)) and
   A = B = `frob3Table = [0,1,4,5,6,7,2,3]` (x²). Commutation (`cube3_frob3_comm`), order 3 (`frob3_order3`) and

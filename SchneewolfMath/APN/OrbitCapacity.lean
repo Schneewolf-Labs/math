@@ -18,7 +18,7 @@ So the number of such pairs is at most the size of any list `S` containing every
 `Bⁱ v ⊕ v` (e.g. `S = Im(I+B) \ {0}` when `B` is linear).
 
 Corollaries: the class-16 theorem re-derived from the general lemma
-(`no_apn_perm_dim7_bbl_class16'`), and a non-vacuity instance on the APN permutation
+(`no_apn_perm_dim7_bbl_class16_via_row`), and a non-vacuity instance on the APN permutation
 `x ↦ x³` of `GF(8)` with `A = B = ` Frobenius (`cube3_frobenius_row`).
 -/
 
@@ -145,7 +145,7 @@ theorem iterN_bblN7C16 : ∀ k x, iterN bblN7C16 k x = bblN7C16Iter k x
 /-- **No APN permutation of `𝔽₂⁷` commutes with BBL's n=7 class-16 matrix**, re-derived as an
 instance of the general row-form lemma `orbit_pair_row` (`a = 12`, `A = B = bblN7C16`,
 `S = Im(I+A) \ {0}`, 16 pairs vs 15 slots). Same statement as `no_apn_perm_dim7_bbl_class16`. -/
-theorem no_apn_perm_dim7_bbl_class16' :
+theorem no_apn_perm_dim7_bbl_class16_via_row :
     ¬ ∃ F : Nat → Nat, IsPermOn 7 F ∧ IsAPN 7 F ∧ CommutesOn 7 F bblN7C16 := by
   rintro ⟨F, hFp, hFa, hc⟩
   have hS : ∀ v, v < 2 ^ 7 → ∀ i, iterN bblN7C16 i v ^^^ v ≠ 0 →

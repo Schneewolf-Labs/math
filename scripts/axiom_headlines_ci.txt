@@ -161,7 +161,7 @@ SchneewolfMath.APN.bblN8C30_ne_id
 SchneewolfMath.APN.bblN8C30_fixed_points
 SchneewolfMath.APN.orbit_pair_row
 SchneewolfMath.APN.orbit_diff_mem_of_period
-SchneewolfMath.APN.no_apn_perm_dim7_bbl_class16'
+SchneewolfMath.APN.no_apn_perm_dim7_bbl_class16_via_row
 SchneewolfMath.APN.cube3_frobenius_row
 SchneewolfMath.APN.cube3_frob3_comm
 SchneewolfMath.APN.frob3_order3
