@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "jobs": 18,
+  "target_samples": 60000,
+  "projected_core_hours": 249.969246760309,
+  "decision_matches": true,
+  "calibration_ratios": {
+    "control7_4": 1.0000000000000433,
+    "control7_5": 1.0000000000000433,
+    "control7_17": 1.0000000000000433,
+    "control6_5": 0.9942821839728074,
+    "control7_24_0": 0.9999759452198648
+  }
+}

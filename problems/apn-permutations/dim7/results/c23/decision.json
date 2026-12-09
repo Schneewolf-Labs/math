@@ -1,0 +1,258 @@
+{
+  "source_sha256": "736b132ddb66506a1411967ffc1d0a5060acf36b79a057f1e071de95f63afe30",
+  "binary_sha256": "76c8c22621676361adca538cb827ed2698435613cd221cc88358d497d448d9e0",
+  "samples": 60000,
+  "seeds": [
+    23001,
+    23002,
+    23003
+  ],
+  "per_seed": [
+    {
+      "mean_nodes": 95873977113.60054,
+      "log10_mean_nodes": 10.9817007434625,
+      "samples": 20000,
+      "relative_standard_error": 0.10005825455376807,
+      "depth_min": 4,
+      "depth_max": 16,
+      "full_depth_hits": 0,
+      "summary": {
+        "type": "summary",
+        "nodes": 0,
+        "attempts": 3529892,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": false,
+        "probes_completed": 20000,
+        "max_depth": 0,
+        "seconds": 107.141968,
+        "nodes_per_second": 0.0,
+        "symmetry_checks": 7006771,
+        "symmetry_rejects": 290920
+      }
+    },
+    {
+      "mean_nodes": 89166323883.67105,
+      "log10_mean_nodes": 10.95020086207815,
+      "samples": 20000,
+      "relative_standard_error": 0.11302074835444866,
+      "depth_min": 4,
+      "depth_max": 16,
+      "full_depth_hits": 0,
+      "summary": {
+        "type": "summary",
+        "nodes": 0,
+        "attempts": 3508147,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": false,
+        "probes_completed": 20000,
+        "max_depth": 0,
+        "seconds": 107.15249,
+        "nodes_per_second": 0.0,
+        "symmetry_checks": 6934025,
+        "symmetry_rejects": 290408
+      }
+    },
+    {
+      "mean_nodes": 82093692033.66635,
+      "log10_mean_nodes": 10.914309787811057,
+      "samples": 20000,
+      "relative_standard_error": 0.08250085143775757,
+      "depth_min": 4,
+      "depth_max": 16,
+      "full_depth_hits": 0,
+      "summary": {
+        "type": "summary",
+        "nodes": 0,
+        "attempts": 3520202,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": false,
+        "probes_completed": 20000,
+        "max_depth": 0,
+        "seconds": 106.318615,
+        "nodes_per_second": 0.0,
+        "symmetry_checks": 6851074,
+        "symmetry_rejects": 293309
+      }
+    }
+  ],
+  "mean_nodes": 89044664343.64598,
+  "nodes_per_second": 98950.68815430602,
+  "projected_core_hours": 249.969246760309,
+  "threshold_core_hours": 1500,
+  "eligible": true,
+  "additional_speedup_needed": 1,
+  "calibration": [
+    {
+      "control": "control7_4",
+      "exact_nodes": 2,
+      "estimated_nodes": 2.0000000000000866,
+      "ratio": 1.0000000000000433
+    },
+    {
+      "control": "control7_5",
+      "exact_nodes": 2,
+      "estimated_nodes": 2.0000000000000866,
+      "ratio": 1.0000000000000433
+    },
+    {
+      "control": "control7_17",
+      "exact_nodes": 2,
+      "estimated_nodes": 2.0000000000000866,
+      "ratio": 1.0000000000000433
+    },
+    {
+      "control": "control6_5",
+      "exact_nodes": 1260730,
+      "estimated_nodes": 1253521.3778000374,
+      "ratio": 0.9942821839728073
+    },
+    {
+      "control": "control7_24_0",
+      "exact_nodes": 54326,
+      "estimated_nodes": 54324.69320001438,
+      "ratio": 0.9999759452198649
+    }
+  ],
+  "benchmarks": [
+    {
+      "name": "speed_23101",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--two-sided",
+        "--random",
+        "--seed",
+        "23101",
+        "--all",
+        "--max-seconds",
+        "3",
+        "--max-nodes",
+        "2000000"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 282915,
+        "attempts": 24449024,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 17,
+        "seconds": 3.000028,
+        "nodes_per_second": 94304.116,
+        "symmetry_checks": 12454190,
+        "symmetry_rejects": 48473
+      }
+    },
+    {
+      "name": "speed_23102",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--two-sided",
+        "--random",
+        "--seed",
+        "23102",
+        "--all",
+        "--max-seconds",
+        "3",
+        "--max-nodes",
+        "2000000"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 292088,
+        "attempts": 25126912,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 17,
+        "seconds": 3.000031,
+        "nodes_per_second": 97361.674,
+        "symmetry_checks": 12859493,
+        "symmetry_rejects": 51
+      }
+    },
+    {
+      "name": "speed_23103",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--two-sided",
+        "--random",
+        "--seed",
+        "23103",
+        "--all",
+        "--max-seconds",
+        "3",
+        "--max-nodes",
+        "2000000"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 315562,
+        "attempts": 28485632,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 16,
+        "seconds": 3.00003,
+        "nodes_per_second": 105186.281,
+        "symmetry_checks": 11687892,
+        "symmetry_rejects": 640328
+      }
+    }
+  ],
+  "limitations": [
+    "Finite Knuth samples may miss heavy tails.",
+    "Pinned wall time is not CPU isolation.",
+    "Partial plane lex pruning retains duplicates under the full group."
+  ]
+}

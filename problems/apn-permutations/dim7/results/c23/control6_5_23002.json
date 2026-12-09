@@ -1,0 +1,23 @@
+{
+  "mean_nodes": 1248973.144150032,
+  "log10_mean_nodes": 6.096553100125263,
+  "samples": 20000,
+  "relative_standard_error": 0.008962740932828167,
+  "depth_min": 5,
+  "depth_max": 8,
+  "full_depth_hits": 0,
+  "summary": {
+    "type": "summary",
+    "nodes": 0,
+    "attempts": 3907315,
+    "solutions": 0,
+    "complete": false,
+    "partition_complete": false,
+    "probes_completed": 20000,
+    "max_depth": 0,
+    "seconds": 0.527348,
+    "nodes_per_second": 0.0,
+    "symmetry_checks": 626,
+    "symmetry_rejects": 4
+  }
+}

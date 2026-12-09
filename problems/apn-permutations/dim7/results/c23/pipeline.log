@@ -1,0 +1,22 @@
+Complete positive and negative controls passed
+181440 independent maps and 80 exact output normalization checks passed
+VALIDATION PASSED
+{"name": "control7_4_23001", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_4_23003", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_4_23002", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_5_23001", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_17_23001", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_5_23002", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_17_23002", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_17_23003", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control7_5_23003", "mean_nodes": 2.0000000000000866, "relative_standard_error": 0.0, "depth_min": 1, "depth_max": 1}
+{"name": "control6_5_23001", "mean_nodes": 1263038.6362000413, "relative_standard_error": 0.00868476219843413, "depth_min": 5, "depth_max": 9}
+{"name": "control6_5_23002", "mean_nodes": 1248973.144150032, "relative_standard_error": 0.008962740932828167, "depth_min": 5, "depth_max": 8}
+{"name": "control6_5_23003", "mean_nodes": 1248552.3530500394, "relative_standard_error": 0.008805529371221515, "depth_min": 5, "depth_max": 8}
+{"name": "control7_24_0_23001", "mean_nodes": 54328.766600014314, "relative_standard_error": 9.883190212468878e-05, "depth_min": 3, "depth_max": 3}
+{"name": "control7_24_0_23002", "mean_nodes": 54331.65890001438, "relative_standard_error": 9.86963628946728e-05, "depth_min": 3, "depth_max": 3}
+{"name": "control7_24_0_23003", "mean_nodes": 54313.654100014435, "relative_standard_error": 9.636682244205797e-05, "depth_min": 3, "depth_max": 3}
+{"name": "target_23003", "mean_nodes": 82093692033.66635, "relative_standard_error": 0.08250085143775757, "depth_min": 4, "depth_max": 16}
+{"name": "target_23001", "mean_nodes": 95873977113.60054, "relative_standard_error": 0.10005825455376807, "depth_min": 4, "depth_max": 16}
+{"name": "target_23002", "mean_nodes": 89166323883.67105, "relative_standard_error": 0.11302074835444866, "depth_min": 4, "depth_max": 16}
+{"projected_core_hours": 249.969246760309, "eligible": true, "additional_speedup_needed": 1}

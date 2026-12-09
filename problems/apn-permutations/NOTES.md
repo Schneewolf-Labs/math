@@ -1246,3 +1246,49 @@ polynomials in the input A and the enumerated output group. Input maps must
 fix all preset inputs pointwise and output maps all preset outputs. This
 also covers A != B controls. DFS, Knuth candidate counts, and prefix replay
 share one orbit acceptance function and identical rollback.
+
+### Validation and measurement checkpoint
+
+All required complete controls pass with `--two-sided`: n=7 classes 4 and 5
+have one independently verified APN solution each (two nodes each); n=6 class 5
+has 24 independently verified APN solutions (1,260,730 nodes). Class 17
+completes at two nodes with zero solutions; all five fixed-restriction cases
+of class 24 complete at 54,326 nodes with zero solutions each. The generic
+input pruning removes 144 of the 168 previously output-normalized Dillon
+solutions. It is a partial reduction and makes no uniqueness assertion.
+
+Three complete class-23 suffix trees use prefixes of lengths 39, 40, 41 and
+DU bounds 4, 6, 6. They retain respectively 1, 3, 2 independently verified
+solutions with identical raw sets, hence identical quotients by the group.
+These suffix tests share canonical prefixes. To test the early cuts rather
+than relying only on suffix equality, the independent structural audit
+normalizes *all* 2,522 admissible first-plane APN prefixes under 120
+linear/semilinear restrictions: there are exactly 32 orbits, exactly the 32
+prefixes retained by C. An original DU=4 witness is rejected, while a
+constructed group-equivalent normalization is accepted through every depth.
+
+Python independently constructs all 181,440 centralizer maps as images of a
+GF(4) basis, checks bijectivity and commutation, and compares 80 independent
+five-value normalizations against exhaustive output minima. The full positive
+Dillon tree also agrees with its complete prefix partition in both accepted
+node count and solution set. Address/undefined-behavior sanitizer smoke
+checks pass; LeakSanitizer itself is disabled because this execution host
+runs under ptrace. No Lean files were changed.
+
+Three independent target seeds (23001–23003), 20,000 probes each, estimate
+95.874, 89.166, and 82.094 billion nodes, in seed order.
+The arithmetic mean is about 89.045 billion. Seed relative standard errors
+are 8.25–11.30%; finite sampling can miss heavy tails. Pinned three-second
+DFS timings give 98,950.69 accepted nodes/second and **249.969 core-hours**,
+about 160.5 times below phase 0's 40,117.6-hour projection. This is a timing
+estimate, not an exhaustive result. Setup costs and CPU contention can change
+actual wall time.
+
+Calibration repeats the same 3×20,000 schedule on classes 4, 5, 17, 24 and
+n=6 class 5. Estimate/exact ratios are 1, 1, 1, 0.999975945 and 0.994282184.
+All 360,000 probes finish; the target contributes 60,000. A separate raw-log
+audit recomputes counts, arithmetic means, speed and the decision. Validation
+and measurements used at most six engine workers (below the 12-core limit).
+The 1,500-core-hour decision rule permits launching the exhaustive run; its
+manifest, stop-on-solution behavior and resume command are documented in the
+dim7 README. No target DU=2 solution has appeared in validation or measurement.

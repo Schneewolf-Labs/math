@@ -28,7 +28,7 @@ static int plane_semi[2520], plane_next[2520], plane_head[257], nplanes;
 static uint64_t symmetry_checks, symmetry_rejects;
 static uint64_t seed = 1, rng, nodes, attempts, solutions, maxnodes, probes;
 static double seconds = 1200, start;
-static int stopped, maxdepth, prefix[256], nprefix;
+static int stopped, maxdepth, prefix[256], nprefix, split_depth;
 static int hint[256], nhint;
 static int fixed[256], nfixed, preset_points, quotient_order, grouped_order, span_order;
 static const char *ablocks, *bblocks, *acols, *bcols;
@@ -666,6 +666,12 @@ static void dfs(int d) {
   nodes++;
   if (d > maxdepth)
     maxdepth = d;
+  if (split_depth && d == split_depth) {
+    printf("{\"type\":\"prefix\",\"prefix\":[");
+    for (int j = 0; j < d; j++) printf("%s%d", j ? "," : "", F[reps[j]]);
+    puts("]}");
+    return;
+  }
   if (d == nr) {
     solution();
     if (!all || (n == 8 && du == 2))
@@ -785,7 +791,7 @@ int main(int argc, char **argv) {
     if (!strcmp(s, "--help")) {
       puts("--n N --class C | --a-blocks polys [--b-blocks polys] | --a-cols "
            "columns [--b-cols columns]\n--du 2|4 --sym 0|1|2|3 --seed S --random "
-           "--max-nodes N --max-seconds S --prefix y,... --probes N --hint "
+           "--max-nodes N --max-seconds S --prefix y,... --split-depth D --probes N --hint "
            "table,... --fixed-values y0,... --quotient-order --grouped-order --span-order --two-sided --all "
            "--info\n0 node limit means unlimited; at most 1200 seconds per "
            "run. First solution stops DFS unless --all. Prefix uses "
@@ -812,6 +818,8 @@ int main(int argc, char **argv) {
       maxnodes = strtoull(v, NULL, 0);
     else if (!strcmp(s, "--max-seconds"))
       seconds = atof(v);
+    else if (!strcmp(s, "--split-depth"))
+      split_depth = atoi(v);
     else if (!strcmp(s, "--probes"))
       probes = strtoull(v, NULL, 0);
     else if (!strcmp(s, "--prefix"))
@@ -843,6 +851,8 @@ int main(int argc, char **argv) {
   }
   preset();
   setup_input_symmetry();
+  if (split_depth && (split_depth <= nprefix || split_depth >= nr || probes))
+    die("split depth must exceed prefix length and precede full depth; no probes");
   if (nhint) {
     if (nhint != N)
       die("hint must contain N values");
@@ -886,6 +896,7 @@ int main(int argc, char **argv) {
   printf(",\"quotient_order\":%d", quotient_order);
   printf(",\"grouped_order\":%d", grouped_order);
   printf(",\"span_order\":%d", span_order);
+  printf(",\"split_depth\":%d", split_depth);
   printf(",\"two_sided\":%d,\"plane_maps\":%d,\"input_group_size\":%d", two_sided,nplanes,ni);
   puts("}");
   fflush(stdout);
@@ -913,9 +924,10 @@ int main(int argc, char **argv) {
   double elapsed = now() - start;
   printf("{\"type\":\"summary\",\"nodes\":%" PRIu64 ",\"attempts\":%" PRIu64
          ",\"solutions\":%" PRIu64
-         ",\"complete\":%s,\"probes_completed\":%" PRIu64
+         ",\"complete\":%s,\"partition_complete\":%s,\"probes_completed\":%" PRIu64
          ",\"max_depth\":%d,\"seconds\":%.6f,\"nodes_per_second\":%.3f,\"symmetry_checks\":%" PRIu64 ",\"symmetry_rejects\":%" PRIu64 "}\n",
-         nodes, attempts, solutions, (!probes && !stopped) ? "true" : "false",
+         nodes, attempts, solutions, (!probes && !stopped && !split_depth) ? "true" : "false",
+         (split_depth && !stopped) ? "true" : "false",
          completed, maxdepth, elapsed, elapsed ? nodes / elapsed : 0, symmetry_checks, symmetry_rejects);
   return 0;
 }

@@ -1,0 +1,2169 @@
+{
+  "source_sha256": "736b132ddb66506a1411967ffc1d0a5060acf36b79a057f1e071de95f63afe30",
+  "binary_sha256": "76c8c22621676361adca538cb827ed2698435613cd221cc88358d497d448d9e0",
+  "passed": true,
+  "runs": [
+    {
+      "name": "control7_4",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "4",
+        "--a-blocks",
+        "191",
+        "--b-blocks",
+        "253",
+        "--sym",
+        "2",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 2,
+        "attempts": 1,
+        "solutions": 1,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 1,
+        "seconds": 5.4e-05,
+        "nodes_per_second": 36805.382,
+        "symmetry_checks": 16129,
+        "symmetry_rejects": 0
+      },
+      "verified": [
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        }
+      ]
+    },
+    {
+      "name": "control7_5",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "5",
+        "--a-blocks",
+        "193",
+        "--b-blocks",
+        "253",
+        "--sym",
+        "2",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 2,
+        "attempts": 1,
+        "solutions": 1,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 1,
+        "seconds": 6.4e-05,
+        "nodes_per_second": 31417.088,
+        "symmetry_checks": 16129,
+        "symmetry_rejects": 0
+      },
+      "verified": [
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        }
+      ]
+    },
+    {
+      "name": "control7_17",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "17",
+        "--a-blocks",
+        "129",
+        "--b-blocks",
+        "11,29",
+        "--sym",
+        "2",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 2,
+        "attempts": 19,
+        "solutions": 0,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 1,
+        "seconds": 1.6e-05,
+        "nodes_per_second": 121285.646,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      },
+      "verified": []
+    },
+    {
+      "name": "control6_5",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "2",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 1260730,
+        "attempts": 31239234,
+        "solutions": 24,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 9,
+        "seconds": 1.026078,
+        "nodes_per_second": 1228688.003,
+        "symmetry_checks": 88419,
+        "symmetry_rejects": 144
+      },
+      "verified": [
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        },
+        {
+          "permutation": true,
+          "DU": 2,
+          "FA_equals_BF": true
+        }
+      ]
+    },
+    {
+      "name": "control7_24_0",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,6,8,112,5,10,15,123,115,125,127,116,7,114,121,117,12,14,120,124,122,11,119,13,126,9,113,118",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.259957,
+        "nodes_per_second": 208980.339,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "control7_24_1",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,13,112,5,11,117,127,119,15,115,126,6,124,125,9,120,123,14,114,10,113,12,122,7,121,116,118",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.25941,
+        "nodes_per_second": 209421.338,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "control7_24_2",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,13,112,5,113,124,123,126,14,120,10,6,115,11,116,127,125,12,117,114,122,15,121,7,118,119,9",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.258066,
+        "nodes_per_second": 210511.792,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "control7_24_3",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,112,124,5,10,121,113,114,119,127,125,6,116,13,120,115,11,9,118,123,7,14,117,122,12,126,15",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.258296,
+        "nodes_per_second": 210324.319,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "control7_24_4",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "24",
+        "--a-blocks",
+        "3,3,3,3,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,1,2,4,3,8,112,124,5,10,122,114,113,116,127,125,6,117,120,12,118,15,121,7,14,115,13,119,9,126,123,11",
+        "--span-order",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 54326,
+        "attempts": 4732079,
+        "solutions": 0,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 3,
+        "seconds": 0.255747,
+        "nodes_per_second": 212420.868,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "subtree_39_du4_s0",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "4",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 4,
+        "attempts": 18,
+        "solutions": 1,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 1.5e-05,
+        "nodes_per_second": 272869.587,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "subtree_39_du4_s1",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "4",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120",
+        "--all",
+        "--max-seconds",
+        "100",
+        "--two-sided"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 4,
+        "attempts": 18,
+        "solutions": 1,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 1.3e-05,
+        "nodes_per_second": 296511.377,
+        "symmetry_checks": 2520,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "subtree_40_du6_s0",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "6",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120,127",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 8,
+        "attempts": 18,
+        "solutions": 3,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 2.5e-05,
+        "nodes_per_second": 323099.924,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "subtree_40_du6_s1",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "6",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120,127",
+        "--all",
+        "--max-seconds",
+        "100",
+        "--two-sided"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 8,
+        "attempts": 18,
+        "solutions": 3,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 2.4e-05,
+        "nodes_per_second": 335151.564,
+        "symmetry_checks": 2520,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "subtree_41_du6_s0",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "6",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120,127,38",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 3,
+        "attempts": 3,
+        "solutions": 2,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 1.4e-05,
+        "nodes_per_second": 209496.974,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "subtree_41_du6_s1",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "6",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120,127,38",
+        "--all",
+        "--max-seconds",
+        "100",
+        "--two-sided"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 3,
+        "attempts": 3,
+        "solutions": 2,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 1.3e-05,
+        "nodes_per_second": 223215.68,
+        "symmetry_checks": 2520,
+        "symmetry_rejects": 0
+      }
+    },
+    {
+      "name": "witness_replay",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "7",
+        "--class",
+        "23",
+        "--a-blocks",
+        "7,7,9",
+        "--sym",
+        "3",
+        "--fixed-values",
+        "0,112",
+        "--span-order",
+        "--grouped-order",
+        "--du",
+        "4",
+        "--two-sided",
+        "--prefix",
+        "1,4,48,53,89,5,111,61,93,86,13,60,51,57,63,55,83,81,84,7,104,66,76,27,21,16,119,72,114,68,46,47,17,31,22,35,123,41,120,127,38,30",
+        "--all"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 1,
+        "attempts": 0,
+        "solutions": 1,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 42,
+        "seconds": 6e-06,
+        "nodes_per_second": 155524.598,
+        "symmetry_checks": 2520,
+        "symmetry_rejects": 0
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "prefix_length": 39,
+      "DU_bound": 4,
+      "solutions_each": 1,
+      "raw_sets_equal": true,
+      "therefore_group_quotients_equal": true
+    },
+    {
+      "prefix_length": 40,
+      "DU_bound": 6,
+      "solutions_each": 3,
+      "raw_sets_equal": true,
+      "therefore_group_quotients_equal": true
+    },
+    {
+      "prefix_length": 41,
+      "DU_bound": 6,
+      "solutions_each": 2,
+      "raw_sets_equal": true,
+      "therefore_group_quotients_equal": true
+    }
+  ],
+  "independent_centralizer_order": 181440,
+  "normalization_checks": [
+    {
+      "values": [
+        74,
+        122,
+        87,
+        105,
+        77
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        11,
+        23
+      ]
+    },
+    {
+      "values": [
+        103,
+        83,
+        11,
+        90,
+        41
+      ],
+      "minimum": [
+        1,
+        4,
+        48,
+        95,
+        114
+      ]
+    },
+    {
+      "values": [
+        57,
+        74,
+        76,
+        64,
+        17
+      ],
+      "minimum": [
+        1,
+        16,
+        20,
+        74,
+        77
+      ]
+    },
+    {
+      "values": [
+        11,
+        7,
+        96,
+        69,
+        80
+      ],
+      "minimum": [
+        1,
+        4,
+        48,
+        45,
+        96
+      ]
+    },
+    {
+      "values": [
+        34,
+        39,
+        113,
+        16,
+        73
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        36,
+        34
+      ]
+    },
+    {
+      "values": [
+        73,
+        76,
+        4,
+        57,
+        75
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        96,
+        26
+      ]
+    },
+    {
+      "values": [
+        116,
+        92,
+        91,
+        26,
+        103
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        76,
+        86
+      ]
+    },
+    {
+      "values": [
+        25,
+        99,
+        87,
+        51,
+        54
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        105,
+        90
+      ]
+    },
+    {
+      "values": [
+        113,
+        121,
+        7,
+        74,
+        92
+      ],
+      "minimum": [
+        16,
+        17,
+        51,
+        20,
+        93
+      ]
+    },
+    {
+      "values": [
+        116,
+        77,
+        122,
+        3,
+        111
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        104,
+        94
+      ]
+    },
+    {
+      "values": [
+        127,
+        22,
+        12,
+        57,
+        21
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        59,
+        117
+      ]
+    },
+    {
+      "values": [
+        24,
+        38,
+        43,
+        61,
+        91
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        88,
+        100
+      ]
+    },
+    {
+      "values": [
+        75,
+        18,
+        112,
+        122,
+        97
+      ],
+      "minimum": [
+        16,
+        17,
+        112,
+        35,
+        4
+      ]
+    },
+    {
+      "values": [
+        8,
+        44,
+        41,
+        35,
+        68
+      ],
+      "minimum": [
+        1,
+        16,
+        20,
+        28,
+        32
+      ]
+    },
+    {
+      "values": [
+        69,
+        86,
+        36,
+        52,
+        97
+      ],
+      "minimum": [
+        16,
+        1,
+        20,
+        95,
+        4
+      ]
+    },
+    {
+      "values": [
+        94,
+        36,
+        6,
+        102,
+        99
+      ],
+      "minimum": [
+        1,
+        16,
+        4,
+        81,
+        98
+      ]
+    },
+    {
+      "values": [
+        94,
+        61,
+        17,
+        120,
+        127
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        19,
+        123
+      ]
+    },
+    {
+      "values": [
+        83,
+        69,
+        44,
+        78,
+        7
+      ],
+      "minimum": [
+        1,
+        16,
+        20,
+        23,
+        54
+      ]
+    },
+    {
+      "values": [
+        76,
+        26,
+        22,
+        17,
+        21
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        118,
+        124
+      ]
+    },
+    {
+      "values": [
+        20,
+        102,
+        87,
+        100,
+        90
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        96,
+        49
+      ]
+    },
+    {
+      "values": [
+        57,
+        111,
+        59,
+        94,
+        66
+      ],
+      "minimum": [
+        1,
+        4,
+        10,
+        48,
+        73
+      ]
+    },
+    {
+      "values": [
+        90,
+        12,
+        31,
+        115,
+        122
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        37,
+        19
+      ]
+    },
+    {
+      "values": [
+        33,
+        59,
+        110,
+        86,
+        37
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        3,
+        117
+      ]
+    },
+    {
+      "values": [
+        94,
+        97,
+        12,
+        10,
+        68
+      ],
+      "minimum": [
+        1,
+        4,
+        9,
+        48,
+        27
+      ]
+    },
+    {
+      "values": [
+        83,
+        102,
+        62,
+        64,
+        38
+      ],
+      "minimum": [
+        1,
+        4,
+        48,
+        22,
+        18
+      ]
+    },
+    {
+      "values": [
+        18,
+        116,
+        92,
+        72,
+        5
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        75,
+        56
+      ]
+    },
+    {
+      "values": [
+        72,
+        3,
+        111,
+        57,
+        127
+      ],
+      "minimum": [
+        16,
+        1,
+        81,
+        98,
+        20
+      ]
+    },
+    {
+      "values": [
+        11,
+        123,
+        21,
+        89,
+        7
+      ],
+      "minimum": [
+        1,
+        113,
+        16,
+        4,
+        59
+      ]
+    },
+    {
+      "values": [
+        66,
+        72,
+        38,
+        35,
+        63
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        23,
+        53
+      ]
+    },
+    {
+      "values": [
+        82,
+        69,
+        4,
+        77,
+        88
+      ],
+      "minimum": [
+        1,
+        16,
+        4,
+        24,
+        111
+      ]
+    },
+    {
+      "values": [
+        98,
+        23,
+        41,
+        54,
+        112
+      ],
+      "minimum": [
+        1,
+        16,
+        32,
+        4,
+        112
+      ]
+    },
+    {
+      "values": [
+        126,
+        86,
+        114,
+        71,
+        40
+      ],
+      "minimum": [
+        16,
+        1,
+        20,
+        118,
+        17
+      ]
+    },
+    {
+      "values": [
+        124,
+        80,
+        65,
+        40,
+        125
+      ],
+      "minimum": [
+        16,
+        1,
+        20,
+        65,
+        118
+      ]
+    },
+    {
+      "values": [
+        109,
+        25,
+        46,
+        4,
+        34
+      ],
+      "minimum": [
+        1,
+        16,
+        32,
+        97,
+        19
+      ]
+    },
+    {
+      "values": [
+        98,
+        69,
+        119,
+        118,
+        72
+      ],
+      "minimum": [
+        1,
+        16,
+        20,
+        29,
+        43
+      ]
+    },
+    {
+      "values": [
+        70,
+        0,
+        30,
+        41,
+        51
+      ],
+      "minimum": [
+        16,
+        0,
+        17,
+        20,
+        81
+      ]
+    },
+    {
+      "values": [
+        5,
+        21,
+        90,
+        31,
+        115
+      ],
+      "minimum": [
+        1,
+        16,
+        80,
+        18,
+        20
+      ]
+    },
+    {
+      "values": [
+        19,
+        70,
+        60,
+        64,
+        5
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        23,
+        63
+      ]
+    },
+    {
+      "values": [
+        76,
+        87,
+        37,
+        55,
+        56
+      ],
+      "minimum": [
+        16,
+        1,
+        20,
+        12,
+        61
+      ]
+    },
+    {
+      "values": [
+        48,
+        102,
+        71,
+        97,
+        63
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        101,
+        85
+      ]
+    },
+    {
+      "values": [
+        67,
+        125,
+        103,
+        54,
+        92
+      ],
+      "minimum": [
+        16,
+        17,
+        2,
+        4,
+        103
+      ]
+    },
+    {
+      "values": [
+        124,
+        24,
+        125,
+        86,
+        89
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        106,
+        6
+      ]
+    },
+    {
+      "values": [
+        33,
+        110,
+        48,
+        96,
+        107
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        8,
+        91
+      ]
+    },
+    {
+      "values": [
+        86,
+        8,
+        47,
+        96,
+        89
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        110,
+        54
+      ]
+    },
+    {
+      "values": [
+        28,
+        99,
+        58,
+        13,
+        1
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        85,
+        92
+      ]
+    },
+    {
+      "values": [
+        5,
+        123,
+        127,
+        120,
+        48
+      ],
+      "minimum": [
+        1,
+        16,
+        115,
+        33,
+        4
+      ]
+    },
+    {
+      "values": [
+        111,
+        91,
+        71,
+        110,
+        0
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        91,
+        0
+      ]
+    },
+    {
+      "values": [
+        37,
+        76,
+        119,
+        115,
+        79
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        31,
+        126
+      ]
+    },
+    {
+      "values": [
+        63,
+        61,
+        35,
+        72,
+        64
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        67,
+        47
+      ]
+    },
+    {
+      "values": [
+        59,
+        61,
+        42,
+        18,
+        4
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        41,
+        81
+      ]
+    },
+    {
+      "values": [
+        94,
+        102,
+        7,
+        27,
+        78
+      ],
+      "minimum": [
+        1,
+        4,
+        48,
+        74,
+        18
+      ]
+    },
+    {
+      "values": [
+        99,
+        33,
+        96,
+        76,
+        65
+      ],
+      "minimum": [
+        1,
+        114,
+        4,
+        16,
+        118
+      ]
+    },
+    {
+      "values": [
+        69,
+        45,
+        105,
+        98,
+        40
+      ],
+      "minimum": [
+        16,
+        17,
+        98,
+        4,
+        30
+      ]
+    },
+    {
+      "values": [
+        30,
+        115,
+        10,
+        8,
+        18
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        55,
+        121
+      ]
+    },
+    {
+      "values": [
+        81,
+        53,
+        18,
+        64,
+        68
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        35,
+        23
+      ]
+    },
+    {
+      "values": [
+        48,
+        65,
+        83,
+        101,
+        34
+      ],
+      "minimum": [
+        1,
+        16,
+        48,
+        4,
+        33
+      ]
+    },
+    {
+      "values": [
+        63,
+        112,
+        109,
+        122,
+        5
+      ],
+      "minimum": [
+        1,
+        112,
+        4,
+        16,
+        48
+      ]
+    },
+    {
+      "values": [
+        73,
+        63,
+        98,
+        17,
+        111
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        74,
+        55
+      ]
+    },
+    {
+      "values": [
+        6,
+        80,
+        59,
+        14,
+        85
+      ],
+      "minimum": [
+        1,
+        4,
+        10,
+        48,
+        54
+      ]
+    },
+    {
+      "values": [
+        6,
+        37,
+        50,
+        44,
+        5
+      ],
+      "minimum": [
+        1,
+        16,
+        4,
+        127,
+        87
+      ]
+    },
+    {
+      "values": [
+        90,
+        91,
+        100,
+        75,
+        18
+      ],
+      "minimum": [
+        1,
+        4,
+        6,
+        16,
+        30
+      ]
+    },
+    {
+      "values": [
+        64,
+        55,
+        95,
+        40,
+        60
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        21,
+        90
+      ]
+    },
+    {
+      "values": [
+        39,
+        51,
+        97,
+        24,
+        9
+      ],
+      "minimum": [
+        16,
+        1,
+        2,
+        20,
+        102
+      ]
+    },
+    {
+      "values": [
+        112,
+        23,
+        127,
+        5,
+        90
+      ],
+      "minimum": [
+        112,
+        16,
+        17,
+        82,
+        4
+      ]
+    },
+    {
+      "values": [
+        52,
+        118,
+        95,
+        47,
+        76
+      ],
+      "minimum": [
+        1,
+        16,
+        4,
+        116,
+        38
+      ]
+    },
+    {
+      "values": [
+        93,
+        44,
+        124,
+        102,
+        50
+      ],
+      "minimum": [
+        1,
+        16,
+        20,
+        6,
+        90
+      ]
+    },
+    {
+      "values": [
+        107,
+        33,
+        1,
+        90,
+        11
+      ],
+      "minimum": [
+        1,
+        16,
+        4,
+        93,
+        61
+      ]
+    },
+    {
+      "values": [
+        45,
+        41,
+        95,
+        72,
+        86
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        71,
+        58
+      ]
+    },
+    {
+      "values": [
+        90,
+        23,
+        6,
+        4,
+        118
+      ],
+      "minimum": [
+        1,
+        16,
+        4,
+        103,
+        116
+      ]
+    },
+    {
+      "values": [
+        79,
+        31,
+        41,
+        15,
+        102
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        98,
+        4
+      ]
+    },
+    {
+      "values": [
+        74,
+        76,
+        27,
+        30,
+        83
+      ],
+      "minimum": [
+        16,
+        17,
+        20,
+        127,
+        49
+      ]
+    },
+    {
+      "values": [
+        53,
+        95,
+        45,
+        73,
+        22
+      ],
+      "minimum": [
+        1,
+        3,
+        16,
+        20,
+        23
+      ]
+    },
+    {
+      "values": [
+        1,
+        80,
+        75,
+        5,
+        115
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        55,
+        115
+      ]
+    },
+    {
+      "values": [
+        102,
+        49,
+        104,
+        70,
+        88
+      ],
+      "minimum": [
+        1,
+        4,
+        48,
+        22,
+        105
+      ]
+    },
+    {
+      "values": [
+        43,
+        104,
+        49,
+        10,
+        41
+      ],
+      "minimum": [
+        16,
+        1,
+        4,
+        9,
+        117
+      ]
+    },
+    {
+      "values": [
+        63,
+        124,
+        25,
+        123,
+        90
+      ],
+      "minimum": [
+        1,
+        16,
+        18,
+        20,
+        3
+      ]
+    },
+    {
+      "values": [
+        96,
+        111,
+        28,
+        67,
+        15
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        23,
+        5
+      ]
+    },
+    {
+      "values": [
+        114,
+        30,
+        62,
+        106,
+        14
+      ],
+      "minimum": [
+        16,
+        17,
+        4,
+        6,
+        94
+      ]
+    },
+    {
+      "values": [
+        73,
+        30,
+        10,
+        84,
+        98
+      ],
+      "minimum": [
+        16,
+        32,
+        1,
+        4,
+        102
+      ]
+    },
+    {
+      "values": [
+        88,
+        10,
+        77,
+        69,
+        103
+      ],
+      "minimum": [
+        1,
+        4,
+        16,
+        71,
+        50
+      ]
+    }
+  ],
+  "normalized_witness": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    48,
+    53,
+    89,
+    8,
+    62,
+    96,
+    106,
+    12,
+    95,
+    103,
+    80,
+    119,
+    68,
+    72,
+    114,
+    120,
+    30,
+    127,
+    38,
+    46,
+    31,
+    47,
+    17,
+    22,
+    41,
+    35,
+    123,
+    121,
+    115,
+    24,
+    28,
+    43,
+    125,
+    78,
+    65,
+    124,
+    75,
+    39,
+    117,
+    71,
+    34,
+    37,
+    69,
+    5,
+    111,
+    61,
+    93,
+    86,
+    13,
+    60,
+    51,
+    57,
+    63,
+    55,
+    83,
+    81,
+    84,
+    7,
+    104,
+    126,
+    36,
+    113,
+    44,
+    25,
+    26,
+    67,
+    74,
+    77,
+    18,
+    118,
+    23,
+    116,
+    122,
+    29,
+    73,
+    15,
+    91,
+    107,
+    58,
+    87,
+    94,
+    98,
+    90,
+    99,
+    14,
+    52,
+    108,
+    109,
+    88,
+    82,
+    11,
+    10,
+    54,
+    85,
+    102,
+    50,
+    92,
+    56,
+    9,
+    59,
+    97,
+    6,
+    100,
+    110,
+    49,
+    101,
+    105,
+    112,
+    66,
+    19,
+    33,
+    76,
+    27,
+    21,
+    16,
+    20,
+    32,
+    45,
+    42,
+    40,
+    79,
+    64,
+    70
+  ],
+  "early_rejection_has_group_equivalent_survivor": true,
+  "limitations": [
+    "Suffix comparisons share a canonical prefix; early cuts are separately checked algebraically and by an equivalent witness."
+  ]
+}

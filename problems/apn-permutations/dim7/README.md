@@ -61,3 +61,74 @@ calibration ratio, and time projection. `results/measurement/manifest.json`
 and `span_manifest.json` contain exact commands and CPU pins. `summary.json`
 and `span_summary.json` contain seed means and timings. `pilot_decision.json`
 records whether the approximately 50-core-hour pilot threshold was met.
+
+## Class 23 two-sided engine (2026-12-08)
+
+The soundness proof and measured decision are in the **Class 23 two-sided
+engine** section of NOTES. `--two-sided`, together with the T3 span/grouped
+order and output kernel, uses 2,520 linear/semilinear plane restrictions.
+It preserves at least one representative per solution orbit; duplicates under
+the full group can remain. No inverse-map pruning is claimed.
+
+Build and reproduce the validation and measurements from this worktree root:
+
+```sh
+cc -D_DEFAULT_SOURCE -O3 -std=gnu11 -Wall -Wextra -Werror \
+  problems/apn-permutations/dim8/scripts/apn8_search.c -lm -o /tmp/apn7_c23
+setsid nohup bash -c \
+  'python3 problems/apn-permutations/dim7/scripts/c23_validate.py /tmp/apn7_c23 && python3 problems/apn-permutations/dim7/scripts/c23_measure.py /tmp/apn7_c23 && python3 problems/apn-permutations/dim7/scripts/c23_audit.py /tmp/apn7_c23' \
+  > problems/apn-permutations/dim7/results/c23/pipeline.log 2>&1 < /dev/null &
+c23_job_pid=$!
+wait "$c23_job_pid"
+```
+
+Validation uses one process; measurements use six pinned single-thread engine
+processes, three seeds × 20,000 target probes plus five calibration trees.
+`results/c23/measurement_manifest.json` records jobs, statuses, commands,
+CPU pins and hashes. Repeating `c23_measure.py` skips complete probe logs.
+Each engine process is capped at 1,100 seconds; timings use three seconds.
+The raw arithmetic estimates are independently audited by `c23_audit.py`.
+NumPy is needed for the independent algebra checks and optional solution
+invariants. It is not used by the C search.
+
+`results/c23/decision.json` records **249.97 projected core-hours**, below the
+1,500-hour threshold. The full-run driver verifies this gate and matching
+validation/source/binary hashes before allowing a search. Start or resume:
+
+```sh
+setsid nohup python3 problems/apn-permutations/dim7/scripts/c23_run.py \
+  resume /tmp/apn7_c23 --workers 12 \
+  >> problems/apn-permutations/dim7/results/c23/full.log 2>&1 < /dev/null &
+c23_job_pid=$!
+wait "$c23_job_pid"
+```
+
+The manifest is `results/c23/full/manifest.json`; it records each output-value
+prefix, status, cumulative attempted nodes, solutions, seconds, commands,
+logs, and any child prefixes. Prefixes with `complete` status are skipped.
+A capped unfinished prefix is partitioned one level deeper, and every child
+is searched anew; repeated work affects timing only. Internal entries become
+`complete` after all children complete. The initial frontier has at least
+2,000 prefixes. An advisory lock prevents overlapping resume processes.
+Manifest writes use atomic replacement. Binary/source changes require fresh
+validation and measurements; this run must resume with its original binary.
+
+To stop these workers cleanly, without touching other experiments:
+
+```sh
+touch problems/apn-permutations/dim7/results/c23/full/STOP
+```
+
+The scheduler checks within ten seconds. The resume command consumes the stop
+file, retries interrupted entries, and skips completed entries. Process IDs in
+manifests may be local to the execution namespace; prefer the stop file. The
+retained shell above keeps that namespace alive on hosts that reap orphaned
+processes. The ongoing manifest and per-prefix gzip logs are intentionally
+ignored by Git; the launch snapshot and reproduction instructions are tracked.
+
+A DU=2 discovery immediately stops this run's other workers, saves the table,
+and independently checks permutation, full DDT and commutation. Its aggregate
+DDT and extended absolute Walsh spectra are compared with all APN power maps
+in GF(128) using polynomial 131. Matching invariants are **not** a CCZ
+equivalence certificate. A saved solution blocks automatic resume. A zero
+result is reported only when every manifest prefix is `complete`.

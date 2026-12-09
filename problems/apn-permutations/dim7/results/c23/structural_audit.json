@@ -1,0 +1,172 @@
+{
+  "source_sha256": "736b132ddb66506a1411967ffc1d0a5060acf36b79a057f1e071de95f63afe30",
+  "binary_sha256": "76c8c22621676361adca538cb827ed2698435613cd221cc88358d497d448d9e0",
+  "passed": true,
+  "raw_plane_prefixes": 2522,
+  "pruned_plane_prefixes": 32,
+  "independent_plane_orbits": 32,
+  "quotients_equal": true,
+  "group_restrictions": 120,
+  "partition_control": {
+    "root": {
+      "name": "partition_control_root",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "2",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 1260730,
+        "attempts": 31239234,
+        "solutions": 24,
+        "complete": true,
+        "partition_complete": false,
+        "probes_completed": 0,
+        "max_depth": 9,
+        "seconds": 1.020128,
+        "nodes_per_second": 1235854.652,
+        "symmetry_checks": 88419,
+        "symmetry_rejects": 144
+      }
+    },
+    "split": {
+      "name": "partition_control_split",
+      "command": [
+        "/tmp/apn7_c23",
+        "--n",
+        "6",
+        "--class",
+        "5",
+        "--sym",
+        "2",
+        "--two-sided",
+        "--all",
+        "--max-seconds",
+        "100",
+        "--split-depth",
+        "1"
+      ],
+      "summary": {
+        "type": "summary",
+        "nodes": 4,
+        "attempts": 3,
+        "solutions": 0,
+        "complete": false,
+        "partition_complete": true,
+        "probes_completed": 0,
+        "max_depth": 1,
+        "seconds": 1.5e-05,
+        "nodes_per_second": 266668.775,
+        "symmetry_checks": 0,
+        "symmetry_rejects": 0
+      }
+    },
+    "children": [
+      {
+        "name": "partition_control_child_0",
+        "command": [
+          "/tmp/apn7_c23",
+          "--n",
+          "6",
+          "--class",
+          "5",
+          "--sym",
+          "2",
+          "--two-sided",
+          "--all",
+          "--max-seconds",
+          "100",
+          "--prefix",
+          "1"
+        ],
+        "summary": {
+          "type": "summary",
+          "nodes": 977946,
+          "attempts": 24268664,
+          "solutions": 24,
+          "complete": true,
+          "partition_complete": false,
+          "probes_completed": 0,
+          "max_depth": 9,
+          "seconds": 0.78987,
+          "nodes_per_second": 1238110.188,
+          "symmetry_checks": 83256,
+          "symmetry_rejects": 96
+        }
+      },
+      {
+        "name": "partition_control_child_1",
+        "command": [
+          "/tmp/apn7_c23",
+          "--n",
+          "6",
+          "--class",
+          "5",
+          "--sym",
+          "2",
+          "--two-sided",
+          "--all",
+          "--max-seconds",
+          "100",
+          "--prefix",
+          "11"
+        ],
+        "summary": {
+          "type": "summary",
+          "nodes": 145739,
+          "attempts": 3576581,
+          "solutions": 0,
+          "complete": true,
+          "partition_complete": false,
+          "probes_completed": 0,
+          "max_depth": 8,
+          "seconds": 0.120506,
+          "nodes_per_second": 1209395.589,
+          "symmetry_checks": 2787,
+          "symmetry_rejects": 24
+        }
+      },
+      {
+        "name": "partition_control_child_2",
+        "command": [
+          "/tmp/apn7_c23",
+          "--n",
+          "6",
+          "--class",
+          "5",
+          "--sym",
+          "2",
+          "--two-sided",
+          "--all",
+          "--max-seconds",
+          "100",
+          "--prefix",
+          "13"
+        ],
+        "summary": {
+          "type": "summary",
+          "nodes": 137044,
+          "attempts": 3393986,
+          "solutions": 0,
+          "complete": true,
+          "partition_complete": false,
+          "probes_completed": 0,
+          "max_depth": 8,
+          "seconds": 0.111879,
+          "nodes_per_second": 1224928.92,
+          "symmetry_checks": 2376,
+          "symmetry_rejects": 24
+        }
+      }
+    ]
+  }
+}

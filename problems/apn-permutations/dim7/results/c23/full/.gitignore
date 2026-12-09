@@ -1,0 +1,5 @@
+# Live resumable state; launch snapshot is tracked one directory above.
+manifest.json
+*.jsonl.gz
+run.lock
+STOP
