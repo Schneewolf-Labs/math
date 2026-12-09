@@ -1,7 +1,7 @@
 /* Orbit search and fixed-space presets. Bit i is coordinate i; BBL companions.
  * Pair counts are half of the DDT. Every unordered assigned pair is inserted
  * exactly once. Rejected orbit assignments undo both pairs and table entries.
- * Symmetry uses OUTPUT linear maps only, an explicitly enumerated group.
+ * Output stabilizers plus optional two-sided, prefix-certified lex pruning.
  */
 #define _POSIX_C_SOURCE 200809L
 #include <inttypes.h>
@@ -19,6 +19,13 @@ static int A[256], B[256], reps[256], lens[256], nr, oid[256], blen[256];
 static int F[256], used[256], xs[256], nx, trail[32768], nt;
 static unsigned char ddt[65536], group[GMAX][256];
 static int ng, active[257][GMAX], na[257];
+static int two_sided, c23, sigma_map[256], projection[256];
+static int input_group[256][256], ni;
+/* Restrictions of GL(3,4) to the first GF4 plane, modulo scalar A.
+ * Each row is checked as soon as all five of its images have been assigned. */
+static unsigned char plane_maps[2520][5];
+static int plane_semi[2520], plane_next[2520], plane_head[257], nplanes;
+static uint64_t symmetry_checks, symmetry_rejects;
 static uint64_t seed = 1, rng, nodes, attempts, solutions, maxnodes, probes;
 static double seconds = 1200, start;
 static int stopped, maxdepth, prefix[256], nprefix;
@@ -507,6 +514,135 @@ static void preset(void) {
   memmove(reps, reps + count - 1, nr * sizeof(int));
   memmove(lens, lens + count - 1, nr * sizeof(int));
 }
+/* For this semisimple module, an isomorphism of GF4 subspaces extends to
+ * GL(3,4). Greedily map a new GF4 basis vector to the smallest available
+ * vector with the same fixed projection. Dependencies then have forced images.
+ * Compare with the existing output-normalized prefix, stopping at first diff. */
+static int plane_smaller(const unsigned char *images, int semi) {
+  int domain[64] = {0}, range[64] = {0}, size = 1;
+  int mapped[128], in_range[128] = {0};
+  for (int x = 0; x < N; x++) mapped[x] = -1;
+  mapped[0] = 0;
+  in_range[0] = 1;
+  for (int j = 0; j < 5; j++) {
+    int v = F[images[j]];
+    if (semi) v = sigma_map[v];
+    int t = projection[v], w = v ^ t, z = mapped[w];
+    if (z < 0) {
+      for (z = 0; z < N; z++)
+        if (projection[z] == t && !in_range[z ^ t]) break;
+      z ^= t;
+      int aw = A[w], az = A[z], old = size;
+      for (int k = 1; k < 4; k++) {
+        int dw = k == 1 ? w : k == 2 ? aw : w ^ aw;
+        int dz = k == 1 ? z : k == 2 ? az : z ^ az;
+        for (int i = 0; i < old; i++) {
+          domain[size] = domain[i] ^ dw;
+          range[size] = range[i] ^ dz;
+          mapped[domain[size]] = range[size];
+          in_range[range[size]] = 1;
+          size++;
+        }
+      }
+    }
+    int value = z ^ t;
+    if (value != F[reps[j]]) return value < F[reps[j]];
+  }
+  return 0;
+}
+static void setup_input_symmetry(void) {
+  for (int d = 0; d <= nr; d++) plane_head[d] = -1;
+  if (!two_sided) return;
+  c23 = n == 7 && sym == 3 && matches("7,7,9") &&
+        !memcmp(A, B, N * sizeof(int)) && nfixed == 2 &&
+        fixed[0] == 0 && fixed[1] == 112 && span_order && grouped_order;
+  if (c23) {
+    const int expected[5] = {1,4,5,6,7};
+    if (memcmp(reps, expected, sizeof expected)) die("unexpected plane order");
+    int b[7] = {1,2,4,8,48,80,112};
+    int sb[7] = {1,3,4,12,48,96,112};
+    for (int x = 0; x < N; x++) sigma_map[lin(b,x)] = lin(sb,x);
+    int depth[128] = {0};
+    for (int x = 0; x < N; x++) {
+      projection[x] = x ^ A[x] ^ A[A[x]];
+      if (sigma_map[A[sigma_map[x]]] != A[A[x]]) die("bad Frobenius");
+    }
+    for (int d = 0; d < nr; d++) {
+      int x = reps[d];
+      for (int j = 0; j < lens[d]; j++, x = A[x]) depth[x] = d+1;
+    }
+    for (int p = 1; p < N; p++) {
+      if (projection[p] || p > A[p] || p > A[A[p]]) continue;
+      for (int q = 1; q < N; q++) {
+        if (projection[q] || q == p || q == A[p] || q == A[A[p]]) continue;
+        for (int semi = 0; semi < 2; semi++) {
+          int ap = semi ? A[A[p]] : A[p];
+          int images[5] = {p,q,p^q,ap^q,p^ap^q}, end = 5;
+          if (nplanes == 2520) die("plane map overflow");
+          for (int j = 0; j < 5; j++) {
+            plane_maps[nplanes][j] = images[j];
+            if (depth[images[j]] > end) end = depth[images[j]];
+          }
+          plane_semi[nplanes] = semi;
+          plane_next[nplanes] = plane_head[end];
+          plane_head[end] = nplanes++;
+        }
+      }
+    }
+    if (nplanes != 2520) die("wrong plane map count");
+  } else {
+    /* Generic, small control groups: all invertible polynomials in A.
+     * They commute with A even when A != B. Check only complete leaves. */
+    for (int bits = 0; bits < N; bits++) {
+      int m[256], seen[256] = {0}, ok = 1;
+      for (int x = 0; x < N; x++) {
+        int y = x, z = 0;
+        for (int j = 0; j < n; j++, y = A[y]) if (bits >> j & 1) z ^= y;
+        m[x] = z;
+        if (seen[z]++) ok = 0;
+      }
+      for (int g = 0; g < ni; g++) if (!memcmp(m,input_group[g],N*sizeof(int))) ok=0;
+      /* Preserve every fixed preset input pointwise. */
+      for (int x = 0; x < N; x++) if (F[x] >= 0 && m[x] != x) ok=0;
+      if (ok) memcpy(input_group[ni++],m,N*sizeof(int));
+    }
+    if (!ni) die("empty input group");
+  }
+}
+static int input_canonical(int depth) {
+  if (!two_sided) return 1;
+  if (c23) {
+    for (int k = plane_head[depth]; k >= 0; k = plane_next[k]) {
+      symmetry_checks++;
+      if (plane_smaller(plane_maps[k],plane_semi[k])) {
+        symmetry_rejects++;
+        return 0;
+      }
+    }
+  } else if (depth == nr) {
+    for (int r = 0; r < ni; r++)
+      for (int k = 0; k < na[0]; k++) {
+        int g = active[0][k];
+        symmetry_checks++;
+        for (int j = 0; j < nr; j++) {
+          int value = group[g][F[input_group[r][reps[j]]]];
+          if (value > F[reps[j]]) break;
+          if (value < F[reps[j]]) { symmetry_rejects++; return 0; }
+        }
+      }
+  }
+  return 1;
+}
+/* Insert a whole orbit and apply exactly the same acceptance predicate in
+ * DFS, probes, and prefix replay. A symmetry rejection must undo used too. */
+static int accept(int d, int y) {
+  int mark = nt, count = nx;
+  if (!put(d,y)) return 0;
+  if (input_canonical(d+1)) return 1;
+  undo(mark,count);
+  used[oid[y]] = 0;
+  return 0;
+}
 static int expired(void) {
   if ((attempts & 1023) == 0 && now() - start >= seconds)
     stopped = 1;
@@ -560,7 +696,7 @@ static void dfs(int d) {
     attempts++;
     if (expired())
       break;
-    if (!put(d, y))
+    if (!accept(d, y))
       continue;
     descend(d, y);
     dfs(d + 1);
@@ -579,7 +715,7 @@ static void probe(int base, uint64_t p) {
         attempts++;
         if (expired())
           break;
-        if (put(d, y)) {
+        if (accept(d, y)) {
           choices[nc++] = y;
           undo(mark, count);
           used[oid[y]] = 0;
@@ -590,7 +726,7 @@ static void probe(int base, uint64_t p) {
     weight *= nc;
     total += weight;
     int y = choices[pick(nc)];
-    if (!put(d, y))
+    if (!accept(d, y))
       die("probe restore failed");
     path[depth++] = y;
     descend(d, y);
@@ -634,6 +770,10 @@ int main(int argc, char **argv) {
       span_order = 1;
       continue;
     }
+    if (!strcmp(s, "--two-sided")) {
+      two_sided = 1;
+      continue;
+    }
     if (!strcmp(s, "--all")) {
       all = 1;
       continue;
@@ -646,7 +786,7 @@ int main(int argc, char **argv) {
       puts("--n N --class C | --a-blocks polys [--b-blocks polys] | --a-cols "
            "columns [--b-cols columns]\n--du 2|4 --sym 0|1|2|3 --seed S --random "
            "--max-nodes N --max-seconds S --prefix y,... --probes N --hint "
-           "table,... --fixed-values y0,... --quotient-order --grouped-order --span-order --all "
+           "table,... --fixed-values y0,... --quotient-order --grouped-order --span-order --two-sided --all "
            "--info\n0 node limit means unlimited; at most 1200 seconds per "
            "run. First solution stops DFS unless --all. Prefix uses "
            "orbit-representative output values, after F(0)=0 and any fixed "
@@ -702,6 +842,7 @@ int main(int argc, char **argv) {
         die("quotient order requires an involution A");
   }
   preset();
+  setup_input_symmetry();
   if (nhint) {
     if (nhint != N)
       die("hint must contain N values");
@@ -745,6 +886,7 @@ int main(int argc, char **argv) {
   printf(",\"quotient_order\":%d", quotient_order);
   printf(",\"grouped_order\":%d", grouped_order);
   printf(",\"span_order\":%d", span_order);
+  printf(",\"two_sided\":%d,\"plane_maps\":%d,\"input_group_size\":%d", two_sided,nplanes,ni);
   puts("}");
   fflush(stdout);
   if (info)
@@ -754,7 +896,7 @@ int main(int argc, char **argv) {
   for (int d = 0; d < nprefix; d++) {
     int y = prefix[d];
     if (y < 1 || y >= N || used[oid[y]] || blen[y] != lens[d] ||
-        !canonical(d, y) || !put(d, y))
+        !canonical(d, y) || !accept(d, y))
       die("prefix is not in the pruned tree");
     descend(d, y);
   }
@@ -772,8 +914,8 @@ int main(int argc, char **argv) {
   printf("{\"type\":\"summary\",\"nodes\":%" PRIu64 ",\"attempts\":%" PRIu64
          ",\"solutions\":%" PRIu64
          ",\"complete\":%s,\"probes_completed\":%" PRIu64
-         ",\"max_depth\":%d,\"seconds\":%.6f,\"nodes_per_second\":%.3f}\n",
+         ",\"max_depth\":%d,\"seconds\":%.6f,\"nodes_per_second\":%.3f,\"symmetry_checks\":%" PRIu64 ",\"symmetry_rejects\":%" PRIu64 "}\n",
          nodes, attempts, solutions, (!probes && !stopped) ? "true" : "false",
-         completed, maxdepth, elapsed, elapsed ? nodes / elapsed : 0);
+         completed, maxdepth, elapsed, elapsed ? nodes / elapsed : 0, symmetry_checks, symmetry_rejects);
   return 0;
 }
