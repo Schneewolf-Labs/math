@@ -1320,3 +1320,95 @@ and stop-file command. Only a manifest with every prefix `complete` licenses
 the statement “run complete: 0 solutions”. Stop on the first target solution,
 save and verify it, and treat matching monomial CCZ invariants as necessary
 conditions only. Nothing was pushed or merged.
+
+## 2026-12-08 — Class 23 SAT route (measurement only), branch `apn7-c23-sat`
+
+Independent of `apn8_search.c`: `dim7/c23sat/c23_sat.py` recomputes the companion matrices, orbits,
+centralizers and verification itself (own DDT check, bijectivity, `G∘A = B∘G`). There is no Lean, push,
+or merge. Raw results are in `dim7/c23sat/results/`.
+
+**Facts (asserted in code):** Fix(A) = {0,112}; there are 42 orbits of length 3; the commutant has
+dimension 19; |C(A)| = 181,440 (all 2^19 commutant elements enumerated, invertible ones kept).
+
+### Encoding
+- y(r,v) for each A-orbit rep r and each v with the same B-orbit length; G(A^i r)=B^i v is implicit.
+  G(0)=0 by S0 below. G permutes Fix, so G(112)=112 follows by propagation.
+- o(r,·): 7 output bits per rep, linked to y in both directions. Bit patterns that are not allowed are
+  forbidden. Per-point bits o(x)=B^i o(r) are shared Tseitin XOR chains.
+- Bijection: for each B-orbit of values, exactly one y(r,v) with v in it (ALO plus seq-counter AMO),
+  plus row ALO. Injectivity within an orbit is automatic (orbit lengths match).
+- APN: a-reps = 43 representatives of A-orbits on nonzero differences. For each of the 64 pairs
+  {x,x^a}: e = 7 XOR bits of G(x)^G(x^a). The clause (e=b) → d(p,b) is one-directional; e=0 is
+  forbidden. For each (a-rep, b), a Sinz sequential counter enforces at most bound/2 of d(·,b).
+  Restricting to a-reps is lossless: the pairs in cell (A^j a, B^j b) are exactly the A^j-images of
+  the pairs in cell (a,b).
+- Counts, DU≤2: 2,752 encoded pairs, 5,296 y-vars, 11,022 core vars; **723,833 vars /
+  1,515,155 clauses (S0), 1,515,515 (S0–S2)**, 41 MB. DU≤4: 1,067,876 vars / 2,198,140 clauses.
+
+### Symmetry breaking (each step preserves perm + commutation + DU and the earlier steps)
+- **S0:** G(0)=G(A0)=B G(0), so G(0) ∈ Fix(B). x ↦ G(x)+G(0) still commutes (B is linear and fixes
+  G(0)) and has the same DDT.
+- **S1 (output, C(B)):** L∘G for L ∈ C(B) commutes and permutes DDT columns, and L(0)=0. Choose L so
+  that G(r0) is the minimum of its C(B)-orbit. Here r0=1, and the values allowed for G(r0) are
+  {1, 16}: two C(A)-orbits of size 63, namely W\0 and 112+W\0, with W = Im(I+A).
+- **S2 (input, Stab_C(A)(r0), order 2880, 10 orbits):** G∘M with M ∈ C(A), M r0 = r0 commutes, permutes
+  DDT rows, keeps G(0)=0 and G(r0). Let u(v0) be the least value of the same length outside
+  v0's B-orbit (u=4 for v0=1, u=1 for v0=16). Choose M so that G^{-1}(u) is the minimum of its
+  Stab-orbit. This gives binary clauses ¬y(r0,v0) ∨ ¬[G(x)=u] for the 118 non-minimal x.
+- Smoke test of soundness: the saved DU=4 T3 witness was normalized through S0→S1→S2 using explicit
+  group elements and still satisfies the sym-2 CNF (see validation (d)).
+
+### Validation (all SAT models decoded and re-verified independently)
+| Instance | Sym | Result | Time |
+|---|---|---|---:|
+| n=7 class 4 (x^63), DU≤2 | S0–S2 | SAT, verified DU=2 | 0.02 s |
+| n=7 class 5 (x^9), DU≤2 | S0–S2 | SAT, verified DU=2 | 0.02 s |
+| n=6 class 5 (Dillon), DU≤2 | S0–S2 / S0 | SAT, verified DU=2 | 7.1 / 9.5 s |
+| n=6 class 1, class 2 (no, Alg. 1) | S0–S2 / S0 | UNSAT / UNSAT | 0.02 / 0.19 s |
+| class 23 DU≤4, free solve | S0–S2 | **UNKNOWN at 1200 s** | — |
+| class 23 DU≤4, normalized witness, all 44 orbits as units | S0–S2 | SAT | 0.94 s |
+| class 23 DU≤4, witness on first 30 orbits only | S0–S2 | SAT (new model, verified DU=4) | 36 s |
+| class 23 DU≤4, witness on first 20 orbits only | S0–S2 | UNKNOWN at 300 s | — |
+
+Item (d) is therefore met only through partial witness cubes. CDCL does not find a DU≤4 model from
+scratch within 20 min.
+
+### Measurement (CaDiCaL 4.19.0-toolchain binary; ≤ 8 cores alongside the other agent's C search)
+- **Full DU≤2 S0–S2 instance: UNKNOWN at the 1,200 s cap.** No LRAT was produced.
+- Cube-and-conquer at depth 2 (G(r0) ∈ {1,16} × the y-value of the next orbit): 246 cubes. A uniform
+  sample of 50 (seed 2312) was run with a 300 s cap and 6 parallel: **40 UNSAT and 10 timeouts**.
+  Median 0.59 s, max 300.1 s (cap).
+  - All 26 sampled cubes with G(r0)=1 were UNSAT in about 0.6 s, i.e. by unit propagation.
+  - Explanation (a hand lemma, checked to be consistent with this): for r ∈ W\0, r+Ar+A²r = 0, so
+    {0,r,Ar,A²r} is a 2-flat. If G(r) ∈ W, its image {0,v,Bv,B²v} is also a zero-sum quadruple, so
+    two pairs share cell (r, v) and the map is not APN. For r ∈ 112+W the quadruple is
+    {112,r,Ar,A²r}, which needs G(r) ∈ W. **G must swap W\0 and 112+W\0.** This is a cheap,
+    valid extra constraint; it is not yet added as clauses. It halves r0's options to G(r0)=16.
+  - G(r0)=16 branch: 14/24 UNSAT (fast), **10/24 timed out at 300 s**.
+- Projection: depth 2 is too shallow. A lower bound for the G(r0)=16 half is about
+  (10/24)·123·300 s ≈ 4.3 core-hours, and the true cost is unknown because of the timeouts. **No
+  total core-hour projection can be claimed from this sample.**
+- Next steps: add the W-swap lemma as units/clauses, go to depth 3 on G(r0)=16 only (≈ 123×~115
+  cubes), sample 50 with a 5-min cap, and compare with the C route's T3 projection (4.0e4 core-h).
+- No UNSAT for class 23 was obtained and no nonexistence claim is made. This is one route; a second
+  independent route would be needed regardless.
+
+## 2026-12-08 (evening): Vera's verdict on class 23, both routes
+- **Engine route (Codex):** a two-sided partial lex-leader prunes with input C(A) ≅ GL(3,4) and Frobenius σ, on top of the output kernel. The projection drops from 40,118 to **≈250 core-hours** (Knuth, 3×20k probes).
+  - Validation: positive controls are still found (n=7 classes 4 and 5, Dillon); negative controls still give 0.
+  - The relaxed-DU suffix trees agree under pruning. All 2,522 first-plane prefixes fall into exactly 32 orbits, and C keeps exactly 32.
+  - The soundness argument reads correctly. Every rejection exhibits a group element mapping the full solution to a strictly lex-smaller one under the same order as the other tests, so the global lex-min of each orbit survives.
+- **Exhaustive run status:** launched 19:15 EST. The workers DIED at ~19:20, when the agent's session ended and killed its process group. Vera resumed it at 19:50 EST with setsid, using a persistent copy of the binary (`~/apn7-c23-bin/apn7_c23`, sha256 76c8c226…, matches the manifest).
+  - Background task `watch-apn7-c23-run` checks every 2 h, resumes if dead, and stops on any solution.
+  - Expected wall time ≈ 21 h on 12 workers. **NOT complete; no claim.**
+- **SAT route (Claude):**
+  - Validated encoding: 724k vars / 1.5M clauses.
+  - The full instance is unknown at 20 min. Cubes: 40 of 50 UNSAT, 10 timeouts, so no projection is possible.
+  - **Structural lemma (informal, checked by Vera):** for 0 ≠ r ∈ W = ker(I+A+A²), the set {0, r, Ar, A²r} is a 2-dim subspace (r+Ar+A²r = 0).
+    - If G(r) ∈ W, the four images also sum to 0, which violates APN (no 2-flat sums to 0).
+    - Hence G swaps W\{0} with (112+W)\{112}.
+    - The engine's DDT check already catches this at the moment the orbit is assigned (pairs {0,r} and {Ar,A²r} collide), so no engine speedup. Useful for SAT.
+    - Likely known in some form (cf. arXiv:2611.18358 Lemma 7 for quadratic functions); we don't claim it.
+- **Before any claim if the run completes with 0 solutions:**
+  - (1) audit the manifest: every prefix `complete`, partition coverage, total nodes ≈ estimate;
+  - (2) get a second independent confirmation. Either the SAT route closes (swap lemma + deeper cubes), or an independent re-implementation re-runs a random sample of prefixes with matching node counts, plus a full rerun if budget allows.
