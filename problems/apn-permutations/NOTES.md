@@ -1412,3 +1412,22 @@ scratch within 20 min.
 - **Before any claim if the run completes with 0 solutions:**
   - (1) audit the manifest: every prefix `complete`, partition coverage, total nodes ≈ estimate;
   - (2) get a second independent confirmation. Either the SAT route closes (swap lemma + deeper cubes), or an independent re-implementation re-runs a random sample of prefixes with matching node counts, plus a full rerun if budget allows.
+
+## 2026-12-08 — Phase 1 (C5 general row form in Lean), branch `apn-c5-general`
+- New file `SchneewolfMath/APN/OrbitCapacity.lean` (imports `SelfEquivC16`, `Dim6`; no edits to trusted files).
+- `iterN f k x` (structural recursion) with `iterN_lt`, `iterN_add`, `iterN_mod` (period reduction), `iterN_comm`
+  (`F∘A = B∘F` on `[0,2^n)` lifts to all iterates).
+- `orbit_pair_row`: the row form for general `n, F, A, B`, exactly the brief's statement. Hypotheses are unchanged;
+  `hA` (A preserves `[0,2^n)`) is used to iterate the commutation, and `B` needs no hypotheses at all.
+  Proof: the output difference `F(x⊕a)⊕F x = Bⁱ(F x) ⊕ F x` is nonzero by injectivity, so it lies in `S`;
+  APN + `hsep` make these differences pairwise distinct; then list pigeonhole (`nodup_length_le_of_subset`).
+- `orbit_diff_mem_of_period`: discharges `hS` from a finite check over `i < p` when `B^[p] = id`.
+- `no_apn_perm_dim7_bbl_class16'`: re-derived from `orbit_pair_row`, reusing `c16Pairs`, `c16W`, `c16Pairs_spec`,
+  `c16_diff_mem`, `c16Pairs_sep`, `bblN7C16_pow5`. The original theorem is untouched.
+- Non-vacuity: `cube3_frobenius_row` uses F = `cube3Table` (x³ on F₂[X]/(X³+X+1)) and
+  A = B = `frob3Table = [0,1,4,5,6,7,2,3]` (x²). Commutation (`cube3_frob3_comm`), order 3 (`frob3_order3`) and
+  `frob3_isHom` are checked by `decide`. With a = 6, the pairs (2,1), (3,1) and S = [2,4,6] = Im(I+Frob)\{0}, it gives 2 ≤ 3.
+- Build: `lake build SchneewolfMath.APN.OrbitCapacity` took 14 s wall and 1.37 GB max RSS, including rebuilding the
+  `Dim6` deps. The file alone takes < 1 s. Axioms `[propext, Classical.choice, Quot.sound]`. It is in the CI headlines.
+- Summed form (Σ C(|O|,2) ≤ (2^{rA}−1)(2^{rB}−1)) was not attempted: it needs orbit/Finset machinery that we don't have
+  without Mathlib.
