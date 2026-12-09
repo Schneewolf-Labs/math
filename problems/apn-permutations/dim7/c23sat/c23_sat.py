@@ -344,7 +344,11 @@ def build(I: Inst, bound: int, sym: int, info: dict):
             sb.update(stab_in_r0=len(stab), stab_orbits=len(iorb), S2={})
             for v0 in allowed0:
                 # u: least value with B-orbit length equal to len(orbit r0), not in B-orbit of v0
-                u = min(w for w in range(N) if I.blen[w] == I.blen[v0] and I.bidx[w] != I.bidx[v0])
+                us = [w for w in range(N) if I.blen[w] == I.blen[v0] and I.bidx[w] != I.bidx[v0]]
+                if not us:  # single orbit of this length: S2 not applicable
+                    sb["S2"][str(v0)] = None
+                    continue
+                u = min(us)
                 forb = []
                 for x in range(N):
                     if x in imins:
