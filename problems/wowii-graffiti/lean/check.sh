@@ -1,55 +1,98 @@
 #!/usr/bin/env bash
-# Checks problems/wowii-graffiti/lean/Wowii399c.lean. Run from the repo root.
-# Exits 0 only if: the file compiles with no errors, no forbidden token occurs outside
-# comments, and `#print axioms` lists only propext, Classical.choice, Quot.sound.
-set -u
-export PATH="$HOME/.elan/bin:$PATH"
-FILE="$(pwd)/problems/wowii-graffiti/lean/Wowii399c.lean"
-PROJ=/home/nbeerbower/Projects/grh-corollaries
-[ -f "$FILE" ] || { echo "missing $FILE (run from repo root)"; exit 1; }
+# Run from the repository root. No files are written by this checker.
+set -euo pipefail
+exec python3 - "$PWD/problems/wowii-graffiti/lean/Wowii399c.lean" <<'PY'
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
 
-# 1. forbidden tokens outside comments (strip -- line comments and /- ... -/ block comments)
-STRIPPED="$(python3 -I - "$FILE" <<'EOF'
-import re, sys
-s = open(sys.argv[1]).read()
-out, i, depth = [], 0, 0
-while i < len(s):
-    if s.startswith('/-', i):
-        depth += 1; i += 2; continue
-    if depth and s.startswith('-/', i):
-        depth -= 1; i += 2; continue
-    if depth:
-        i += 1; continue
-    if s.startswith('--', i):
-        j = s.find('\n', i); i = len(s) if j < 0 else j; continue
-    out.append(s[i]); i += 1
-print(''.join(out))
-EOF
-)" || { echo "comment stripping failed"; exit 1; }
-BAD=0
-for tok in sorry admit native_decide implemented_by extern unsafe axiom opaque debug.skipKernelTC; do
-  if printf '%s\n' "$STRIPPED" | grep -qP "(?<![\w.])\Q$tok\E(?![\w])"; then
-    echo "forbidden token: $tok"; BAD=1
-  fi
-done
-[ $BAD -eq 0 ] || exit 1
+source = Path(sys.argv[1]).resolve(strict=True)
+text = source.read_text()
 
-# 2. compile
-OUT="$(cd "$PROJ" && timeout 590 lake env lean "$FILE" 2>&1)"; RC=$?
-if [ $RC -ne 0 ] || printf '%s\n' "$OUT" | grep -q ": error"; then
-  printf '%s\n' "$OUT"; echo "compile failed (rc=$RC)"; exit 1
-fi
-if printf '%s\n' "$OUT" | grep -q "declaration uses 'sorry'\|declaration uses \`sorry\`"; then
-  printf '%s\n' "$OUT"; echo "sorry used"; exit 1
-fi
+# Strip Lean line comments and nested block comments, respecting string literals.
+code = []
+i = 0
+level = 0
+string = False
+while i < len(text):
+    if level:
+        if text.startswith('/-', i):
+            level += 1
+            i += 2
+        elif text.startswith('-/', i):
+            level -= 1
+            i += 2
+        else:
+            code.append('\n' if text[i] == '\n' else ' ')
+            i += 1
+    elif string:
+        code.append(text[i])
+        if text[i] == '\\' and i + 1 < len(text):
+            code.append(text[i + 1])
+            i += 2
+        else:
+            if text[i] == '"':
+                string = False
+            i += 1
+    elif text.startswith('--', i):
+        end = text.find('\n', i)
+        i = len(text) if end < 0 else end
+        code.append(' ')
+    elif text.startswith('/-', i):
+        level = 1
+        i += 2
+        code.append(' ')
+    else:
+        string = text[i] == '"'
+        code.append(text[i])
+        i += 1
 
-# 3. axioms
-AX="$(printf '%s\n' "$OUT" | tr '\n' ' ' | grep -o "'SimpleGraph.conjecture399c_false' depends on axioms: \[[^]]*\]")"
-[ -n "$AX" ] || { printf '%s\n' "$OUT"; echo "axioms line not found"; exit 1; }
-echo "$AX"
-LIST="$(printf '%s' "$AX" | sed 's/.*\[\(.*\)\]/\1/' | tr ',' '\n' | sed 's/^ *//;s/ *$//')"
-while read -r a; do
-  [ -z "$a" ] && continue
-  case "$a" in propext|Classical.choice|Quot.sound) ;; *) echo "disallowed axiom: $a"; exit 1;; esac
-done <<< "$LIST"
-echo "CHECK OK"
+forbidden = (
+    'sorry', 'admit', 'native_decide', 'implemented_by', 'extern',
+    'unsafe', 'axiom', 'opaque', 'debug.skipKernelTC',
+)
+pattern = r'\b(?:' + '|'.join(map(re.escape, forbidden)) + r')\b'
+found = re.findall(pattern, ''.join(code))
+if found:
+    sys.exit('CHECK FAILED: forbidden tokens: ' + ', '.join(sorted(set(found))))
+if level or string:
+    sys.exit('CHECK FAILED: unterminated comment or string')
+if ''.join(code).strip().splitlines()[-1].strip() != '#print axioms conjecture399c_false':
+    sys.exit('CHECK FAILED: missing final axiom audit')
+
+env = os.environ.copy()
+env['PATH'] = '/home/nbeerbower/.elan/bin:' + env.get('PATH', '')
+start = time.monotonic()
+result = subprocess.run(
+    ['lake', 'env', 'lean', str(source)],
+    cwd='/home/nbeerbower/Projects/grh-corollaries',
+    env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+)
+elapsed = time.monotonic() - start
+if result.returncode:
+    print(result.stdout, end='')
+    sys.exit(f'CHECK FAILED: Lean exited {result.returncode} ({elapsed:.2f}s)')
+if re.search(r'\berror\b', result.stdout, re.IGNORECASE):
+    print(result.stdout, end='')
+    sys.exit('CHECK FAILED: error in Lean output')
+
+matches = re.findall(
+    r"^'conjecture399c_false' depends on axioms:\s*\[([^\]]*)\]",
+    result.stdout, re.MULTILINE,
+)
+if len(matches) != 1:
+    print(result.stdout, end='')
+    sys.exit('CHECK FAILED: expected exactly one axiom audit')
+axioms = {s.strip() for s in matches[0].split(',') if s.strip()}
+allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+if not axioms <= allowed:
+    sys.exit('CHECK FAILED: unexpected axioms: ' + ', '.join(sorted(axioms - allowed)))
+if elapsed >= 600:
+    sys.exit(f'CHECK FAILED: compile exceeded ten minutes ({elapsed:.2f}s)')
+print("'conjecture399c_false' depends on axioms: [" + ', '.join(s.strip() for s in matches[0].split(',')) + ']')
+print(f'Compile time: {elapsed:.2f}s')
+print('CHECK OK')
+PY
