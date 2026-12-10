@@ -1,22 +1,15 @@
 /-
-Copyright 2026 The Formal Conjectures Authors.
+Counterexample to Written on the Wall II (Graffiti.pc), Conjecture 399c.
+Schneewolf Labs, 2026-12-10. Kernel-checked with Lean v4.35.0 + Mathlib; see check.sh.
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-
-Counterexample to Written on the Wall II, Conjecture 399c.
-The four definitions and the decidability instance below are copied verbatim
-from google-deepmind/formal-conjectures, with source locations attached.
-There are no deviations from those definitions.
+The four definitions and the decidability instance in `namespace SimpleGraph` below are copied
+verbatim from google-deepmind/formal-conjectures (commit e45e048, 2026-12-10), which is
+Copyright 2026 The Formal Conjectures Authors and licensed under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Source locations are attached to
+each copied item. There are no deviations from those definitions. The theorem
+`conjecture399c_false` negates the statement of `conjecture399c` in
+FormalConjectures/WrittenOnTheWallII/GraphConjecture399c.lean of that repository.
+The counterexample graph is graph6 `J?bMT]nneZ_` (11 vertices, 31 edges).
 -/
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
