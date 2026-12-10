@@ -44,8 +44,9 @@
   once all 20 `done_*.txt` files exist.
 - **Conjecture 402 is false (refuted, NOT new)**. gamma_2 <= 2(isolates(G[A_delta]) +
   |{v : |N(v) ∩ A_Delta| = 1}| + gamma_t). Ten 11-vertex graphs in
-  `results/c402_n11_partial.txt` have gamma_2 = 5 and right side 4. Confirmed three ways: C
-  checker, and `scripts/check402.py` (stand-alone, written from the register wording). Example
+  `results/c402_n11_partial.txt` have gamma_2 = 5 and right side 4. Confirmed two ways: the C
+  checker, and `scripts/check402.py` (stand-alone, written from the register wording). The
+  Python reference `wowii_ref.py` has not been run on these n = 11 graphs. Example
   `J?ABBDW~Fw?`.
   PRIOR WORK: evanmroche/graffiti-lean, `lean/WOWIIDisproofs/Wowii402.lean`, committed
   2026-12-08, has a Lean disproof with an 11-vertex graph and also says none exists on <= 10
