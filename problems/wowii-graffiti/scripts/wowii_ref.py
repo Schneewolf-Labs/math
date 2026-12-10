@@ -33,7 +33,7 @@ class Graph:
         self.path_cache = {}
 
     def induce(self, vertices):
-        """Mathlib/Combinatorics/SimpleGraph/Basic.lean: SimpleGraph.induce."""
+        """Mathlib/Combinatorics/SimpleGraph/Maps.lean: SimpleGraph.induce."""
         vertices = sorted(vertices)
         return Graph(len(vertices), ((i, j) for i, j in combinations(range(len(vertices)), 2)
                                      if vertices[j] in self.adj[vertices[i]]))
@@ -166,7 +166,7 @@ def Ls(G):
 
 
 def IsBipartite(G, S):
-    """Mathlib/.../Coloring.lean: IsBipartite, existence of a two-coloring."""
+    """Mathlib/Combinatorics/SimpleGraph/Bipartite.lean: IsBipartite."""
     colors = {}
     for start in S:
         if start in colors:
@@ -438,7 +438,7 @@ def conjectures(G, I):
         'c84': (h2 and I['dmin'] > 0,
                 Fraction(2 * I['rad'], I['dmin']) if I['dmin'] else Fraction(0), I['tree']),
         'c180': (h2, 1 + I['alpha'] + I['mde'], I['Ls'] + I['b']),
-        'c190': (h2 and (I['Ls'] + 1) / 2 <= I['d2nd'], 1, I['hp']),
+        'c190': (h2 and Fraction(I['Ls'] + 1, 2) <= I['d2nd'], 1, I['hp']),
         'c199': (h2 and nat_sub(I['tree'], 2) <= I['kappa'], 1, I['hp']),
         'c298': (h3, I['gt'], I['annih'] + (0 if has_four_cycle(G) else 1)),
         'c384b': (h3, I['g2'], (2 * n - len(T)) // 2),
