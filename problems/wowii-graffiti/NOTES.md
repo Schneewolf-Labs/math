@@ -81,3 +81,75 @@
    399c, 418b. Run `wowii_local_search.py` on these at n = 12..14 (many seeds).
 3. Check evanmroche/graffiti-lean for the infinite family; if absent it may be worth a note.
 4. Merge `wowii-py` and `wowii-c` into `wowii-graffiti`; nothing is pushed yet.
+
+## 2026-12-10 (late afternoon): n = 11 sweep complete; conjecture 399c refuted
+
+### n = 11 sweep, final
+All 20 parts exit 0; 1,006,700,565 graphs read, which is the known number of connected graphs
+on 11 vertices. Totals in `results/summary_n11.json`, violating graphs in
+`results/c402_n11.txt`, `results/c399c_n11.txt`, `results/c389af_n11.txt`.
+- 402: 555 violating graphs (all 555 re-confirmed by `scripts/check402.py`). Known since
+  2026-12-08 (evanmroche/graffiti-lean); see above.
+- **399c: exactly 2 violating graphs.** New as far as we can tell; see below.
+- 389a floor variant: 613 violating graphs (C checker only; a rounding variant, not the
+  register's wording).
+- 84, 180, 190, 199, 298, 384b, 389a ceil variant, 392f, 418b, 434d, 434e: 0 violations on
+  every connected graph with n <= 11. (389a main needs 4 | n: untested beyond n = 8.)
+
+### Conjecture 399c is false (status: lean-verified for the 11-vertex counterexample)
+Register wording (UHD `conjectures.json`, fetched 2026-12-10, status open, no pending review):
+"If G is a connected graph on n > 2 vertices, then γ_2 ≤ (2/3)WP(G) + 2|M|, where M is the
+set vertices of minimum local independence." Def 113: WP(G) is the largest k with
+k + d_k ≤ n for the nondecreasing degree sequence d_1 ≤ ... ≤ d_n. Def 4: local independence
+λ(v) = α(G[N(v)]). Def 90: γ_2 = 2-domination number.
+
+Plain picture: WP counts "how many low-degree vertices there are", and it is known that
+γ_2 ≤ WP + 1 (DeLaViña–Pepper 2012, via α_2). The conjecture tries to pay only 2/3 of WP and
+make up for it with 2|M|. But |M| can be 1: hang a single pendant vertex somewhere and it is
+the only vertex whose neighbourhood has independence number 1. Then the right side is
+(2/3)WP + 2, and any graph with γ_2 = WP (or WP + 1) and WP large enough breaks it.
+
+- **Smallest counterexamples: 11 vertices, exactly two of them** (exhaustive: none on
+  n ≤ 10, two on n = 11):
+  - `J?bMT]nneZ_`: 31 edges, degrees [1,3,3,6,7,7,7,7,7,7,7], WP = 4, M = {3},
+    γ_2 = 5 > 14/3.
+  - `J?AAD?c{Ds?`: 15 edges, degrees [1,2,2,2,2,2,2,4,4,4,5], WP = 7, M = {4},
+    γ_2 = 7 > 20/3.
+  Checked three ways: C checker (`wowii_check.c`, from the Lean statement), stand-alone
+  `scripts/check399c.py` (from the register wording), and Lean.
+- **Lean:** `lean/Wowii399c.lean`, theorem `conjecture399c_false`: the negation of the
+  formal-conjectures statement `conjecture399c` (body copied character for character;
+  `IsKDominating`, `kDominationNumber`, `degreeSequence`, `indepNeighborsCard` copied verbatim
+  from formal-conjectures @ e45e048, no deviations), witness graph `J?bMT]nneZ_`.
+  `lean/check.sh`: compiles in ~6 s, axioms [propext, Classical.choice, Quot.sound], no
+  native_decide. Vera's audit: statement shape read; copied definitions compared with the
+  source lines; adjacency in the Lean file equals the graph6 decode; independent compile with
+  `#check` / `#print axioms` gives the same axioms.
+  Caveats: compiled against the Mathlib of ~/Projects/grh-corollaries (Lean v4.35.0), NOT
+  inside the formal-conjectures repo; quantifies over `α : Type` (enough, the witness is
+  `Fin 11`). Proof by Codex; Claude's parallel attempt proved the three facts but did not
+  finish the final assembly (kept in history at 8837c16).
+- **Infinite family (status: informal proof + brute force for k ≤ 6).** H_k: cocktail-party
+  graph on pairs {x_i, y_i}, i < k (x_i, y_i non-adjacent, everything else in Q adjacent);
+  u_i adjacent to x_i and y_i; one pendant p at x_0. n = 3k + 1.
+  - Degrees: p 1; u_i 2; x, y 2k − 1 (x_0: 2k). So WP = k + 2.
+  - λ(p) = 1, λ(u_i) = 2 (x_i, y_i non-adjacent), λ(x), λ(y) ≥ 3. So M = {p} for k ≥ 2.
+  - γ_2 = k + 2: p is forced; each triple {u_i, x_i, y_i} needs u_i or both x_i, y_i; taking
+    exactly one vertex per triple means all u_i, and then x_j (j ≥ 1) sees only u_j. So
+    ≥ k + 2, and {p, x_0, y_0, u_1, ..., u_{k−1}} works.
+  - Violation iff k + 2 > (2/3)(k + 2) + 2 iff k ≥ 5 (n = 16); the gap (k + 2)/3 − 2 is
+    unbounded.
+  - `scripts/family399c.py k...` prints graph6; `check399c.py` gives WP = γ_2 = k + 2,
+    M = {p} for k = 2..6, violations at k = 5, 6. 
+- **Prior work searched 2026-12-10:** GitHub code search for `conjecture399c`, `Wowii399c`,
+  `Wowii399`, `wowii-399`; formal-conjectures PRs and issues mentioning 399c (only the PR
+  that added the statement); web search; MarkClaf/wowii-results, evanmroche/graffiti-lean,
+  creelie/eCY, 791107689/AI-Assisted-Mathematics listings (no 399c). Nothing found. This is
+  "not found", not proof of priority; the list is being worked by many agents right now.
+- **Not done / needs Nina:** nothing is published. Options: PR to
+  google-deepmind/formal-conjectures (mark 399c refuted, link the Lean file), a note to
+  DeLaViña for the register, a small public repo. Before a PR the Lean file should be
+  compiled inside formal-conjectures itself. Note for merging to main: the repo CI checks
+  theorem names cited in `claims/*.md`; this problem has no claim files yet, and the Lean
+  file needs Mathlib, which the main repo does not have, so it must stay outside the
+  `SchneewolfMath/` build.
