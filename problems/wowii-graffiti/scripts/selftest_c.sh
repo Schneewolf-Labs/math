@@ -3,8 +3,12 @@
 set -u
 D=problems/wowii-graffiti/scripts
 GENG=${GENG:-/home/nbeerbower/opt/nauty2_9_3/geng}
-make -s -C "$D" || { echo "build failed"; exit 1; }
+# Do not rebuild wowii_check if it exists (it may be in use by long runs);
+# the stream build has its own name and is always (re)made.
+if [ ! -x "$D/wowii_check" ]; then make -s -C "$D" wowii_check || { echo "build failed"; exit 1; }; fi
+make -s -C "$D" wowii_check_stream || { echo "stream build failed"; exit 1; }
 P="$D/wowii_check"
+PS="$D/wowii_check_stream"
 fail=0
 
 # check <graph6> "field=value ..."  (only hand-derived values are asserted)
@@ -67,6 +71,22 @@ for k in 2 3 4 5 6 7; do
   }
   END { if (nb>0) exit 1; if (cnt==0) { print "FAIL no graphs"; exit 1 } }' || fail=1
 done
+
+# (a) streaming build must give byte-identical --dump output, n<=7 connected.
+for k in 1 2 3 4 5 6 7; do
+  if ! cmp -s <("$GENG" -cq $k | "$P" --dump 2>/dev/null) <("$GENG" -cq $k | "$PS" --dump --stream 2>/dev/null); then
+    echo "FAIL stream dump differs at n=$k"; fail=1
+  fi
+done
+
+# (b) positive control: local search must find a violation of the false
+# pseudo-conjecture "tree <= n-2" from dense random starts (n=12, fixed seed).
+OUT="$D/../results/search/selftest"
+mkdir -p "$OUT"; rm -f "$OUT"/viol_test_tree_n12.txt
+if ! python3 "$D/wowii_local_search.py" --conj test_tree --n 12 --seed 1 --steps 600 \
+     --min-density 0.5 --stop-on-viol --checker "$PS" --out "$OUT" 2>/dev/null | grep -q '^VIOL test_tree '; then
+  echo "FAIL positive control: local search found no test_tree violation"; fail=1
+fi
 
 if [ $fail -eq 0 ]; then echo "selftest_c: PASS"; else echo "selftest_c: FAIL"; fi
 exit $fail

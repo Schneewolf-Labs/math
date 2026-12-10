@@ -92,3 +92,42 @@ On the n = 9 set, minimum slack is 0 for every conjecture except c389ac (3). c38
     That only matters for graphs without such sets (e.g. K1 for γ_t), and those graphs are excluded by the hypotheses.
 
 Apart from these points, no deviation from DeLaViña's meaning was found.
+
+## Local search
+
+Heuristic counterexample search for n = 11..14 (exhaustive search is done for n <= 10).
+
+```
+make -C scripts wowii_check_stream          # same source as wowii_check; --stream flushes stdout per graph
+python3 scripts/wowii_local_search.py --conj c180 --n 13 --seed 1 --steps 2000 --out results/search/
+```
+
+Options: `--checker PATH` (default `scripts/wowii_check_stream`), `--patience 60` (restart after this many
+steps without improving the restart's best score), `--rewires` (rewire samples per step, default 2n),
+`--tabu 500` (number of recently visited labelled edge sets that may not be revisited),
+`--min-density/--max-density` (range of the per-restart extra-edge probability, default 0..1),
+`--stop-on-viol`.
+
+How it works: the state is a connected labelled graph. A restart is a random recursive tree plus each non-edge
+added with probability p ~ U(min,max). Each step sends one batch to a single persistent
+`wowii_check_stream --dump --stream` process. The batch holds every add/delete flip that keeps the graph connected
+plus about 2n random connected rewires (delete one edge and add one). The search moves to the best non-tabu
+neighbour, breaking ties at random; moves to an equal or worse score are allowed.
+
+Score (minimised, exact `Fraction`):
+- inequality conjectures (`L <= R`): `R - L` if H=1, +inf (skipped) if H=0; a violation is score < 0;
+- c199: `max(0, tree-2-kappa) + hp`; c190: `max(0, (Ls+1)/2 - d2nd) + hp`; a violation is score == 0;
+- positive controls (pseudo-conjectures that are false on purpose, implemented only in the driver):
+  `test_tree` = "tree <= n-2" (score `n-2-tree`), `test_alpha` = "alpha <= n//2".
+
+Output: `VIOL <conj> <dump line>` on stdout. Each violating graph6 is reported once per run and appended to
+`<out>/viol_<conj>_n<n>.txt`. Progress goes to stderr every 200 steps. At the end, one JSON line is appended to
+`<out>/log_<conj>_n<n>.jsonl` (steps, restarts, best_score, best_graph6, violations, seconds).
+
+Measured speed (one driver + one checker, about 1 core): n=12: about 52-59 steps/s (c180, c199, test_tree);
+n=14: about 9-12 steps/s (c180, c399c, c190). Each step evaluates about n(n-1)/2 + 2n graphs.
+
+Positive control: `--conj test_tree --n 12 --seed 1 --min-density 0.5` starts from dense graphs (p >= 0.5, so
+tree is much smaller than n-1). It finds a violation (a 17-edge graph with tree=11) at step 341 (about 6 s).
+`selftest_c.sh` runs this check, plus a byte-identity check of `wowii_check_stream` against `wowii_check` on all
+connected graphs with n <= 7.
