@@ -1,6 +1,7 @@
 /* wowii_check.c -- brute-force invariants + WOWII conjecture evaluation.
  * Reads graph6 (n <= 14) from stdin. See README_c.md for the Lean mapping.
- * Usage: wowii_check [--dump] < graphs.g6
+ * Usage: wowii_check [--dump] [--stream] < graphs.g6
+ *   --stream: fflush(stdout) after every graph (for interactive drivers).
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -232,8 +233,11 @@ static void process(const char *g6, int dump) {
 }
 
 int main(int argc, char **argv) {
-    int dump = 0;
-    for (int i = 1; i < argc; i++) if (!strcmp(argv[i], "--dump")) dump = 1;
+    int dump = 0, stream = 0;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--dump")) dump = 1;
+        else if (!strcmp(argv[i], "--stream")) stream = 1;
+    }
     char buf[256]; long long ng = 0;
     while (fgets(buf, sizeof buf, stdin)) {
         char *s = buf;
@@ -243,6 +247,7 @@ int main(int argc, char **argv) {
         if (parse_g6(s)) { fprintf(stderr, "bad graph6 or n>%d: %s\n", MAXN, s); return 2; }
         ng++;
         process(s, dump);
+        if (stream) fflush(stdout);
     }
     fprintf(stderr, "graphs read: %lld\n", ng);
     for (int i = 0; i < NCONJ; i++) {
