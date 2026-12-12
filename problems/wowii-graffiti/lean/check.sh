@@ -64,11 +64,11 @@ if ''.join(code).strip().splitlines()[-1].strip() != '#print axioms conjecture39
     sys.exit('CHECK FAILED: missing final axiom audit')
 
 env = os.environ.copy()
-env['PATH'] = '/home/nbeerbower/.elan/bin:' + env.get('PATH', '')
+env['PATH'] = os.path.expanduser('~/.elan/bin') + ':' + env.get('PATH', '')
 start = time.monotonic()
 result = subprocess.run(
     ['lake', 'env', 'lean', str(source)],
-    cwd='/home/nbeerbower/Projects/grh-corollaries',
+    cwd=os.path.expanduser(os.environ.get('MATHLIB_PROJECT', '~/Projects/grh-corollaries')),  # any project with a built Mathlib
     env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
 )
 elapsed = time.monotonic() - start

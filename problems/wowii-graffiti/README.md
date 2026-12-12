@@ -40,6 +40,6 @@ python3 problems/wowii-graffiti/scripts/family399c.py 5 6 | python3 problems/wow
 
 The n = 11 sweep (1,006,700,565 graphs) took about 2 hours on 20 cores: `scripts/run_n11.sh`.
 
-Lean: `lean/check.sh` compiles `lean/Wowii399c.lean` with the Mathlib of a separate local project (Lean v4.35.0) and checks the axioms. Edit the project path in `check.sh` to point at any project with a built Mathlib.
+Lean: `lean/check.sh` compiles `lean/Wowii399c.lean` with the Mathlib of a separate local project (Lean v4.35.0) and checks the axioms. Set `MATHLIB_PROJECT=/path/to/project` to any Lake project with a built Mathlib (default `~/Projects/grh-corollaries`).
 
 See [`NOTES.md`](NOTES.md) for the lab notebook, including dead ends and what others have already settled.
