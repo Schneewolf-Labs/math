@@ -1,0 +1,16 @@
+graphs read: 11716571
+c84     H=11716571 viol=0 minslack=0 witness=I???F?]vO
+c180    H=11716571 viol=0 minslack=0 witness=I??????~w
+c190    H=873892 viol=0 minslack=0 witness=I?AEB?oF?
+c199    H=1797470 viol=0 minslack=0 witness=I?ABf^]no
+c298    H=11716571 viol=0 minslack=0 witness=I??CB?[u?
+c384b   H=11716571 viol=0 minslack=0 witness=I??????~w
+c389a   H=0 viol=0 minslack=- witness=-
+c389af  H=11716571 viol=0 minslack=0 witness=I??EFfy|_
+c389ac  H=11716571 viol=0 minslack=2 witness=I?BDffwxw
+c392f   H=11716571 viol=0 minslack=0 witness=I????B_vo
+c399c   H=11716571 viol=0 minslack=0 witness=I?AEAJo}?
+c402    H=11716571 viol=0 minslack=0 witness=I?ACNrx}W
+c418b   H=11716571 viol=0 minslack=0 witness=I??????~w
+c434d   H=11716571 viol=0 minslack=0 witness=I??CA?orG
+c434e   H=11716571 viol=0 minslack=0 witness=I??CE?wl?
